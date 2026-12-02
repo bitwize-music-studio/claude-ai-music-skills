@@ -150,7 +150,7 @@ Coverage is measured on all three OSes and gated on the **combined** total, not 
 ## Project Structure
 
 ```
-skills/              60 skill definitions (markdown + YAML frontmatter)
+skills/              63 skill definitions (markdown + YAML frontmatter)
 servers/             MCP server (Python, 80+ tools)
 tools/               Audio mastering, promo videos, sheet music, cloud uploads
 reference/           46+ docs — Suno guides, mastering workflows, genre references
