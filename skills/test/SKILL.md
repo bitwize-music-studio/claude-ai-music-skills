@@ -1,7 +1,7 @@
 ---
 name: test
 description: Runs automated tests to validate plugin integrity across 14 categories. Use before creating PRs, after making changes to skills or templates, or to verify plugin health.
-argument-hint: "[all | config | skills | templates | workflow | suno | research | mastering | sheet-music | release | consistency | terminology | behavior | quality | quick]"
+argument-hint: "[all | config | skills | templates | workflow | suno | research | mastering | sheet-music | release | consistency | terminology | behavior | quality | e2e | quick]"
 model: haiku
 context: fork
 allowed-tools:
@@ -25,12 +25,24 @@ Run automated tests to validate plugin integrity. Execute each test methodically
 
 You are the plugin's automated test runner. Execute each test, track pass/fail, and report actionable results.
 
+Run these checks from the root directory of the plugin you’re testing.
+
+Run pytest with the checkout's test venv. On macOS, Linux or WSL, `make venv` installs the runtime and test dependencies. On native Windows, reuse a compatible venv or create one with `py -3.11 -m venv .venv`. Install the checkout's dependencies with `.\.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-test.txt`.
+
+Set `$PYTHON` to the test interpreter's absolute path. For an installed copy without a checkout venv, create a temporary test venv with both requirements files from that copy.
+
+## Full Suite (`/test all`)
+
+1. Run pytest against the plugin checkout with the caller's home directory so the registration tests can inspect the installed plugin cache. Record the exit status.
+2. Read [test-definitions.md](test-definitions.md) and execute all 14 categories through the album E2E test. Use a separate, configured synthetic workspace for the E2E case.
+3. Count each `### TEST:` entry once in the category totals. Mark entries whose definition starts with `DROPPED` as skipped. Give a reason for each skip, including missing prerequisites. Report pytest results and E2E phase subchecks separately. Complete the remaining checks and fixture cleanup after a failure.
+
 ## Quick Automated Tests (`/test quick`)
 
-For fast automated validation, run the pytest suite. Call `get_python_command()` first to get `$PYTHON` (the venv interpreter path — correct on every OS, including native Windows):
+Run the pytest suite with the test interpreter:
 
 ```bash
-$PYTHON -m pytest ${CLAUDE_PLUGIN_ROOT}/tests/ -v
+"$PYTHON" -m pytest "${CLAUDE_PLUGIN_ROOT}/tests/" -v
 ```
 
 This covers:
@@ -39,10 +51,10 @@ This covers:
 
 Run specific categories:
 ```bash
-$PYTHON -m pytest ${CLAUDE_PLUGIN_ROOT}/tests/plugin/test_skills.py -v       # Skills only
-$PYTHON -m pytest ${CLAUDE_PLUGIN_ROOT}/tests/plugin/ -v                      # All plugin tests
-$PYTHON -m pytest ${CLAUDE_PLUGIN_ROOT}/tests/unit/ -v                        # All unit tests
-$PYTHON -m pytest ${CLAUDE_PLUGIN_ROOT}/tests/ -m "not slow" -v               # Skip slow tests
+"$PYTHON" -m pytest "${CLAUDE_PLUGIN_ROOT}/tests/plugin/test_skills.py" -v       # Skills only
+"$PYTHON" -m pytest "${CLAUDE_PLUGIN_ROOT}/tests/plugin/" -v                      # All plugin tests
+"$PYTHON" -m pytest "${CLAUDE_PLUGIN_ROOT}/tests/unit/" -v                        # All unit tests
+"$PYTHON" -m pytest "${CLAUDE_PLUGIN_ROOT}/tests/" -m "not slow" -v               # Skip slow tests
 ```
 
 Pytest catches common issues fast. For deep behavioral tests, use the full test suite below.
@@ -55,13 +67,14 @@ CATEGORY: Test Category Name
 ════════════════════════════════════════
 
 [PASS] Test name
+[SKIP] Test name — reason
 [FAIL] Test name
        → Problem: what's wrong
        → File: path/to/file:line
        → Fix: specific fix instruction
 
 ────────────────────────────────────────
-Category: X passed, Y failed
+Category: X passed, Y failed, Z skipped
 ────────────────────────────────────────
 ```
 
@@ -70,9 +83,9 @@ At the end:
 ════════════════════════════════════════
 FINAL RESULTS
 ════════════════════════════════════════
-config:       X passed, Y failed
-skills:       X passed, Y failed
-templates:    X passed, Y failed
+config:       X passed, Y failed, Z skipped
+skills:       X passed, Y failed, Z skipped
+templates:    X passed, Y failed, Z skipped
 ...
 ────────────────────────────────────────
 TOTAL:        X passed, Y failed, Z skipped
@@ -117,20 +130,20 @@ Read that file before running tests to understand what each test checks.
 
 ## Quick Tests via Pytest
 
-For rapid validation during development, use pytest directly. Call `get_python_command()` first to get `$PYTHON` (the venv interpreter path — correct on every OS):
+Use the same test interpreter for individual pytest commands:
 
 ```bash
 # Run all tests
-$PYTHON -m pytest ${CLAUDE_PLUGIN_ROOT}/tests/ -v
+"$PYTHON" -m pytest "${CLAUDE_PLUGIN_ROOT}/tests/" -v
 
 # Run specific test modules
-$PYTHON -m pytest ${CLAUDE_PLUGIN_ROOT}/tests/plugin/test_skills.py ${CLAUDE_PLUGIN_ROOT}/tests/plugin/test_templates.py -v
+"$PYTHON" -m pytest "${CLAUDE_PLUGIN_ROOT}/tests/plugin/test_skills.py" "${CLAUDE_PLUGIN_ROOT}/tests/plugin/test_templates.py" -v
 
 # Verbose with short tracebacks
-$PYTHON -m pytest ${CLAUDE_PLUGIN_ROOT}/tests/ -v --tb=short
+"$PYTHON" -m pytest "${CLAUDE_PLUGIN_ROOT}/tests/" -v --tb=short
 
 # Quiet mode (for CI/logs)
-$PYTHON -m pytest ${CLAUDE_PLUGIN_ROOT}/tests/ -q --tb=line
+"$PYTHON" -m pytest "${CLAUDE_PLUGIN_ROOT}/tests/" -q --tb=line
 ```
 
 Test modules in `tests/plugin/`:
