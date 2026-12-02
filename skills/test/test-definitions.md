@@ -19,8 +19,6 @@ $PYTHON -c "import yaml; yaml.safe_load(open('${CLAUDE_PLUGIN_ROOT}/config/confi
 Read config/config.example.yaml and verify these top-level keys exist:
 - `artist:`
 - `paths:`
-- `urls:`
-- `generation:`
 
 ### TEST: config.example.yaml has all required fields
 Verify these fields exist:
@@ -28,12 +26,13 @@ Verify these fields exist:
 - `paths.content_root`
 - `paths.audio_root`
 - `paths.documents_root`
-- `generation.service`
 
 ### TEST: config.example.yaml has all optional fields documented
 Verify these optional fields exist and are documented:
 - `paths.overrides` (overrides directory for skill customization)
 - `paths.ideas_file` (album ideas tracking file)
+- `urls` (links to artist profiles)
+- `generation.service` (defaults to Suno)
 
 ### TEST: config.example.yaml has inline examples (quick win #9)
 Read config/config.example.yaml.
@@ -51,10 +50,9 @@ Verify it includes commented examples for:
 - sheet_music section (options explained with context)
 Verify inline comments use "Examples:" or "Example:" format
 
-### TEST: config/README.md exists and documents all settings
-1. Read config/README.md
-2. Verify it documents each setting from config.example.yaml
-3. Check Settings Reference table is complete
+### TEST: Declared keys in the example config have reference entries
+Use `tests/plugin/test_config.py::TestConfigDocs::test_example_settings_have_reference_entries`.
+It parses `config/config.example.yaml` and checks each declared leaf key against the Settings Reference table in `config/README.md`.
 
 ### TEST: Config location consistently documented as ~/.bitwize-music
 Search these files for config path references:
