@@ -96,6 +96,11 @@ Each skill is a self-contained markdown file with a YAML frontmatter that declar
 
 The lyric-writer knows prosody rules, rhyme scheme analysis, and Suno's pronunciation quirks. The mastering-engineer knows loudness targets per platform and genre-specific EQ curves. The researcher coordinates parallel sub-agents across 10 domain specializations.
 
+In Codex, run `$bitwize-music:session-start` when you open your music
+workspace. Use `$bitwize-music:resume my-album` to resume a named album, or
+omit the name to use the saved session. Both skills read the installed
+[plugin rules](reference/plugin-rules.md) and your workspace overrides.
+
 See [docs/skills.md](docs/skills.md) for the full reference.
 
 ### Multi-Model Orchestration

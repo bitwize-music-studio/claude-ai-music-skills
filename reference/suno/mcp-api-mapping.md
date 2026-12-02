@@ -19,7 +19,7 @@ claude mcp add --transport http suno https://api.suno.com/mcp
 
 Then run `/mcp` in a session and sign in to your Suno account. Name the server `suno` as above — each skill pre-approves the Suno tools it uses under that name, and Claude Code asks before it calls any other. Add `--scope user` to the command to have the server in every project; without it, it belongs to the project you ran the command in. Songs made this way use your plan's credits and land in your Suno library.
 
-Session start checks for the server (`health_check` reads Claude Code's and Codex's MCP registrations for any server on `api.suno.com`) and shows these steps while none is registered. `generation.suno_mcp_reminder: false` in your config turns that reminder off.
+During Claude Code startup, `health_check()` looks for `api.suno.com` in Claude Code's MCP registrations. In Codex, check the active session's MCP settings or run `codex mcp list` in the same workspace and profile. Set `generation.suno_mcp_reminder: false` to hide the setup reminder.
 
 Other assistants: see Suno's [connection guide](https://help.suno.com/en/articles/14551425).
 

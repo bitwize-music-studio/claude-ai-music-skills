@@ -2,6 +2,70 @@
 
 Comprehensive testing checklist before marketplace release.
 
+## Codex discovery and MCP session state
+
+Activate a Python 3.11+ venv with the plugin requirements installed. On
+macOS, Linux, or WSL, use `make venv` and `source .venv/bin/activate`. The
+discovery probe uses `~/.bitwize-music/venv` if it exists, so install the
+requirements there as well.
+
+```bash
+npm ci --prefix tests/e2e/codex --no-audit --no-fund
+python3 tests/e2e/codex_plugin_discovery_check.py --codex tests/e2e/codex/node_modules/.bin/codex
+python3 tests/e2e/codex_session_resume_check.py --codex tests/e2e/codex/node_modules/.bin/codex --venv .venv
+```
+
+On Windows, activate `.venv\Scripts\activate.bat` (cmd) or
+`.venv\Scripts\Activate.ps1` (PowerShell). Use `python` and append `.cmd` to
+the Codex executable path above.
+
+The session probe uses temporary `HOME` and `CODEX_HOME` directories and a
+music workspace outside the plugin. It links the dependency venv into
+`HOME` using a directory junction on Windows.
+
+Both probes should exit 0. The discovery probe checks the canonical skill list
+and starts MCP from the installed copy. The session probe checks the installed
+plugin rules and both `codex.md` files. It calls MCP for startup, album lookup,
+progress, and session persistence. It compares
+the synthetic album and track files before and after the checks. CI runs both
+probes on Linux and Windows without model turns.
+
+### Manual conversational acceptance
+
+Install the plugin in a temporary home and Codex profile. Use a synthetic
+artist, a content directory outside the checkout, and a configured overrides
+directory outside that content directory. Start a fresh session after setup.
+
+1. Give the configured overrides `CLAUDE.md` and the workspace's `CLAUDE.md`
+   different status-report instructions. Invoke `session-start` and check
+   that it loads the installed plugin rules and follows the configured override.
+   Repeat with no overrides file. Check the SDK probe with and without a venv
+   on native PowerShell, and check MCP connectivity separately.
+2. Create an In Progress album with two Not Started tracks. Give one track
+   `TBD` sources and the other `✅ Verified (2026-01-15)`. Add a second album
+   that is closer to completion. Resume the first album by name, then from
+   saved context in a fresh session. Check that the only next action is
+   `verify-sources` and that `last_album`, `last_phase` (Verification) and
+   `updated_at` are persisted. A duplicate slug should stop the lookup
+   before it changes the session.
+3. Disconnect MCP. Startup should count one track awaiting verification
+   and defer migrations. Resume by name and from saved context. It should
+   recommend reconnecting before verification. Change the pending value to
+   a dated Verified value and check that writing becomes available. For a
+   Released album with all tracks Final, check that the next action concerns
+   promotion. Compare album files and saved session bytes before and after
+   each offline invocation.
+4. Try an unknown album. Use a fresh temporary home to test missing config.
+   Check the lookup and configure messages. In the Codex cases with a valid
+   config, check that each workflow reads its own installed `codex.md` and
+   uses Codex syntax for any invocation examples.
+
+In Claude Code, invoke `session-start` with an unusable SDK and check that it
+stops and suggests `/bitwize-music:setup mcp`. In a separate fresh session with
+a working SDK and connected MCP, resume an In Progress album whose lyrics are
+complete. Check for `Ready to Generate` and three next steps. The tool traces
+should show zero reads of either `codex.md` file.
+
 ---
 
 ## Prerequisites

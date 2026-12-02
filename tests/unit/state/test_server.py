@@ -8267,7 +8267,76 @@ class TestHealthCheck:
     def no_suno_server(self, monkeypatch):
         """By default no Suno MCP server is registered anywhere; tests that want one patch this."""
         monkeypatch.setattr(_health_mod._mcp_registrations, "find_servers",
-                            lambda host, project=None: [])
+                            lambda host, project=None, *, include_codex=True: [])
+
+    @pytest.mark.parametrize("venv_status,collisions,expected", [
+        ("ok", [], "ok"),
+        ("stale", [], "warn"),
+        ("no_venv", [], "fail"),
+        ("ok", [{"slug": "duplicate"}], "warn"),
+    ])
+    def test_codex_checks_health_without_claiming_registration(
+        self, tmp_path, venv_status, collisions, expected,
+    ):
+        plugin_root = tmp_path / "installed plugin"
+        skill = plugin_root / "skills" / "resume" / "SKILL.md"
+        skill.parent.mkdir(parents=True)
+        skill.write_text("---\nname: resume\n---\n", encoding="utf-8")
+        state = _fresh_state()
+        state["album_collisions"] = collisions
+        with patch.object(_shared_mod, "PLUGIN_ROOT", plugin_root), \
+             patch.object(_shared_mod, "cache", MockStateCache(state)), \
+             patch.object(_health_mod, "check_venv_health", return_value=json.dumps({
+                 "status": venv_status, "checked": 1,
+             })), \
+             patch.object(_health_mod, "_find_plugin_cache_dir",
+                          side_effect=AssertionError("Codex must not inspect Claude cache")):
+            result = json.loads(_run(_health_mod.health_check(runtime="codex")))
+        assert result["status"] == expected
+        assert result["venv"]["status"] == venv_status
+        assert result["skills"]["status"] == "not_checked"
+        assert result["skills"]["source_count"] == 1
+        assert "ok_count" not in result["skills"]
+        assert "fix_message" not in result["skills"]
+        skill_check = next(check for check in result["checks"] if check["name"] == "skills")
+        assert skill_check["status"] == "info"
+        assert result["collisions"]["status"] == ("collision" if collisions else "ok")
+        if collisions:
+            assert "$bitwize-music:rename" in result["collisions"]["fix"]
+
+    def test_codex_missing_source_skills_fails(self, tmp_path):
+        with patch.object(_shared_mod, "PLUGIN_ROOT", tmp_path), \
+             patch.object(_shared_mod, "cache", MockStateCache()), \
+             patch.object(_health_mod, "check_venv_health",
+                          return_value=json.dumps({"status": "ok"})):
+            result = json.loads(_run(_health_mod.health_check(runtime="codex")))
+        assert result["status"] == "fail"
+        assert result["skills"]["source_count"] == 0
+
+    def test_codex_suno_check_uses_the_active_profile(self, monkeypatch):
+        # A registration in Claude's user settings says nothing about this Codex profile.
+        monkeypatch.setattr(_health_mod._mcp_registrations, "find_servers", lambda host: [
+            {"name": "claude-only", "scope": "user", "url": _health_mod.SUNO_MCP_URL},
+        ])
+        state = _fresh_state()
+        state["config"]["generation"] = {"suno_mcp_reminder": False}
+        with patch.object(_shared_mod, "cache", MockStateCache(state)):
+            result = json.loads(_run(_health_mod.health_check(runtime="codex")))
+
+        assert result["suno"]["status"] == "not_checked"
+        assert result["suno"]["reminder"] is False
+        check = next(check for check in result["checks"] if check["name"] == "suno")
+        assert check["status"] == "info"
+        assert "codex mcp list" in check["detail"]
+        assert "fix" not in check
+
+    def test_suno_reminder_reads_config_before_the_first_rebuild(self, tmp_path, monkeypatch):
+        config = tmp_path / "config.yaml"
+        config.write_text("generation:\n  suno_mcp_reminder: false\n", encoding="utf-8")
+        monkeypatch.setattr(_health_mod.indexer, "CONFIG_FILE", config)
+        with patch.object(_shared_mod, "cache", MockStateCache({})):
+            result = json.loads(_run(_health_mod.health_check(runtime="codex")))
+        assert result["suno"]["reminder"] is False
 
     def test_all_ok(self, tmp_path):
         """Both venv and skills ok returns overall ok."""
@@ -8436,7 +8505,7 @@ class TestHealthCheck:
                           return_value=servers) as find_servers:
             result = json.loads(_run(_health_mod.health_check()))
 
-        find_servers.assert_called_once_with("api.suno.com")
+        find_servers.assert_called_once_with("api.suno.com", include_codex=False)
         assert result["suno"]["status"] == "configured"
         assert result["suno"]["servers"] == servers
         assert "fix" not in result["suno"]
@@ -8464,12 +8533,13 @@ class TestHealthCheck:
         assert result["suno"]["reminder"] is False
         assert "fix" in result["suno"]
 
-    def test_suno_without_a_state_cache(self, tmp_path):
+    def test_suno_without_a_state_cache(self, tmp_path, monkeypatch):
         """No cache at all: detection still answers, and the reminder defaults to on."""
         plugin_root = tmp_path / "plugin"
         (plugin_root / "skills").mkdir(parents=True)
         fakehome = tmp_path / "fakehome"
         (fakehome / ".bitwize-music").mkdir(parents=True)
+        monkeypatch.setattr(_health_mod.indexer, "CONFIG_FILE", fakehome / ".bitwize-music" / "config.yaml")
 
         with patch.object(_shared_mod, "PLUGIN_ROOT", plugin_root), \
              patch.object(Path, "home", return_value=fakehome), \

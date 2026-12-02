@@ -145,6 +145,7 @@ class TestFindServers:
             encoding="utf-8",
         )
         assert reg.find_servers(HOST) == [{"name": "suno", "scope": "codex", "url": SUNO}]
+        assert reg.find_servers(HOST, include_codex=False) == []
 
     def test_any_name_matches_by_host(self, rig):
         claude_json(rig, user={"music-api": {"type": "http", "url": "HTTPS://API.SUNO.COM/mcp?x=1"}})

@@ -7,7 +7,7 @@ import json
 import logging
 import shutil
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from handlers import _shared
 from handlers._shared import _safe_json
@@ -100,22 +100,26 @@ SUNO_MCP_FIX: dict[str, str] = {
 }
 
 
-def _check_suno_mcp() -> dict[str, Any]:
-    """Whether a Suno MCP server is registered for this session, and how to add one.
-
-    Reads Claude Code's and Codex's MCP registrations (any server name counts
-    when its URL is on api.suno.com). Suno's server is optional, so the status
-    is "configured" or "missing" — never a warning. ``reminder`` says whether
-    session start should show the install instructions when it is missing
-    (config ``generation.suno_mcp_reminder``, default true).
-    """
-    servers = _mcp_registrations.find_servers(SUNO_MCP_HOST)
+def _check_suno_mcp(runtime: Literal["claude", "codex"]) -> dict[str, Any]:
+    """Report optional Suno registration and the workspace's reminder preference."""
     state = _shared.cache.get_state() if _shared.cache is not None else {}
-    generation = (state or {}).get("config", {}).get("generation", {}) or {}
+    config = (state or {}).get("config") or indexer.build_config_section(indexer.read_config() or {})
+    generation = config.get("generation", {}) or {}
+    reminder = bool(generation.get("suno_mcp_reminder", True))
+    if runtime == "codex":
+        # The MCP process cannot see the host's effective profile and workspace settings.
+        return {
+            "status": "not_checked",
+            "reminder": reminder,
+            "message": ("Check Suno in the active Codex session or run codex mcp list "
+                        "in the same workspace and profile."),
+        }
+
+    servers = _mcp_registrations.find_servers(SUNO_MCP_HOST, include_codex=False)
     result: dict[str, Any] = {
         "status": "configured" if servers else "missing",
         "servers": servers,
-        "reminder": bool(generation.get("suno_mcp_reminder", True)),
+        "reminder": reminder,
     }
     if not servers:
         result["fix"] = dict(SUNO_MCP_FIX)
@@ -151,16 +155,15 @@ def _same_folder(a: Path, b: Path) -> bool:
         return False
 
 
-def _check_skill_registration() -> dict[str, Any]:
-    """Compare on-disk skills against the Claude Code plugin cache.
+def _check_skill_registration(runtime: Literal["claude", "codex"] = "claude") -> dict[str, Any]:
+    """Inspect the plugin's installed skill files.
 
-    Scans ``{PLUGIN_ROOT}/skills/*/SKILL.md`` for the canonical set of
-    skill names, then compares against the cached copy at
-    ``~/.claude/plugins/cache/bitwize-music/*/skills/*/SKILL.md``.
+    Claude Code directory installs use the skills in that directory. Other
+    installs compare skill names with the Claude Code cache to find missing
+    or extra entries. If the cache is unavailable, return "no_cache".
 
-    Returns:
-        dict with status ("ok", "stale", "no_cache"), missing skills,
-        ghost skills, counts, cached version, and fix message.
+    Codex gets the installed skill count with "not_checked", or "error" if the
+    plugin has no skill files. Use Codex's skills/list API to check registration.
     """
     assert _shared.PLUGIN_ROOT is not None
 
@@ -169,6 +172,18 @@ def _check_skill_registration() -> dict[str, Any]:
         p.parent.name
         for p in (_shared.PLUGIN_ROOT / "skills").glob("*/SKILL.md")
     }
+
+    if runtime == "codex":
+        return {
+            "status": "not_checked" if source_skills else "error",
+            "source_count": len(source_skills),
+            "message": (
+                "Canonical skill files are present. Codex host registration is "
+                "not checked by MCP; verify the installed skills in Codex's "
+                "skill picker or skills/list API."
+                if source_skills else "No canonical skill files found in the plugin."
+            ),
+        }
 
     # Installed from a local folder: Claude Code loads the skills from that
     # folder, so there is no cached copy to fall behind. The copy that may sit
@@ -389,22 +404,21 @@ async def check_venv_health() -> str:
     return _safe_json(result)
 
 
-async def health_check() -> str:
-    """Run startup health checks: venv packages and skill registration.
+async def health_check(runtime: Literal["claude", "codex"] = "claude") -> str:
+    """Check dependencies, skills, and album slug collisions at session startup.
 
-    Combines check_venv_health and skill registration checks into a
-    single call for session startup. Use this instead of calling
-    check_venv_health directly during session start.
+    Args:
+        runtime: Calling host. "claude" (default) uses Claude Code's skill
+            diagnostics. "codex" counts the installed skill files. Check
+            Codex registration in the skill picker or with skills/list.
 
     Returns:
         JSON with overall status ("ok", "warn", "fail"), per-check
         summaries, raw results for venv and skills, an album slug
         collision section ("ok" or "collision" with details and fix), and
-        a suno section: whether Suno's MCP server is registered
-        ("configured" with the server's name and scope, or "missing" with
-        the add command and sign-in step under fix) plus reminder, whether
-        session start should show those instructions. The suno check's
-        status is "ok" or "info"; "info" never lowers the overall status.
+        a suno section with the reminder setting. Claude Code gets registration
+        details or setup instructions. Codex checks registration in the active host.
+        The Suno check's "info" status leaves the overall status unchanged.
     """
     checks: list[dict[str, Any]] = []
 
@@ -430,8 +444,8 @@ async def health_check() -> str:
         checks.append({"name": "venv", "status": "fail",
                         "detail": venv_raw.get("message", venv_status)})
 
-    # --- Skill registration check ---
-    skills_raw = _check_skill_registration()
+    # --- Skill check ---
+    skills_raw = _check_skill_registration(runtime)
     skills_status = skills_raw.get("status", "error")
     if skills_status == "ok":
         checks.append({"name": "skills", "status": "ok",
@@ -449,6 +463,12 @@ async def health_check() -> str:
         checks.append({"name": "skills", "status": "warn",
                         "detail": "No plugin cache found",
                         "fix": skills_raw.get("fix_message")})
+    elif skills_status == "not_checked":
+        checks.append({"name": "skills", "status": "info",
+                        "detail": skills_raw["message"]})
+    else:
+        checks.append({"name": "skills", "status": "fail",
+                        "detail": skills_raw.get("message", skills_status)})
 
     # --- Album slug collision check (#392) ---
     # .get: pre-1.3.0 states (and an unloadable cache) lack album_collisions.
@@ -456,7 +476,8 @@ async def health_check() -> str:
     album_collisions = state.get("album_collisions", [])
     if album_collisions:
         slugs = ", ".join(c.get("slug", "?") for c in album_collisions)
-        fix = ("Rename one album with /bitwize-music:rename or move its "
+        rename = "$bitwize-music:rename" if runtime == "codex" else "/bitwize-music:rename"
+        fix = (f"Rename one album with {rename} or move its "
                "directory, then run rebuild_state.")
         collisions_raw: dict[str, Any] = {
             "status": "collision",
@@ -473,12 +494,14 @@ async def health_check() -> str:
                         "detail": "No album slug collisions"})
 
     # --- Suno MCP server (optional, so "info" rather than "warn" when missing) ---
-    suno_raw = _check_suno_mcp()
+    suno_raw = _check_suno_mcp(runtime)
     if suno_raw["status"] == "configured":
         first = suno_raw["servers"][0]
         checks.append({"name": "suno", "status": "ok",
                         "detail": (f"Suno MCP server configured as "
                                    f"'{first['name']}' ({first['scope']})")})
+    elif suno_raw["status"] == "not_checked":
+        checks.append({"name": "suno", "status": "info", "detail": suno_raw["message"]})
     else:
         checks.append({"name": "suno", "status": "info",
                         "detail": "Suno MCP server not configured (optional)",

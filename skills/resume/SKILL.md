@@ -28,6 +28,8 @@ allowed-tools:
 
 ## Instructions
 
+In Codex, read and follow [codex.md](codex.md) from this skill's installed directory.
+
 When this skill is invoked with an album name:
 
 ### Step 1: Find the Album via MCP
@@ -36,6 +38,7 @@ When this skill is invoked with an album name:
 2. If not found: MCP returns available albums — suggest closest match or `/bitwize-music:new-album`
 3. If multiple matches: list all with paths, ask user which one
 4. If MCP returns stale/missing cache error: call `rebuild_state()` then retry
+5. If the result includes a `collision_warning`, ask the user to resolve the duplicate slug before reading progress or updating the session.
 
 ### Step 2: Get Album Progress
 
