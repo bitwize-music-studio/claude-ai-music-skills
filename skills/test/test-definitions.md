@@ -597,12 +597,11 @@ Verify it includes:
 1. Rule about saving RESEARCH.md / SOURCES.md in the album: "saved in the album's RESEARCH.md / SOURCES.md (never the working directory)"
 2. Path format for the album directory: `{content_root}/artists/[artist]/albums/[genre]/[album]/` — documented in its "## Config and paths" block
 
-Read skills/researcher/SKILL.md.
-Verify it includes:
-1. "Determine Album Location (REQUIRED)" section
-2. Instructions to read config first
-3. Instructions to find album directory
-4. "CRITICAL" warning about never saving to current working directory
+Read `skills/researcher/SKILL.md`. Verify it has "Determine Album Location (REQUIRED)", requires config first and includes the `CRITICAL` warning against saving to the working directory. Check:
+- With valid config but none in state, rebuild and retry `get_config()` before preferences. Missing config with a warm cache stops and recommends `configure`. Stop and report other config errors or a failed rebuild or retry.
+- With `Concept` and `In Progress` albums, ask when unnamed; naming the `Concept` album selects it. Ask on an unknown name.
+- When a duplicate slug hides an active album, ask when unnamed even if only one active album is visible. A named duplicate waits for resolution, then rebuilds and retries; a unique named album can proceed despite an unrelated collision.
+- Stop and report a failed `find_album()` rebuild or `resolve_path()` error. If the user confirms the album has yet to be created, stage the topic in its own directory under `{content_root}/research/`; separate topics must not overwrite each other.
 
 This test was added after research files were saved to /tmp or working directory instead of album folder.
 
