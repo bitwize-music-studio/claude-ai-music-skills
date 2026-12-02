@@ -391,6 +391,11 @@ def _check_skills(
             invalid.append(
                 {"name": skill.get("name"), "enabled": skill.get("enabled"), "path": path_value}
             )
+            continue
+        if skill["name"] == f"{EXPECTED_NAME}:setup":
+            guide = path.parents[2] / "reference" / "runtime-compatibility.md"
+            if not guide.is_file():
+                raise ProbeError(f"Installed plugin is missing the setup guide at {guide}")
     if invalid:
         raise ProbeError(f"Codex returned unloaded skill metadata: {invalid}")
     outside = sorted(

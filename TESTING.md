@@ -7,7 +7,7 @@ Comprehensive testing checklist before marketplace release.
 ## Prerequisites
 
 - Claude Code installed and working
-- Python 3.8+ installed
+- Python 3.11+ installed
 - Git configured
 - A test directory outside the plugin repo (e.g., `~/test-music-plugin/`)
 
@@ -55,6 +55,26 @@ Then in Claude Code:
 - [ ] Plugin installs without errors
 - [ ] Skills appear in `/` menu
 - [ ] Can invoke skills (e.g., `/tutorial help`)
+
+### 1.3 Codex setup and configuration
+
+Use a temporary home and Codex profile. Install the plugin and run the
+discovery probe to check that the installed copy contains the setup guide.
+Run `$bitwize-music:setup` from a music workspace outside the checkout.
+
+- On Windows, use a path containing spaces and install Python 3.11 alongside a
+  newer default interpreter. With no plugin venv, the displayed PowerShell
+  commands should create one with 3.11. Repeat with an existing compatible
+  venv and check its interpreter is preserved. Retry with a venv left by a
+  failed install using the incompatible interpreter. Verify the preflight
+  stops before installation, then move the old venv aside and retry with
+  Python 3.11. Check the dependencies and MCP connection in a fresh session.
+- Run `$bitwize-music:configure setup` with no settings. It should wait for
+  the artist and required paths before writing. Choose a custom content root
+  with spaces and accept the optional path defaults. Check that overrides
+  and `IDEAS.md` resolve under that root. Supply an explicit overrides path
+  outside it, then use `configure edit` to change only the audio path and
+  check the other settings and artist casing.
 
 ---
 
