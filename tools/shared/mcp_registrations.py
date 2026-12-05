@@ -140,13 +140,16 @@ def _local_servers(claude: dict[str, Any], directory: Path) -> Any:
 # =============================================================================
 
 
-def find_servers(host: str, project: str | Path | None = None) -> list[dict[str, str]]:
+def find_servers(
+    host: str, project: str | Path | None = None, *, include_codex: bool = True,
+) -> list[dict[str, str]]:
     """Every registered MCP server whose URL is on *host*.
 
     Args:
         host: The host to look for, e.g. ``api.suno.com``. Compared case-insensitively.
         project: The project directory for local and project scope; defaults to
             ``$CLAUDE_PROJECT_DIR``, then the current directory.
+        include_codex: Also read the user's Codex settings. Pass False for a Claude Code session.
 
     Returns:
         ``[{"name", "scope", "url"}, ...]`` in ``SCOPE_ORDER``: local, project,
@@ -159,5 +162,6 @@ def find_servers(host: str, project: str | Path | None = None) -> list[dict[str,
     found += _matching(_load_json(directory / ".mcp.json").get("mcpServers"), host, "project")
     found += _matching(claude.get("mcpServers"), host, "user")
     found += _matching(_load_json(managed_file()).get("mcpServers"), host, "managed")
-    found += _matching(_load_toml(codex_config_file()).get("mcp_servers"), host, "codex")
+    if include_codex:
+        found += _matching(_load_toml(codex_config_file()).get("mcp_servers"), host, "codex")
     return found
