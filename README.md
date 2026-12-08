@@ -63,23 +63,26 @@ Then run `/bitwize-music:setup` to detect your environment and install dependenc
 
 ### OpenAI Codex (experimental)
 
-Codex can install the plugin from this repository too:
+Install the plugin from GitHub.
 
 ```bash
 codex plugin marketplace add bitwize-music-studio/claude-ai-music-skills
 codex plugin add bitwize-music@bitwize-music
 ```
 
-All 63 skills load, and the MCP server runs from the same `~/.bitwize-music/venv` that Claude Code uses, on macOS, Linux and Windows. The `setup` skill still assumes Claude Code, so if you haven't set the plugin up there, create the venv by hand (Python 3.11+):
+For a local checkout, pass its absolute path to `codex plugin marketplace add`,
+then run the same `codex plugin add` command.
 
-```bash
-python3 -m venv ~/.bitwize-music/venv
-~/.bitwize-music/venv/bin/python -m pip install -r https://raw.githubusercontent.com/bitwize-music-studio/claude-ai-music-skills/main/requirements.txt
-```
+In a new Codex session, run `$bitwize-music:setup`, then
+`$bitwize-music:configure` to set your artist name and workspace paths.
+Both skills are also in the skill picker. Setup uses the installed plugin's
+requirements and the Python 3.11+ venv shared with Claude Code at
+`~/.bitwize-music/venv`.
+See the [runtime guide](reference/runtime-compatibility.md) for setup paths
+and MCP checks.
 
-On Windows (cmd), run `python -m venv %USERPROFILE%\.bitwize-music\venv`, then `%USERPROFILE%\.bitwize-music\venv\Scripts\python.exe -m pip install -r` with the same URL.
-
-So far Codex support covers discovery and the MCP tools, and many skills still assume Claude Code. [#548](https://github.com/bitwize-music-studio/claude-ai-music-skills/issues/548) tracks the rest.
+[#548](https://github.com/bitwize-music-studio/claude-ai-music-skills/issues/548)
+tracks Codex support for the plugin.
 
 ---
 
@@ -92,6 +95,11 @@ This is where the engineering lives. The plugin is a case study in how far you c
 Each skill is a self-contained markdown file with a YAML frontmatter that declares its model, description, and when it should activate. Skills range from simple clipboard operations to multi-step creative workflows. Claude routes to skills automatically based on context, or you invoke them directly with `/bitwize-music:<name>`.
 
 The lyric-writer knows prosody rules, rhyme scheme analysis, and Suno's pronunciation quirks. The mastering-engineer knows loudness targets per platform and genre-specific EQ curves. The researcher coordinates parallel sub-agents across 10 domain specializations.
+
+In Codex, run `$bitwize-music:session-start` when you open your music
+workspace. Use `$bitwize-music:resume my-album` to resume a named album, or
+omit the name to use the saved session. Both skills read the installed
+[plugin rules](reference/plugin-rules.md) and your workspace overrides.
 
 See [docs/skills.md](docs/skills.md) for the full reference.
 

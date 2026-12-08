@@ -17,6 +17,9 @@ allowed-tools:
 
 Run the full session start procedure and report project status to the user.
 
+In Codex, read [codex.md](codex.md) from this skill's installed directory
+and follow its instructions for the steps it names.
+
 ---
 
 # Session Start Skill
