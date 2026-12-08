@@ -783,11 +783,28 @@ jobs:
     # directory that is not the checkout, or a broken relative command still
     # looks connected. --plugin-dir loads this PR's plugin and sets
     # CLAUDE_PLUGIN_ROOT to the checkout.
+    #
+    # Since Claude Code 2.1.339, `mcp get` won't start a server in a folder
+    # whose trust dialog hasn't been accepted; it reports "Not checked (folder
+    # not trusted; run `claude` here)". No interactive session runs here to
+    # accept it, so the step records the acceptance for the probe folder in
+    # ~/.claude.json, the same entry the dialog writes.
     - name: Spawn plugin MCP from a foreign working directory
       run: |
         set -o pipefail
         PROBE=$(mktemp -d)
         cd "$PROBE"
+        python3 - "$HOME/.claude.json" "$PROBE" <<'EOF'
+        import json, os, sys
+        state_file, folder = sys.argv[1], sys.argv[2]
+        state = {}
+        if os.path.exists(state_file):
+            with open(state_file, encoding="utf-8") as f:
+                state = json.load(f)
+        state.setdefault("projects", {}).setdefault(folder, {})["hasTrustDialogAccepted"] = True
+        with open(state_file, "w", encoding="utf-8") as f:
+            json.dump(state, f)
+        EOF
         claude --plugin-dir "$GITHUB_WORKSPACE" mcp get 'plugin:bitwize-music:bitwize-music-mcp' | tee mcp-get.txt
         grep -q "Status: ✔ Connected" mcp-get.txt
         echo "[OK] plugin MCP connected from $PROBE"
