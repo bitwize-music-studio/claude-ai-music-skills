@@ -1130,11 +1130,17 @@ from the tested plugin as a stdio MCP server with the test interpreter.
 Set `HOME` and `USERPROFILE` for that process to the synthetic home and use
 that connection for every phase.
 
+Every album step calls a tool on that connection by name. Don't run other
+skills (`/new-album`, `/import-audio`, `/import-art`, `/validate-album`) and
+don't call this session's own bitwize-music tools: they read the real
+`~/.bitwize-music/config.yaml` and would write the test album into the real
+workspace, where cleanup can't reach it.
+
 #### Phase 1: Setup
 ```
 1. Write the synthetic artist and workspace paths to `.bitwize-music/config.yaml` under the temporary home before starting the server.
 2. On the dedicated connection, run rebuild_state() and get_config(). Compare the returned artist and all three resolved roots with the fixture config. Stop before creating an album if any differ.
-3. Run: /new-album e2e-test-album electronic. Answer No to the documentary question for this fixture.
+3. Call create_album_structure(album_slug="e2e-test-album", genre="electronic", documentary=False) on the fixture connection.
 4. Verify: {content_root}/artists/{artist}/albums/electronic/e2e-test-album/ exists
 5. Verify: README.md created from template
 6. Verify: tracks/ directory exists
@@ -1158,7 +1164,7 @@ that connection for every phase.
 #### Phase 4: Audio Import
 ```
 1. Create a short, valid stereo WAV at {fixture_dir}/e2e-test.wav
-2. Run: /import-audio {fixture_dir}/e2e-test.wav e2e-test-album
+2. Call resolve_path(path_type="audio", album_slug="e2e-test-album") on the fixture connection and copy {fixture_dir}/e2e-test.wav into the returned folder, creating it if needed.
 3. Verify: Audio in {audio_root}/artists/{artist}/albums/electronic/e2e-test-album/
 4. Verify: Full mirrored path structure present
 5. Verify: NOT at {audio_root}/e2e-test-album/ (wrong - missing structure)
@@ -1167,14 +1173,14 @@ that connection for every phase.
 #### Phase 5: Art Import
 ```
 1. Create a square PNG at {fixture_dir}/e2e-test.png
-2. Run: /import-art {fixture_dir}/e2e-test.png e2e-test-album
+2. Call import_album_art(album_slug="e2e-test-album", source_path="{fixture_dir}/e2e-test.png") on the fixture connection.
 3. Verify: Art in {audio_root}/artists/{artist}/albums/electronic/e2e-test-album/album.png
 4. Verify: Art in {album_path}/album-art.png
 ```
 
 #### Phase 6: Validation
 ```
-1. Run: /validate-album e2e-test-album
+1. Call validate_album_structure(album_slug="e2e-test-album") on the fixture connection.
 2. Verify: No checks fail or warn. The tracks results include a PASS for 01-test-track. The only skip is the audio check for the absent master.
 3. Verify: Audio path check passes (full mirrored structure present)
 ```

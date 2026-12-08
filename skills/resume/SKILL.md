@@ -116,6 +116,10 @@ Album Status = "Research Complete"
       YES → "Create Style Box for instrumental track [name]. Use /bitwize-music:suno-engineer"
       NO  → "Ready to write! Pick a track and use /bitwize-music:lyric-writer"
 
+Any track whose Sources Verified field isn't "Verified" or "N/A"; blank counts as N/A (phase: Verification)
+  → "Verify sources for [track]. Run /bitwize-music:verify-sources [album]"
+    Verification comes before writing and generating, so this beats every check below.
+
 Album has tracks with "Not Started"
   → Is the first not-started track instrumental?
     YES → "Create Style Box for [track]. Use /bitwize-music:suno-engineer directly (instrumental track)"
@@ -123,9 +127,6 @@ Album has tracks with "Not Started"
 
 Album has tracks with "In Progress" (lyrics partially written)
   → "Finish lyrics for [first in-progress track]. Use /bitwize-music:lyric-writer"
-
-Album has tracks with "Sources Pending"
-  → "Verify sources for [track]. Run /bitwize-music:verify-sources [album]"
 
 All tracks have lyrics (or Style Box for instrumentals), none generated
   → Mixed album (vocal + instrumental)?

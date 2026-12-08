@@ -59,5 +59,4 @@ its advertised Codex name in invocation examples, such as
   unavailable, name the pending track and recommend reconnecting before
   verification.
 - For other phases, use Step 6's guidance for writing, generation, and
-  approval. The Verification decision above uses the source field, so skip
-  Step 6's checks based on the `Sources Pending` track status.
+  approval.
