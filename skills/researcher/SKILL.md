@@ -122,7 +122,9 @@ For every major claim:
 
 ## Override Support
 
-Check for custom research preferences:
+### Load the project configuration
+
+Check `~/.bitwize-music/config.yaml` exists; if missing, stop and recommend `configure`. Before preferences or album lookup, call `get_config()`. If it reports no config in state, run `rebuild_state()` and retry once. Stop and report other config errors or a failed rebuild or retry.
 
 ### Loading Override
 
@@ -266,24 +268,15 @@ These specialists have `user-invocable: false` - you coordinate them, users don'
 
 **Before creating any files, you MUST:**
 
-1. **Find album via MCP:**
-   - Call `find_album(name)` — fuzzy match by name, slug, or partial
-   - If found: use the album's path from the response
+1. If named, call `find_album(name)`. Stop and report failed rebuilds. Ask on no or multiple matches. On `collision_warning`, wait for the slug conflict to be resolved, rebuild state and retry.
+2. Otherwise, call `list_albums()`. On collisions, ask for a name and use step 1 (shadowed albums are hidden). With no collisions, use the sole `Concept`, `Research Complete` or `In Progress` album; ask if none or several qualify.
+3. For an existing album, use the directory from `resolve_path("content", album_slug)`; stop and report errors. If the user confirms the album has yet to be created, stage the topic in its own directory under the configured `{content_root}/research/`.
 
-2. **Determine album from context:**
-   - Call `list_albums(status_filter="In Progress")` — check for albums in active states
-   - If exactly 1 album in "Concept", "Research Complete", or "In Progress" → use it
-   - If multiple match or none, ask: "Which album is this research for?"
-
-3. **Resolve content path:**
-   - Call `resolve_path("content", album_slug)` — returns the album's content directory
-   - Save RESEARCH.md and SOURCES.md to this path
-
-**CRITICAL**: Never save to current working directory. Always save to the album's directory.
+**CRITICAL**: Never save research to the current working directory.
 
 ### For Research Tasks
 
-Create these files **in the album directory**:
+Create these files in the selected album or staging directory:
 
 1. **RESEARCH.md** - Consolidated findings with verification status
 2. **SOURCES.md** - Full academic citations for all sources
@@ -320,7 +313,7 @@ METHODOLOGY GAPS:
 
 ## Remember
 
-1. **Load override first** - Call `load_override("research-preferences.md")` at invocation
+1. **Load config, then research preferences** - Complete the config check before calling `load_override("research-preferences.md")`
 2. **Apply research standards** - Use override verification standards and source priorities if available
 3. **Primary sources or nothing** - Don't cite news about documents, cite documents
 4. **Triple-verify key facts** - 3+ independent sources minimum (or override minimum)
