@@ -75,7 +75,7 @@ Two facts decide the Suno line: whether a Suno MCP server is **connected** (a to
   (Hide this with generation.suno_mcp_reminder: false in your config.)
   ```
 
-  Use the `fix` fields from the result rather than retyping them. In Codex, give the link in `fix.other_assistants` instead of the `claude` command.
+  Use the `fix` fields from the result rather than retyping them. (Codex follows `codex.md` for this check.)
 - Missing, `reminder: false` → `Suno: not connected (optional)`
 
 ## Step 2: Load Config
