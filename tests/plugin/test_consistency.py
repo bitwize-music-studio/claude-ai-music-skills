@@ -15,7 +15,7 @@ class TestSkillCount:
         readme_path = project_root / "README.md"
         assert readme_path.exists(), "Required file missing: README.md"
 
-        readme_content = readme_path.read_text()
+        readme_content = readme_path.read_text(encoding="utf-8")
         match = (
             re.search(r'\*\*(\d+)\s+specialized skills\*\*', readme_content)
             or re.search(r'Skill System\s*\((\d+)\s+Skills\)', readme_content)
@@ -27,11 +27,20 @@ class TestSkillCount:
             "this pattern, but do not leave the check silently disabled."
         )
 
-        claimed = int(match.group(1))
         actual = len(all_skill_frontmatter)
-        assert claimed == actual, (
-            f"README claims {claimed} skills, actual is {actual}"
-        )
+        assert int(match.group(1)) == actual, f"README skill overview should list {actual} skills"
+
+        for section, pattern in (
+            ("Project Structure", r'^skills/\s+(\d+) skill definitions'),
+            ("Detailed Documentation", r'^\| All (\d+) skills \|'),
+        ):
+            count = re.search(pattern, readme_content, re.MULTILINE)
+            assert count and int(count.group(1)) == actual, (
+                f"README {section} should list {actual} skills"
+            )
+
+        for count in re.findall(r'^All (\d+) skills load\b', readme_content, re.MULTILINE):
+            assert int(count) == actual, f"README Codex install instructions should list {actual} skills"
 
 
 class TestVersionSync:

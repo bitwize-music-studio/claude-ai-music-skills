@@ -17,6 +17,9 @@ allowed-tools:
 
 Run the full session start procedure and report project status to the user.
 
+In Codex, read [codex.md](codex.md) from this skill's installed directory
+and follow its instructions for the steps it names.
+
 ---
 
 # Session Start Skill
@@ -72,7 +75,7 @@ Two facts decide the Suno line: whether a Suno MCP server is **connected** (a to
   (Hide this with generation.suno_mcp_reminder: false in your config.)
   ```
 
-  Use the `fix` fields from the result rather than retyping them. In Codex, give the link in `fix.other_assistants` instead of the `claude` command.
+  Use the `fix` fields from the result rather than retyping them. (Codex follows `codex.md` for this check.)
 - Missing, `reminder: false` → `Suno: not connected (optional)`
 
 ## Step 2: Load Config
@@ -109,18 +112,30 @@ migrations were processed — distinct from `plugin_version`, which only records
 the installed version for display) and returns the pending notes already
 parsed and sorted.
 
-1. **If `pending` is empty** (`reason: "current"`, or `reason: "unknown"` when the
-   installed version can't be read from plugin.json): No action needed.
+1. **If `pending` and `malformed` are both empty** (`reason: "current"`, or
+   `reason: "unknown"` when the installed version can't be read from
+   plugin.json): No action needed.
 2. **If `pending` is non-empty** (`reason: "upgrade"` or `"untracked"`): For each
    migration, process its `actions` in order:
    - `auto`: Execute silently (run `check` first — skip if it returns 0)
    - `action`: Show description, ask the user to confirm before executing
    - `info`: Display to the user
    - `manual`: Show the instruction to the user
-3. **After processing all notes**, call `acknowledge_migrations` (no argument
+3. **If `malformed` is non-empty**: those upgrade notes could not be parsed, so
+   their actions are not in `pending`. Show each one to the user, never skip it
+   silently:
+   ```
+   ⚠️ Upgrade note {file} could not be read: {reason}
+      Its upgrade actions were not run. Open {path} and follow it by hand,
+      and report the broken note to the plugin's maintainers.
+   ```
+   Ask the user before acknowledging while any are listed: acknowledging
+   stops them surfacing.
+4. **After processing all notes**, call `acknowledge_migrations` (no argument
    acknowledges everything up to the installed version) so the same notes do
    not surface again next session.
-4. Report: "Upgraded to Y" with a summary of the actions taken.
+5. Report: "Upgraded to Y" with a summary of the actions taken, and any
+   malformed notes.
 
 > `reason: "untracked"` means the state predates migration tracking; the full
 > backlog up to the installed version is surfaced once, then cleared by
@@ -144,7 +159,7 @@ From `list_albums`, the albums with status "In Progress", "Research Complete" or
 
 For each, show:
 - Album name, genre, status
-- Track progress (completed/total)
+- Track progress (completed/total; completed = Final, as `tracks_completed` counts it)
 
 ### Pending Source Verifications
 From `get_pending_verifications(summary_only=True)`

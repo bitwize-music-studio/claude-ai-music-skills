@@ -10,17 +10,15 @@ Glob: config/config.example.yaml
 ```
 
 ### TEST: config.example.yaml is valid YAML
-Call `get_python_command()` first for `$PYTHON` (the venv interpreter — correct on every OS), then:
+Use the test interpreter from the test skill:
 ```bash
-$PYTHON -c "import yaml; yaml.safe_load(open('${CLAUDE_PLUGIN_ROOT}/config/config.example.yaml'))"
+"$PYTHON" -c "import pathlib, sys, yaml; yaml.safe_load(pathlib.Path(sys.argv[1]).read_text(encoding='utf-8'))" "${CLAUDE_PLUGIN_ROOT}/config/config.example.yaml"
 ```
 
 ### TEST: config.example.yaml has all required sections
 Read config/config.example.yaml and verify these top-level keys exist:
 - `artist:`
 - `paths:`
-- `urls:`
-- `generation:`
 
 ### TEST: config.example.yaml has all required fields
 Verify these fields exist:
@@ -28,12 +26,13 @@ Verify these fields exist:
 - `paths.content_root`
 - `paths.audio_root`
 - `paths.documents_root`
-- `generation.service`
 
 ### TEST: config.example.yaml has all optional fields documented
 Verify these optional fields exist and are documented:
 - `paths.overrides` (overrides directory for skill customization)
 - `paths.ideas_file` (album ideas tracking file)
+- `urls` (links to artist profiles)
+- `generation.service` (defaults to Suno)
 
 ### TEST: config.example.yaml has inline examples (quick win #9)
 Read config/config.example.yaml.
@@ -51,10 +50,9 @@ Verify it includes commented examples for:
 - sheet_music section (options explained with context)
 Verify inline comments use "Examples:" or "Example:" format
 
-### TEST: config/README.md exists and documents all settings
-1. Read config/README.md
-2. Verify it documents each setting from config.example.yaml
-3. Check Settings Reference table is complete
+### TEST: Declared keys in the example config have reference entries
+Use `tests/plugin/test_config.py::TestConfigDocs::test_example_settings_have_reference_entries`.
+It parses `config/config.example.yaml` and checks each declared leaf key against the Settings Reference table in `config/README.md`.
 
 ### TEST: Config location consistently documented as ~/.bitwize-music
 Search these files for config path references:
@@ -78,11 +76,13 @@ Verify it includes:
 This test was added after paths were incorrectly resolved because config values were assumed instead of read.
 
 ### TEST: No references to old config files
-Search entire repo (excluding .git/) for deprecated references:
+Search maintained documentation, configuration, and code for active references to deprecated config files:
 - `config/paths.yaml`
 - `config/artist.md`
 - `paths.example.yaml`
 - `artist.example.md`
+
+Count references that direct users or code to those files. The test's search patterns, terminology detector, and historical migration notes document the old names.
 
 ---
 
@@ -599,12 +599,11 @@ Verify it includes:
 1. Rule about saving RESEARCH.md / SOURCES.md in the album: "saved in the album's RESEARCH.md / SOURCES.md (never the working directory)"
 2. Path format for the album directory: `{content_root}/artists/[artist]/albums/[genre]/[album]/` — documented in its "## Config and paths" block
 
-Read skills/researcher/SKILL.md.
-Verify it includes:
-1. "Determine Album Location (REQUIRED)" section
-2. Instructions to read config first
-3. Instructions to find album directory
-4. "CRITICAL" warning about never saving to current working directory
+Read `skills/researcher/SKILL.md`. Verify it has "Determine Album Location (REQUIRED)", requires config first and includes the `CRITICAL` warning against saving to the working directory. Check:
+- With valid config but none in state, rebuild and retry `get_config()` before preferences. Missing config with a warm cache stops and recommends `configure`. Stop and report other config errors or a failed rebuild or retry.
+- With `Concept` and `In Progress` albums, ask when unnamed; naming the `Concept` album selects it. Ask on an unknown name.
+- When a duplicate slug hides an active album, ask when unnamed even if only one active album is visible. A named duplicate waits for resolution, then rebuilds and retries; a unique named album can proceed despite an unrelated collision.
+- Stop and report a failed `find_album()` rebuild or `resolve_path()` error. If the user confirms the album has yet to be created, stage the topic in its own directory under `{content_root}/research/`; separate topics must not overwrite each other.
 
 This test was added after research files were saved to /tmp or working directory instead of album folder.
 
@@ -841,9 +840,8 @@ Verify `sheet_music:` section exists with:
 - `page_size:` (letter, 9x12, or 6x9)
 - `section_headers:` (boolean)
 
-### TEST: No hardcoded AnthemScore/MuseScore paths
-Search tools/sheet-music/*.py for hardcoded paths outside of the OS detection arrays.
-Should NOT find paths like `/Applications/` or `C:\Program Files\` except in the detection functions.
+### TEST: Sheet music tools use resolved application paths
+Read `tools/sheet-music/transcribe.py` and `tools/sheet-music/prepare_singles.py`. Verify the transcription and export subprocesses use application paths returned by the platform detection functions or supplied by the caller. The detection functions can try platform-specific installation paths, and installation help can show those paths as examples.
 
 ### TEST: Sheet music scripts handle missing software gracefully
 Read tools/sheet-music/transcribe.py.
@@ -893,9 +891,9 @@ CLAUDE.md has no "Album Art Generation" section — it moved to `reference/workf
 Cross-reference and consistency checks.
 
 ### TEST: All skills documented in help system
-Run the validation script (call `get_python_command()` first for the venv path):
+Run the validation script with the test interpreter:
 ```bash
-$PYTHON "$PLUGIN_DIR/tools/validate_help_completeness.py"
+"$PYTHON" "${CLAUDE_PLUGIN_ROOT}/tools/validate_help_completeness.py"
 ```
 
 This checks:
@@ -925,9 +923,11 @@ Verify these path variables are used consistently:
 - `{tools_root}`
 - `${CLAUDE_PLUGIN_ROOT}`
 
-### TEST: All internal markdown links valid
-Search for markdown links `[text](path)` where path starts with `/` or `./`.
-Verify target files exist.
+### TEST: Internal Markdown link paths resolve in selected documentation
+Use `tests/plugin/test_links.py::TestInternalLinks::test_no_broken_links`. It checks internal link paths in
+`README.md`, `AGENTS.md`, `CLAUDE.md`, `reference/plugin-rules.md`, `skills/*/SKILL.md`, and
+`templates/*.md`. It strips anchors before checking target paths and skips placeholders such as
+`/genres/[genre]/README.md`.
 
 ### TEST: plugin.json matches documentation
 Read .claude-plugin/plugin.json.
@@ -940,7 +940,6 @@ Read .gitignore. Verify it includes:
 - `*.pdf`
 - `primary-sources/`
 - `venv/`
-- `TESTING.md`
 
 ### TEST: No skill.json files exist (standard is SKILL.md)
 ```bash
@@ -951,19 +950,9 @@ Should return zero results. All skills must use SKILL.md format.
 This test was added after an accidental skill.json was found in the resume skill.
 
 ### TEST: Genre references match genres/ directory
-1. List valid genres:
-   ```bash
-   ls -1 genres/
-   ```
-2. Search for genre references in templates and documentation:
-   - `templates/album.md` - genre field examples
-   - `skills/new-album/SKILL.md` - genre parameter
-   - `reference/plugin-rules.md` - genre examples (today it uses only the `[genre]` path placeholder)
-3. Any genre referenced in examples must exist in `genres/` directory
-4. Common issues to catch:
-   - `hiphop` vs `hip-hop` (hyphenation)
-   - `synth-wave` vs `synthwave` (hyphenation)
-   - References to genres without documentation
+Verify concrete local genre slugs used in album paths and creation examples in `templates/album.md`, `skills/new-album/SKILL.md`, and `reference/plugin-rules.md` have a matching `genres/<slug>/README.md`. Catch misspellings such as `hiphop` or `synth-wave`.
+
+Use the distribution platform's labels in distributor metadata. For example, the display label R&B/Soul corresponds to the local `rnb` directory.
 
 ---
 
@@ -994,8 +983,7 @@ Plugin should be referred to as:
 - `bitwize-music@bitwize-music` (install command)
 
 ### TEST: Consistent brand casing
-Search for "Bitwize Music" (title case) - should not exist.
-Brand should always be "bitwize-music" (lowercase with hyphen).
+Verify current plugin references use `bitwize-music` (lowercase with a hyphen). A quotation of the earlier spelling in release history or in a test illustrates the correction.
 
 ---
 
@@ -1045,9 +1033,7 @@ Search for `TODO|FIXME|XXX|HACK` in:
 - config/README.md
 - skills/*/SKILL.md
 
-(Exclude test definitions)
-
-Search ONLY the four files/globs listed above. Code files (tools/, servers/) are OUT of scope — detection patterns in code (e.g. gates.py's `[TODO]` regex, or terminology-checker pattern lists) are not findings.
+Flag markers that leave unfinished work in these files. Quoted markers used as examples or as inputs to a check are part of the instructions.
 
 ### TEST: No empty markdown links
 Search for `\[\]\(\)` (empty link text and href).
@@ -1057,12 +1043,8 @@ Search for:
 - `\[.*\]\([^)]*$` (unclosed parens)
 - `\[.*\][^(\[]` (missing parens after bracket)
 
-### TEST: All code blocks have language specified
-Search for triple backticks without language:
-```
-^```$
-```
-(Should be ```bash, ```yaml, ```markdown, etc.)
+### TEST: Runnable snippets declare their language
+Check the opening fence of standalone code and command snippets for a language such as `bash`, `powershell`, `python`, or `yaml`. Plain text output, transcripts, diagrams, and pseudocode can use plain fences or `text`.
 
 ### TEST: README has required sections
 README.md was restructured around a shorter narrative + a "Detailed Documentation" table pointing to docs/. Read README.md and verify these sections exist:
@@ -1141,22 +1123,33 @@ End-to-end integration test that creates a test album and exercises the full wor
 
 ### TEST: E2E - Full album workflow
 
-**This test creates temporary files and cleans them up afterward.**
+Create one temporary directory for this run. Put the synthetic home, content,
+audio, documents, and input fixtures (`{fixture_dir}`) inside it. After
+writing the config in Phase 1, start `servers/bitwize-music-server/server.py`
+from the tested plugin as a stdio MCP server with the test interpreter.
+Set `HOME` and `USERPROFILE` for that process to the synthetic home and use
+that connection for every phase.
+
+Every album step calls a tool on that connection by name. Don't run other
+skills (`/new-album`, `/import-audio`, `/import-art`, `/validate-album`) and
+don't call this session's own bitwize-music tools: they read the real
+`~/.bitwize-music/config.yaml` and would write the test album into the real
+workspace, where cleanup can't reach it.
 
 #### Phase 1: Setup
 ```
-1. Read ~/.bitwize-music/config.yaml
-2. Extract content_root, audio_root, artist
-3. Run: /new-album _e2e-test-album electronic
-4. Verify: {content_root}/artists/{artist}/albums/electronic/_e2e-test-album/ exists
+1. Write the synthetic artist and workspace paths to `.bitwize-music/config.yaml` under the temporary home before starting the server.
+2. On the dedicated connection, run rebuild_state() and get_config(). Compare the returned artist and all three resolved roots with the fixture config. Stop before creating an album if any differ.
+3. Call create_album_structure(album_slug="e2e-test-album", genre="electronic", documentary=False) on the fixture connection.
+4. Verify: {content_root}/artists/{artist}/albums/electronic/e2e-test-album/ exists
 5. Verify: README.md created from template
 6. Verify: tracks/ directory exists
 ```
 
 #### Phase 2: Track Creation
 ```
-1. Create test track: Write {album_path}/tracks/01-test-track.md (minimal content)
-2. Verify: Track file exists in correct location
+1. Call create_track(album_slug="e2e-test-album", track_number=1, title="Test Track") on the fixture connection.
+2. Verify: {album_path}/tracks/01-test-track.md exists.
 3. Verify: NOT in working directory
 ```
 
@@ -1165,39 +1158,38 @@ End-to-end integration test that creates a test album and exercises the full wor
 1. Create RESEARCH.md in {album_path}/
 2. Create SOURCES.md in {album_path}/
 3. Verify: Files in album directory
-4. Verify: Files NOT in working directory or /tmp
+4. Verify: Files NOT in the working directory or {fixture_dir}
 ```
 
 #### Phase 4: Audio Import
 ```
-1. Create dummy WAV: touch /tmp/_e2e-test.wav
-2. Run: /import-audio /tmp/_e2e-test.wav _e2e-test-album
-3. Verify: Audio in {audio_root}/artists/{artist}/albums/electronic/_e2e-test-album/
+1. Create a short, valid stereo WAV at {fixture_dir}/e2e-test.wav
+2. Call resolve_path(path_type="audio", album_slug="e2e-test-album") on the fixture connection and copy {fixture_dir}/e2e-test.wav into the returned folder, creating it if needed.
+3. Verify: Audio in {audio_root}/artists/{artist}/albums/electronic/e2e-test-album/
 4. Verify: Full mirrored path structure present
-5. Verify: NOT at {audio_root}/_e2e-test-album/ (wrong - missing structure)
+5. Verify: NOT at {audio_root}/e2e-test-album/ (wrong - missing structure)
 ```
 
 #### Phase 5: Art Import
 ```
-1. Create dummy image: touch /tmp/_e2e-test.png
-2. Run: /import-art /tmp/_e2e-test.png _e2e-test-album
-3. Verify: Art in {audio_root}/artists/{artist}/albums/electronic/_e2e-test-album/album.png
+1. Create a square PNG at {fixture_dir}/e2e-test.png
+2. Call import_album_art(album_slug="e2e-test-album", source_path="{fixture_dir}/e2e-test.png") on the fixture connection.
+3. Verify: Art in {audio_root}/artists/{artist}/albums/electronic/e2e-test-album/album.png
 4. Verify: Art in {album_path}/album-art.png
 ```
 
 #### Phase 6: Validation
 ```
-1. Run: /validate-album _e2e-test-album
-2. Verify: All structure checks pass
+1. Call validate_album_structure(album_slug="e2e-test-album") on the fixture connection.
+2. Verify: No checks fail or warn. The tracks results include a PASS for 01-test-track. The only skip is the audio check for the absent master.
 3. Verify: Audio path check passes (full mirrored structure present)
 ```
 
 #### Phase 7: Cleanup
 ```
-1. Remove: {content_root}/artists/{artist}/albums/electronic/_e2e-test-album/
-2. Remove: {audio_root}/artists/{artist}/albums/electronic/_e2e-test-album/
-3. Remove: /tmp/_e2e-test.*
-4. Verify: No test files remain
+1. Stop the test MCP server.
+2. Remove the temporary directory created for this run, including on failure.
+3. Verify that directory is gone.
 ```
 
 ### Output Format
@@ -1209,7 +1201,7 @@ E2E TEST SUITE
 PHASE 1: SETUP
 ──────────────
 [PASS] Config loaded: content_root={path}, audio_root={path}, artist={name}
-[PASS] /new-album created _e2e-test-album
+[PASS] /new-album created e2e-test-album
 [PASS] Album directory exists at correct location
 [PASS] README.md created
 [PASS] tracks/ directory exists
@@ -1223,12 +1215,12 @@ PHASE 3: RESEARCH FILES
 ───────────────────────
 [PASS] RESEARCH.md created in album directory
 [PASS] SOURCES.md created in album directory
-[PASS] Files NOT in working directory
+[PASS] Files confined to the album directory
 
 PHASE 4: AUDIO IMPORT
 ─────────────────────
 [PASS] /import-audio executed successfully
-[PASS] Audio at {audio_root}/artists/{artist}/albums/electronic/_e2e-test-album/
+[PASS] Audio at {audio_root}/artists/{artist}/albums/electronic/e2e-test-album/
 [PASS] Full mirrored path structure present
 
 PHASE 5: ART IMPORT
@@ -1239,7 +1231,8 @@ PHASE 5: ART IMPORT
 
 PHASE 6: VALIDATION
 ───────────────────
-[PASS] /validate-album passed all checks
+[PASS] /validate-album found no failed structure checks
+[SKIP] No mastered audio in the synthetic album
 
 PHASE 7: CLEANUP
 ────────────────
@@ -1248,7 +1241,7 @@ PHASE 7: CLEANUP
 [PASS] Temp files removed
 
 ═══════════════════════════════════════════════════════════
-E2E TEST: 17/17 CHECKS PASSED
+E2E TEST: {passed} passed, {failed} failed, {skipped} skipped
 ═══════════════════════════════════════════════════════════
 ```
 
@@ -1268,7 +1261,7 @@ Glob: skills/validate-album/SKILL.md
 ### TEST: /validate-album reads config first
 Read skills/validate-album/SKILL.md.
 Verify it includes:
-1. Step to read `~/.bitwize-music/config.yaml` marked as REQUIRED
+1. Calls `get_config()` before looking up the album and stops if `~/.bitwize-music/config.yaml` is missing
 2. Extracts content_root, audio_root, and artist
 3. Checks audio path includes artist folder
 4. Reports actionable fix commands for issues

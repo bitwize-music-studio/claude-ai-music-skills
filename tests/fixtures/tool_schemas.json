@@ -97,9 +97,16 @@
           "title": "Anchor Track"
         },
         "ceiling_db": {
-          "default": -1.0,
-          "title": "Ceiling Db",
-          "type": "number"
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ceiling Db"
         },
         "check_subfolder": {
           "default": "mastered",
@@ -145,9 +152,16 @@
           "type": "string"
         },
         "target_lufs": {
-          "default": -14.0,
-          "title": "Target Lufs",
-          "type": "number"
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Lufs"
         }
       },
       "required": [
@@ -1463,6 +1477,11 @@
           "title": "Album Slug",
           "type": "string"
         },
+        "genre": {
+          "default": "",
+          "title": "Genre",
+          "type": "string"
+        },
         "track_filename": {
           "title": "Track Filename",
           "type": "string"
@@ -1947,6 +1966,11 @@
           "default": 0,
           "title": "Take",
           "type": "integer"
+        },
+        "take_length_s": {
+          "default": 0.0,
+          "title": "Take Length S",
+          "type": "number"
         },
         "track_slug": {
           "title": "Track Slug",
@@ -2868,7 +2892,17 @@
   },
   {
     "inputSchema": {
-      "properties": {},
+      "properties": {
+        "runtime": {
+          "default": "claude",
+          "enum": [
+            "claude",
+            "codex"
+          ],
+          "title": "Runtime",
+          "type": "string"
+        }
+      },
       "title": "health_checkArguments",
       "type": "object"
     },
@@ -3138,9 +3172,16 @@
           "type": "string"
         },
         "ceiling_db": {
-          "default": -1.0,
-          "title": "Ceiling Db",
-          "type": "number"
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ceiling Db"
         },
         "cut_highmid": {
           "anyOf": [
@@ -3187,9 +3228,16 @@
           "type": "string"
         },
         "target_lufs": {
-          "default": -14.0,
-          "title": "Target Lufs",
-          "type": "number"
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Lufs"
         }
       },
       "required": [
@@ -3221,9 +3269,16 @@
           "type": "string"
         },
         "ceiling_db": {
-          "default": -1.0,
-          "title": "Ceiling Db",
-          "type": "number"
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ceiling Db"
         },
         "cut_highmid": {
           "anyOf": [
@@ -3265,9 +3320,16 @@
           "type": "string"
         },
         "target_lufs": {
-          "default": -14.0,
-          "title": "Target Lufs",
-          "type": "number"
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Lufs"
         }
       },
       "required": [
@@ -3697,9 +3759,16 @@
           "type": "string"
         },
         "ceiling_db": {
-          "default": -1.0,
-          "title": "Ceiling Db",
-          "type": "number"
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ceiling Db"
         },
         "cut_highmid": {
           "anyOf": [
@@ -3731,9 +3800,16 @@
           "type": "string"
         },
         "target_lufs": {
-          "default": -14.0,
-          "title": "Target Lufs",
-          "type": "number"
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Lufs"
         }
       },
       "required": [
@@ -4037,6 +4113,18 @@
         "album_slug": {
           "title": "Album Slug",
           "type": "string"
+        },
+        "ceiling_db": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ceiling Db"
         },
         "checks": {
           "default": "",

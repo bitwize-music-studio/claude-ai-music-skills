@@ -14,6 +14,9 @@ allowed-tools:
 
 ## Your Task
 
+In Codex, take arguments from the request. Ask for missing settings through
+the host's question tool or in chat, then wait for answers before writing.
+
 **Input**: $ARGUMENTS
 
 Route based on argument:
@@ -72,16 +75,15 @@ Ask:
 >   - pronunciation-guide.md (artist names, character names)
 >   - explicit-words.md (custom explicit word list)
 >
-> Default: ~/music-projects/overrides
+> Default: `overrides/` under your content directory
 >
 > Enter path (or press Enter to use default):
 
 If user provides path:
 - Add to config: `paths.overrides: "[user-path]"`
 
-If user presses Enter (accepts default):
-- Add to config: `paths.overrides: "~/music-projects/overrides"`
-- Tell user: "Note: Directory doesn't need to exist yet. Create override files when you want to customize."
+On Enter, omit `paths.overrides`. The plugin uses `{content_root}/overrides`
+when you create override files there.
 
 **Step 6: Album Ideas File (Optional)**
 
@@ -89,16 +91,15 @@ Ask:
 > You can optionally provide a path to a file for tracking album ideas.
 > This is managed by the /bitwize-music:album-ideas skill for brainstorming and planning.
 >
-> Default: ~/music-projects/IDEAS.md
+> Default: `IDEAS.md` in your content directory
 >
 > Enter path (or press Enter to use default):
 
 If user provides path:
 - Add to config: `paths.ideas_file: "[user-path]"`
 
-If user presses Enter (accepts default):
-- Add to config: `paths.ideas_file: "~/music-projects/IDEAS.md"`
-- Tell user: "Note: File doesn't need to exist yet. The album-ideas skill creates it when first used."
+On Enter, omit `paths.ideas_file`. The album-ideas skill creates
+`{content_root}/IDEAS.md` when first used.
 
 **Example interaction:**
 ```
@@ -274,7 +275,8 @@ Would you like to set up a new config now? (yes/no)
 
 ## Config Template
 
-When creating a new config, use this structure:
+When creating a new config, use this structure. Include `paths.overrides`
+and `paths.ideas_file` only when the user supplies those paths.
 
 ```yaml
 # bitwize-music Plugin Configuration

@@ -783,14 +783,46 @@ jobs:
     # directory that is not the checkout, or a broken relative command still
     # looks connected. --plugin-dir loads this PR's plugin and sets
     # CLAUDE_PLUGIN_ROOT to the checkout.
+    #
+    # Since Claude Code 2.1.339, `mcp get` won't start a server in a folder
+    # whose trust dialog hasn't been accepted; it reports "Not checked (folder
+    # not trusted; run `claude` here)". No interactive session runs here to
+    # accept it, so the step records the acceptance for the probe folder in
+    # ~/.claude.json, the same entry the dialog writes.
     - name: Spawn plugin MCP from a foreign working directory
       run: |
         set -o pipefail
         PROBE=$(mktemp -d)
         cd "$PROBE"
+        python3 - "$HOME/.claude.json" "$PROBE" <<'EOF'
+        import json, os, sys
+        state_file, folder = sys.argv[1], sys.argv[2]
+        state = {}
+        if os.path.exists(state_file):
+            with open(state_file, encoding="utf-8") as f:
+                state = json.load(f)
+        state.setdefault("projects", {}).setdefault(folder, {})["hasTrustDialogAccepted"] = True
+        with open(state_file, "w", encoding="utf-8") as f:
+            json.dump(state, f)
+        EOF
         claude --plugin-dir "$GITHUB_WORKSPACE" mcp get 'plugin:bitwize-music:bitwize-music-mcp' | tee mcp-get.txt
         grep -q "Status: ✔ Connected" mcp-get.txt
         echo "[OK] plugin MCP connected from $PROBE"
+
+    # The skill-registration tests compare skills/ with the installed plugin
+    # cache. Everywhere else they skip for want of a cache; here the plugin was
+    # just installed, so BITWIZE_REQUIRE_PLUGIN_CACHE=1 turns that skip into a
+    # failure and the comparison always runs (#676). The user-style venv already
+    # has the runtime requirements the test package's conftest imports; this
+    # runs last so the test tools never touch the venv the spawn check used.
+    - name: Run skill-registration tests against the installed cache
+      env:
+        BITWIZE_REQUIRE_PLUGIN_CACHE: "1"
+      run: |
+        "$HOME/.bitwize-music/venv/bin/python" -m pip install -r requirements-test.txt
+        "$HOME/.bitwize-music/venv/bin/python" -m pytest \
+          "tests/plugin/test_skills.py::TestSkillRegistrationIntegrity" \
+          -v -p no:cacheprovider --no-cov
 
   codex-plugin-e2e:
     name: Codex Plugin E2E (${{ matrix.os }})
@@ -845,3 +877,10 @@ jobs:
         if [ "$RUNNER_OS" = "Windows" ]; then CODEX="$CODEX.cmd"; fi
         "$CODEX" --version
         python tests/e2e/codex_plugin_discovery_check.py --root "$GITHUB_WORKSPACE" --codex "$CODEX"
+
+    - name: Check Codex MCP session state from a foreign music workspace
+      run: |
+        CODEX="$GITHUB_WORKSPACE/tests/e2e/codex/node_modules/.bin/codex"
+        if [ "$RUNNER_OS" = "Windows" ]; then CODEX="$CODEX.cmd"; fi
+        BITWIZE_VENV="$(python -c "import pathlib; print((pathlib.Path.home() / '.bitwize-music' / 'venv').as_posix())")"
+        python tests/e2e/codex_session_resume_check.py --root "$GITHUB_WORKSPACE" --codex "$CODEX" --venv "$BITWIZE_VENV"

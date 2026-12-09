@@ -28,6 +28,8 @@ allowed-tools:
 
 ## Instructions
 
+In Codex, read and follow [codex.md](codex.md) from this skill's installed directory.
+
 When this skill is invoked with an album name:
 
 ### Step 1: Find the Album via MCP
@@ -36,6 +38,7 @@ When this skill is invoked with an album name:
 2. If not found: MCP returns available albums — suggest closest match or `/bitwize-music:new-album`
 3. If multiple matches: list all with paths, ask user which one
 4. If MCP returns stale/missing cache error: call `rebuild_state()` then retry
+5. If the result includes a `collision_warning`, ask the user to resolve the duplicate slug before reading progress or updating the session.
 
 ### Step 2: Get Album Progress
 
@@ -75,7 +78,7 @@ Present a clear status report:
    Status: [Album Status]
 
 📊 Progress:
-   - Tracks: [X completed / Y total] ([N vocal, M instrumental])
+   - Tracks: [X completed / Y total] ([N vocal, M instrumental]) — completed = Final (`tracks_completed`); Generated tracks still await a keeper
    - Not Started: X
    - In Progress: Y
    - Generated: Z
@@ -113,6 +116,10 @@ Album Status = "Research Complete"
       YES → "Create Style Box for instrumental track [name]. Use /bitwize-music:suno-engineer"
       NO  → "Ready to write! Pick a track and use /bitwize-music:lyric-writer"
 
+Any track whose Sources Verified field isn't "Verified" or "N/A"; blank counts as N/A (phase: Verification)
+  → "Verify sources for [track]. Run /bitwize-music:verify-sources [album]"
+    Verification comes before writing and generating, so this beats every check below.
+
 Album has tracks with "Not Started"
   → Is the first not-started track instrumental?
     YES → "Create Style Box for [track]. Use /bitwize-music:suno-engineer directly (instrumental track)"
@@ -120,9 +127,6 @@ Album has tracks with "Not Started"
 
 Album has tracks with "In Progress" (lyrics partially written)
   → "Finish lyrics for [first in-progress track]. Use /bitwize-music:lyric-writer"
-
-Album has tracks with "Sources Pending"
-  → "Verify sources for [track]. Run /bitwize-music:verify-sources [album]"
 
 All tracks have lyrics (or Style Box for instrumentals), none generated
   → Mixed album (vocal + instrumental)?
