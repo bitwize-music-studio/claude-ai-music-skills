@@ -6,6 +6,9 @@ This project uses [Conventional Commits](https://conventionalcommits.org/) and [
 
 ## [Unreleased]
 
+### Fixed
+- **Codex lyrics, Suno preparation and generation entry points load the installed workflow rules and runtime guide** when opened directly. The lyrics and Suno preparation starter prompts name the skills that prepare those inputs ([#548](https://github.com/bitwize-music-studio/claude-ai-music-skills/issues/548)).
+
 ## [0.106.0] - 2026-12-08
 
 ### Added

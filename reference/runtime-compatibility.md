@@ -4,6 +4,22 @@ Claude Code and Codex share one `skills/` tree and the same source-verification
 rules. Claude Code uses the skills' model, effort, and tool settings. Codex uses
 its own model settings and available tools.
 
+## Direct entry in Codex
+
+Before working on the task, [resolve the installed plugin root](#resolve-the-installed-plugin-root)
+from the loaded skill and read the [plugin rules](plugin-rules.md) from that
+copy. Use this root for `{plugin_root}` in the rules and
+`${CLAUDE_PLUGIN_ROOT}` in shared instructions. Reuse the guides if both
+are already loaded from this installed copy.
+
+For a directly requested task in Codex, this preflight fulfills the rules'
+session-start step. Use `session-start` for the full workspace startup and
+status report.
+
+If the workspace config exists and the plugin's MCP tools report missing
+state, call `rebuild_state` and retry the lookup. For a missing config file,
+use the `configure` skill.
+
 ## Skill names and inputs
 
 In Claude Code, use `/bitwize-music:<skill>` in chat. In Codex, select the
@@ -23,17 +39,15 @@ question tool or in chat and wait for the answer.
 
 ## Resolve the installed plugin root
 
-Claude Code supplies `${CLAUDE_PLUGIN_ROOT}`. In Codex, find the loaded
-`skills/<name>/SKILL.md` and use the parent of that `skills/` directory as
-the plugin root. Check that it contains `requirements.txt` and
-`.claude-plugin/plugin.json`.
+Claude Code supplies `${CLAUDE_PLUGIN_ROOT}`. In Codex, start from the
+installed `skills/<name>/SKILL.md` path reported for the active skill. Use
+the parent of that `skills/` directory as the plugin root. Check that it
+contains `requirements.txt` and `.codex-plugin/plugin.json`.
 
 Resolve shared references such as `${CLAUDE_PLUGIN_ROOT}/templates/` under that
 root. In Codex setup commands, substitute its absolute path for
 `${CLAUDE_PLUGIN_ROOT}` (Bash) or `$env:CLAUDE_PLUGIN_ROOT` (PowerShell). Quote
 the requirements and interpreter paths for the active shell.
-
-Reuse these rules if the same installed copy is already in your session context.
 
 ## Workspace configuration
 

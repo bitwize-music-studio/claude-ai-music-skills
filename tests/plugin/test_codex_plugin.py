@@ -145,3 +145,36 @@ class TestCodexPluginManifest:
             manifest = json.load(f)
 
         assert manifest.get("hooks") == {}
+
+
+class TestCodexDirectEntry:
+    """The direct entry points load shared guidance without a startup hook."""
+
+    @pytest.mark.parametrize(
+        ("prompt_index", "skill_name"), [(1, "lyric-writer"), (2, "suno-engineer")]
+    )
+    def test_starter_prompt_names_its_entry_skill(self, project_root, prompt_index, skill_name):
+        manifest = (project_root / ".codex-plugin/plugin.json").read_text(encoding="utf-8")
+        prompt = json.loads(manifest)["interface"]["defaultPrompt"][prompt_index]
+
+        assert f"$bitwize-music:{skill_name}" in prompt
+
+    @pytest.mark.parametrize(
+        "skill_name",
+        ["lyric-writer", "lyric-reviewer", "suno-engineer", "pre-generation-check", "generate"],
+    )
+    def test_skill_loads_guidance_before_its_workflow(self, skills_dir, skill_name):
+        skill = (skills_dir / skill_name / "SKILL.md").read_text(encoding="utf-8")
+        opening = skill.split("**Input**", 1)[0]
+
+        assert "In Codex, read" in opening
+        assert "](../../reference/runtime-compatibility.md#direct-entry-in-codex)" in opening
+
+    def test_direct_entry_guide_links_to_installed_rules(self, reference_dir):
+        guide = (reference_dir / "runtime-compatibility.md").read_text(encoding="utf-8")
+        _, heading, remaining = guide.partition("## Direct entry in Codex\n")
+
+        assert heading
+        section = remaining.split("\n## ", 1)[0]
+        assert "](plugin-rules.md)" in section
+        assert "](#resolve-the-installed-plugin-root)" in section
