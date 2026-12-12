@@ -23,8 +23,10 @@ The session probe uses temporary `HOME` and `CODEX_HOME` directories and a
 music workspace outside the plugin. It links the dependency venv into
 `HOME` using a directory junction on Windows.
 
-Both probes should exit 0. The discovery probe checks the canonical skill list
-and starts MCP from the installed copy. The session probe checks the installed
+Both probes should exit 0. The discovery probe checks the canonical skill list,
+starts MCP from the installed copy and verifies that Codex lists exactly one
+untrusted plugin hook (`SessionStart`). It leaves hook trust unchanged.
+The session probe checks the installed
 plugin rules and both `codex.md` files. It calls MCP for startup, album lookup,
 progress, and session persistence. It compares
 the synthetic album and track files before and after the checks. CI runs both
@@ -59,6 +61,13 @@ directory outside that content directory. Start a fresh session after setup.
    Check the lookup and configure messages. In the Codex cases with a valid
    config, check that each workflow reads its own installed `codex.md` and
    uses Codex syntax for any invocation examples.
+5. In a new Codex profile, check that `/hooks` offers only the plugin's
+   `SessionStart`. Start a session before trusting it and another after
+   reviewing and trusting it. Inspect the session context before any tool
+   calls. Only the trusted session in a configured music folder should
+   receive the full rules, including the last section and the installed
+   plugin path. Try a sibling folder and a missing config for the one-line
+   pointer and setup hint, then disable the hook and check for no injection.
 
 In Claude Code, invoke `session-start` with an unusable SDK and check that it
 stops and suggests `/bitwize-music:setup mcp`. In a separate fresh session with

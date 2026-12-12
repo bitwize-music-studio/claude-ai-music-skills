@@ -27,6 +27,7 @@ import importlib.util
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -238,7 +239,7 @@ def _run(tmp_path: Path, cwd: Path, stdin: str | None = None) -> subprocess.Comp
     payload = stdin if stdin is not None else json.dumps(
         {"hook_event_name": "SessionStart", "source": "startup", "cwd": str(cwd)}
     )
-    return subprocess.run(  # noqa: S603 - fixed interpreter and script path
+    return subprocess.run(
         [sys.executable, str(_MODULE_PATH)],
         input=payload,
         capture_output=True,
@@ -280,6 +281,55 @@ class TestAsAHook:
         result = _run(tmp_path, tmp_path, stdin=stdin)
         assert result.returncode == 0
         assert result.stderr == ""
+
+
+class TestCodexHook:
+    @pytest.mark.parametrize("windows", [False, True])
+    @pytest.mark.parametrize("location", ["music", "audio", "docs", "music-other", "unconfigured"])
+    def test_installed_command(self, tmp_path, location, windows):
+        """Exercise both launchers with the test interpreter, including paths with spaces."""
+        root = tmp_path / "installed plugin"
+        (root / "hooks").mkdir(parents=True)
+        (root / "reference").mkdir()
+        (root / "hooks/session_rules.py").write_bytes(_MODULE_PATH.read_bytes())
+        (root / session_rules.RULES_RELPATH).write_bytes(_RULES_PATH.read_bytes())
+        if location != "unconfigured":
+            config, *_ = _config(tmp_path)
+            (tmp_path / ".bitwize-music").mkdir()
+            (tmp_path / ".bitwize-music/config.yaml").write_text(config, encoding="utf-8")
+
+        settings = json.loads((_PROJECT_ROOT / "hooks/codex.json").read_text(encoding="utf-8"))
+        handler = settings["hooks"]["SessionStart"][0]["hooks"][0]
+        if windows:
+            # Skip the py launcher's interpreter selector when running on other systems.
+            command = shlex.split(handler["commandWindows"])
+            assert command[:2] == ["py", "-3"]
+            args = command[2:]
+        else:
+            command = shlex.split(handler["command"])
+            assert command[0] == "python3"
+            args = [part.replace("$PLUGIN_ROOT", str(root)) for part in command[1:]]
+        result = subprocess.run(
+            [sys.executable, *args],
+            env=dict(os.environ, HOME=str(tmp_path), USERPROFILE=str(tmp_path), PLUGIN_ROOT=str(root),
+                     CLAUDE_PLUGIN_ROOT=str(tmp_path / "unrelated")),
+            input=json.dumps({"hook_event_name": "SessionStart", "source": "startup",
+                              "cwd": str(tmp_path / location / "drafts")}),
+            capture_output=True, text=True, encoding="utf-8", timeout=30, check=True,
+        )
+        assert root.as_posix() in result.stdout
+        assert "/bitwize-music:" not in result.stdout
+        if location == "unconfigured":
+            assert "$bitwize-music:configure" in result.stdout
+            assert len(result.stdout.splitlines()) == 1
+        elif location == "music-other":
+            assert "outside the music workspace" in result.stdout
+            assert len(result.stdout.splitlines()) == 1
+        else:
+            assert "Never spend Suno credits" in result.stdout
+            assert "$bitwize-music:session-start" in result.stdout
+            assert "## Mid-session" in result.stdout
+            assert "{plugin_root}" not in result.stdout
 
 
 class TestRegistration:

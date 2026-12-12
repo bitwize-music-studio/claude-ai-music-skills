@@ -6,6 +6,9 @@ This project uses [Conventional Commits](https://conventionalcommits.org/) and [
 
 ## [Unreleased]
 
+### Added
+- **Optional Codex startup rules** — review the plugin's `SessionStart` hook in `/hooks` to load the workflow rules inside your configured music folders. Other directories get one short pointer. Claude Code's edit hooks stay separate ([#548](https://github.com/bitwize-music-studio/claude-ai-music-skills/issues/548)).
+
 ## [0.106.0] - 2026-12-08
 
 ### Added

@@ -23,6 +23,10 @@ otherwise, so an oversized rules file degrades to a pointer rather than to a
 truncated rulebook. ``tests/unit/hooks/test_session_rules.py`` keeps the file
 under the limit.
 
+Codex registers this same script separately with ``--codex``. It supplies the
+installed root in PLUGIN_ROOT and consumes plain stdout after hook approval.
+Only the invocation prefix changes. Claude's edit hooks stay Claude-only.
+
 Like the other hooks, this runs on the system ``python3``, not the plugin's
 venv: standard library only, and it must import on Python 3.9. It never fails
 the session: any error prints nothing and exits 0.
@@ -171,7 +175,11 @@ def main() -> int:
             config_text: str | None = CONFIG_PATH.read_text(encoding="utf-8")
         except OSError:
             config_text = None
-        output = build_output(session_cwd(stdin_text), config_text, plugin_root())
+        codex = sys.argv[1:] == ["--codex"]
+        root = Path(__file__).resolve().parent.parent if codex else plugin_root()
+        output = build_output(session_cwd(stdin_text), config_text, root)
+        if codex:
+            output = output.replace("/bitwize-music:", "$bitwize-music:")
         sys.stdout.write(output)
         if not output.endswith("\n"):
             sys.stdout.write("\n")

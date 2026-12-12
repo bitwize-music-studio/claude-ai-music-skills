@@ -101,6 +101,13 @@ workspace. Use `$bitwize-music:resume my-album` to resume a named album, or
 omit the name to use the saved session. Both skills read the installed
 [plugin rules](reference/plugin-rules.md) and your workspace overrides.
 
+Codex can also load the rules automatically. Review the optional
+`SessionStart` hook in `/hooks` or in Settings → Hooks in the desktop app.
+Once trusted, it supplies the rules in your content, audio and documents
+folders and their subfolders. Elsewhere it gives a one-line pointer or
+setup hint. The hook uses system Python (`python3`, or `py -3` on Windows).
+If you leave it off, use `$bitwize-music:session-start` as above.
+
 See [docs/skills.md](docs/skills.md) for the full reference.
 
 ### Multi-Model Orchestration
