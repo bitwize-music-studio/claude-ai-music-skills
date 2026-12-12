@@ -30,6 +30,19 @@ progress, and session persistence. It compares
 the synthetic album and track files before and after the checks. CI runs both
 probes on Linux and Windows without model turns.
 
+### Manual Codex direct entry
+
+Install the plugin in a temporary profile with a synthetic workspace and hooks
+disabled. Try the lyrics and Suno preparation starters in separate sessions.
+Start a fresh session for each of the other direct skills listed in the
+[Codex setup notes](README.md#openai-codex-experimental).
+Request a read-only preflight and stop before any provider call. Check that
+the model opens both guides from the installed copy, loads the configured
+workflow override and uses that copy for plugin paths. Use a track with
+`TBD` sources and a fresh cache for `generate`. It should rebuild state and
+stop at the source gate. Repeat with the workspace config absent and check
+that it suggests `$bitwize-music:configure`.
+
 ### Manual conversational acceptance
 
 Install the plugin in a temporary home and Codex profile. Use a synthetic

@@ -6,11 +6,11 @@ its own model settings and available tools.
 
 ## Direct entry in Codex
 
-For skills that link here, [resolve the installed plugin root](#resolve-the-installed-plugin-root)
-from the loaded skill and read the [plugin rules](plugin-rules.md) from that
-copy. Use this root for `{plugin_root}` in the rules and
-`${CLAUDE_PLUGIN_ROOT}` in shared instructions. Reuse the guides if both
-are already loaded from this installed copy.
+For skills that link to this section, [resolve the installed plugin root](#resolve-the-installed-plugin-root)
+from the loaded skill. Check for `requirements.txt` and `.codex-plugin/plugin.json`
+before reading the [plugin rules](plugin-rules.md) from that copy. Use this root for
+`{plugin_root}` in the rules and `${CLAUDE_PLUGIN_ROOT}` in shared instructions.
+Reuse the guides if both are already loaded from this installed copy.
 
 Before the requested workflow, call `get_config` and apply workspace
 instructions from `load_override("CLAUDE.md")` if present. If a lookup

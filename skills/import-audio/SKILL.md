@@ -18,6 +18,9 @@ allowed-tools:
 
 ## Your Task
 
+In Codex, read the [direct-entry guide](../../reference/runtime-compatibility.md#direct-entry-in-codex) before starting the task.
+Resolve the link relative to this skill's installed directory.
+
 **Input**: $ARGUMENTS
 
 Import audio to the correct album location based on config — from a local file, or with `--from-suno` straight from Suno through its MCP server.

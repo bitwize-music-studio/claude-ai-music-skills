@@ -12,6 +12,9 @@ allowed-tools:
 
 ## Your Task
 
+In Codex, read the [direct-entry guide](../../reference/runtime-compatibility.md#direct-entry-in-codex) before starting the task.
+Resolve the link relative to this skill's installed directory.
+
 **Input**: $ARGUMENTS
 
 Create a new album directory structure with all required files and templates.
