@@ -78,38 +78,71 @@ def plugin_root() -> Path:
     return Path(__file__).resolve().parent.parent
 
 
+def _json_escape(match: re.Match[str]) -> str:
+    """Translate PyYAML's hex escapes without changing escaped backslashes."""
+    escape = match[0]
+    if escape == r"\\":
+        return escape
+    return json.dumps(chr(int(escape[2:], 16)))[1:-1]
+
+
 def _clean_value(raw: str) -> str:
-    """A YAML scalar from one line: quotes removed, a trailing comment dropped."""
+    """Read a complete path scalar. A partial path could select another folder."""
     value = raw.strip()
-    if value[:1] in ("'", '"'):
-        quote = value[0]
-        end = value.find(quote, 1)
-        return value[1:end] if end > 0 else value[1:]
+    if value.startswith("'"):
+        match = re.fullmatch(r"'((?:[^']|'')*)'(?:\s+#.*)?", value)
+        if not match:
+            raise ValueError("Incomplete single-quoted path")
+        return match[1].replace("''", "'")
+    if value.startswith('"'):
+        value = re.sub(r"\\\\|\\x[\da-fA-F]{2}|\\U[\da-fA-F]{8}", _json_escape, value)
+        decoded, end = json.JSONDecoder().raw_decode(value)
+        if not re.fullmatch(r"(?:\s+#.*)?", value[end:]):
+            raise ValueError("Unexpected text after quoted path")
+        return decoded
     return value.split(" #", 1)[0].strip()
 
 
-def workspace_roots(config_text: str) -> list[Path]:
-    """The workspace folders named under ``paths:`` in the config.
+def _path_values(config_text: str) -> list[str]:
+    """System Python has no PyYAML dependency. Accept JSON and block YAML."""
+    if config_text.lstrip().startswith("{"):
+        paths = json.loads(config_text).get("paths", {})
+        if not isinstance(paths, dict):
+            raise ValueError("Expected a paths mapping")
+        return [paths[key] for key in ROOT_KEYS if key in paths]
 
-    A deliberately small reader: the hook cannot rely on PyYAML being
-    installed for the system Python. It reads the ``content_root``,
-    ``audio_root`` and ``documents_root`` keys indented under a top-level
-    ``paths:`` line, expanding ``~`` and environment variables.
-    """
-    roots: list[Path] = []
+    values = []
     in_paths = False
+    indent = None
     for line in config_text.splitlines():
         if not line.strip() or line.lstrip().startswith("#"):
             continue
         if not line[:1].isspace():
-            in_paths = line.split("#", 1)[0].strip() == "paths:"
+            header = line.split("#", 1)[0].strip()
+            in_paths = header == "paths:"
+            indent = None
+            if header.startswith("paths:") and not in_paths:
+                raise ValueError("Expected a block of workspace paths")
             continue
         if not in_paths:
             continue
+        # A wrapped path's first line alone may name a different directory.
+        width = len(line) - len(line.lstrip())
+        if indent is not None and width != indent:
+            raise ValueError("Expected one workspace path per line")
+        indent = width
         match = _KEY_LINE.match(line)
-        if not match:
-            continue
-        value = _clean_value(match.group("value"))
+        if match:
+            values.append(_clean_value(match.group("value")))
+    return values
+
+
+def workspace_roots(config_text: str) -> list[Path]:
+    """Expand the configured content, audio and documents folders."""
+    roots: list[Path] = []
+    for value in _path_values(config_text):
+        if not isinstance(value, str):
+            raise ValueError("Expected a workspace path")
         if not value:
             continue
         expanded = os.path.expandvars(os.path.expanduser(value))
@@ -151,10 +184,16 @@ def render(rules_text: str, root: Path) -> str:
     return rules_text.replace("{plugin_root}", root.as_posix())
 
 
-def build_output(cwd: Path, config_text: str | None, root: Path) -> str:
+def build_output(cwd: Path, config_text: str | None, root: Path, *, codex: bool = False) -> str:
     """What the hook prints for a session in *cwd*."""
     rules_path = root / RULES_RELPATH
-    roots = workspace_roots(config_text) if config_text is not None else []
+    try:
+        roots = workspace_roots(config_text) if config_text is not None else []
+    except ValueError:
+        return (
+            "The bitwize-music hook could not determine the workspace from "
+            f"~/.bitwize-music/config.yaml. Before music work, read {rules_path.as_posix()}."
+        )
     if not roots:
         return SETUP_POINTER.format(rules=rules_path.as_posix())
     pointer = POINTER.format(rules=rules_path.as_posix())
@@ -164,6 +203,11 @@ def build_output(cwd: Path, config_text: str | None, root: Path) -> str:
         rules = render(rules_path.read_text(encoding="utf-8"), root)
     except OSError:
         return pointer
+    if codex:
+        rules = (
+            "If the requested skill links to a direct-entry guide, follow that guide "
+            "in place of the Session start section below.\n\n" + rules
+        )
     if len(rules) > LIMIT:
         return pointer
     return rules
@@ -178,7 +222,7 @@ def main() -> int:
             config_text = None
         codex = sys.argv[1:] == ["--codex"]
         root = Path(__file__).resolve().parent.parent if codex else plugin_root()
-        output = build_output(session_cwd(stdin_text), config_text, root)
+        output = build_output(session_cwd(stdin_text), config_text, root, codex=codex)
         if codex:
             output = output.replace("/bitwize-music:", "$bitwize-music:")
             # A pointer leads to the shared file, whose examples use Claude syntax.

@@ -70,7 +70,7 @@ def _config(tmp_path: Path) -> tuple[str, Path, Path, Path]:
     documents = tmp_path / "docs"
     for folder in (content, audio, documents):
         folder.mkdir()
-    text = _CONFIG.format(content=content, audio=audio, documents=documents)
+    text = _CONFIG.format(content=content.as_posix(), audio=audio, documents=documents)
     return text, content, audio, documents
 
 
@@ -167,6 +167,27 @@ class TestInWorkspace:
 
 
 class TestBuildOutput:
+    def test_escaped_apostrophe_does_not_select_a_shorter_sibling(self, tmp_path):
+        music = tmp_path / "Alex's Music"
+        quoted = music.as_posix().replace("'", "''")
+        config = f"paths:\n  content_root: '{quoted}'  # project\n"
+        assert "## Mid-session" in session_rules.build_output(music, config, _PROJECT_ROOT)
+        other = session_rules.build_output(tmp_path / "Alex", config, _PROJECT_ROOT)
+        assert "outside the music workspace" in other
+
+    def test_double_quoted_paths_decode_unicode_and_ignore_comments(self, tmp_path):
+        music = tmp_path / "André 音乐 #1"
+        quoted = json.dumps(str(music)).replace(r"\u00e9", r"\xE9")
+        config = f"paths:\n  audio_root: {quoted}  # audio\n"
+        assert "## Mid-session" in session_rules.build_output(music, config, _PROJECT_ROOT)
+
+    @pytest.mark.parametrize("path", ["'{root}", "{root}\n    Long Album Name"])
+    def test_incomplete_path_never_scopes_the_session(self, tmp_path, path):
+        config = "paths:\n  content_root: " + path.format(root=tmp_path.as_posix()) + "\n"
+        out = session_rules.build_output(tmp_path, config, _PROJECT_ROOT)
+        assert "reference/plugin-rules.md" in out
+        assert "not set up" not in out and len(out.splitlines()) == 1
+
     def test_inside_the_workspace_it_prints_the_rules_with_the_root_filled_in(self, tmp_path):
         text, content, *_ = _config(tmp_path)
         out = session_rules.build_output(content, text, _PROJECT_ROOT)
@@ -263,6 +284,7 @@ class TestAsAHook:
         result = _run(tmp_path, content / "artists")
         assert result.returncode == 0
         assert result.stdout.startswith("# bitwize-music: rules for every session")
+        assert "direct-entry guide" not in result.stdout
         assert len(result.stdout) < 10_000
 
     def test_prints_the_pointer_elsewhere(self, tmp_path):
@@ -296,7 +318,12 @@ class TestCodexHook:
         (root / "hooks/session_rules.py").write_bytes(_MODULE_PATH.read_bytes())
         (root / session_rules.RULES_RELPATH).write_bytes(_RULES_PATH.read_bytes())
         if location != "unconfigured":
-            config, *_ = _config(tmp_path)
+            config, content, audio, docs = _config(tmp_path)
+            if location == "docs":
+                # The Codex session probe writes config.yaml as JSON.
+                config = json.dumps({"paths": {
+                    "content_root": str(content), "audio_root": str(audio), "documents_root": str(docs),
+                }}, indent=2)
             (tmp_path / ".bitwize-music").mkdir()
             (tmp_path / ".bitwize-music/config.yaml").write_text(config, encoding="utf-8")
 
@@ -321,19 +348,20 @@ class TestCodexHook:
         )
         assert root.as_posix() in result.stdout
         assert "/bitwize-music:" not in result.stdout
-        if location == "unconfigured":
-            assert "$bitwize-music:configure" in result.stdout
-            assert len(result.stdout.splitlines()) == 1
-        elif location == "music-other":
-            assert "outside the music workspace" in result.stdout
-            assert "$bitwize-music:<name>" in result.stdout
-            assert f"{root.as_posix()}/reference/runtime-compatibility.md" in result.stdout
-            assert len(result.stdout.splitlines()) == 1
-        else:
+        if location == "docs":
             assert "Never spend Suno credits" in result.stdout
             assert "$bitwize-music:session-start" in result.stdout
+            assert "direct-entry guide" in result.stdout
             assert "## Mid-session" in result.stdout
             assert "{plugin_root}" not in result.stdout
+        else:
+            assert len(result.stdout.splitlines()) == 1
+            assert "$bitwize-music:<name>" in result.stdout
+            assert f"{root.as_posix()}/reference/runtime-compatibility.md" in result.stdout
+            if location == "unconfigured":
+                assert "$bitwize-music:configure" in result.stdout
+            else:
+                assert "outside the music workspace" in result.stdout
 
 
 class TestRegistration:
