@@ -324,6 +324,8 @@ class TestCodexHook:
             assert len(result.stdout.splitlines()) == 1
         elif location == "music-other":
             assert "outside the music workspace" in result.stdout
+            assert "$bitwize-music:<name>" in result.stdout
+            assert f"{root.as_posix()}/reference/runtime-compatibility.md" in result.stdout
             assert len(result.stdout.splitlines()) == 1
         else:
             assert "Never spend Suno credits" in result.stdout

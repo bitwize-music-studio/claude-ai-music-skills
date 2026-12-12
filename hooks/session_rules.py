@@ -25,7 +25,8 @@ under the limit.
 
 Codex registers this same script separately with ``--codex``. It supplies the
 installed root in PLUGIN_ROOT and consumes plain stdout after hook approval.
-Only the invocation prefix changes. Claude's edit hooks stay Claude-only.
+Codex pointers also explain how to invoke skills in the shared rules.
+Claude's edit hooks stay Claude-only.
 
 Like the other hooks, this runs on the system ``python3``, not the plugin's
 venv: standard library only, and it must import on Python 3.9. It never fails
@@ -180,6 +181,12 @@ def main() -> int:
         output = build_output(session_cwd(stdin_text), config_text, root)
         if codex:
             output = output.replace("/bitwize-music:", "$bitwize-music:")
+            # A pointer leads to the shared file, whose examples use Claude syntax.
+            if "\n" not in output:
+                output += (
+                    " For music work, use $bitwize-music:<name> for skill calls and "
+                    f"see {root.as_posix()}/reference/runtime-compatibility.md for plugin paths."
+                )
         sys.stdout.write(output)
         if not output.endswith("\n"):
             sys.stdout.write("\n")
