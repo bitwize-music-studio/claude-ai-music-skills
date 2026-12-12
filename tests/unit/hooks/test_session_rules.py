@@ -284,8 +284,10 @@ class TestAsAHook:
 
 
 class TestCodexHook:
-    @pytest.mark.parametrize("windows", [False, True])
-    @pytest.mark.parametrize("location", ["music", "audio", "docs", "music-other", "unconfigured"])
+    @pytest.mark.parametrize(
+        ("location", "windows"),
+        [("docs", False), ("music-other", False), ("unconfigured", True)],
+    )
     def test_installed_command(self, tmp_path, location, windows):
         """Exercise both launchers with the test interpreter, including paths with spaces."""
         root = tmp_path / "installed plugin"

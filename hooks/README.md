@@ -69,9 +69,8 @@ When updating hooks in this directory, remember to:
 | `PostToolUse` (Write, Edit) | `validate_track.py` | Checks a track file's frontmatter after it is written |
 | `PostToolUse` (Write, Edit) | `check_version_sync.py` | Warns when the three plugin version files disagree |
 
-Codex uses [codex.json](codex.json) for `SessionStart` only. The user reviews
-it in [Codex's hook settings](https://learn.chatgpt.com/docs/hooks#plugin-bundled-hooks).
-The command runs the installed `session_rules.py --codex` with system Python.
-It uses the same workspace check and renders skill names as `$bitwize-music:<name>`.
-On Windows, the Python launcher reads `PLUGIN_ROOT` from the environment so
-the command works with both cmd and PowerShell variable syntax.
+[codex.json](codex.json) registers only `SessionStart`. After
+[hook review](https://learn.chatgpt.com/docs/hooks#plugin-bundled-hooks),
+Codex runs `session_rules.py --codex` with system Python. It checks the same
+workspace paths and uses `$bitwize-music:<name>` for skill calls. On Windows,
+Python reads `PLUGIN_ROOT` directly so the shell needn't expand it.
