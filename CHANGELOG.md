@@ -6,6 +6,9 @@ This project uses [Conventional Commits](https://conventionalcommits.org/) and [
 
 ## [Unreleased]
 
+### Added
+- Codex can load the rules in your music folders once you trust the optional `SessionStart` hook in `/hooks`. Other folders get a short pointer. The edit hooks remain exclusive to Claude Code ([#548](https://github.com/bitwize-music-studio/claude-ai-music-skills/issues/548)).
+
 ## [0.106.0] - 2026-12-08
 
 ### Added

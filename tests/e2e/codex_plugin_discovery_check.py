@@ -410,6 +410,20 @@ def _check_skills(
     return len(target_skills)
 
 
+def _check_startup_hook(app: AppServer, *, cwd: Path, codex_home: Path) -> None:
+    """Inspect discovery in a fresh home without granting the hook trust."""
+    result = app.request(6, "hooks/list", {"cwds": [str(cwd)]})
+    hooks = [
+        hook for entry in result["data"] for hook in entry["hooks"]
+        if hook.get("pluginId") == EXPECTED_PLUGIN_ID
+    ]
+    if len(hooks) != 1 or hooks[0].get("eventName") != "sessionStart":
+        raise ProbeError(f"Expected only the plugin's SessionStart hook, got {hooks!r}")
+    hook = hooks[0]
+    if hook.get("trustStatus") != "untrusted" or not _is_under(hook.get("sourcePath"), codex_home):
+        raise ProbeError(f"Expected an untrusted hook from the installed copy, got {hook!r}")
+
+
 def _call_tool_json(
     app: AppServer, request_id: int, thread_id: str, tool: str, **arguments: Any,
 ) -> dict[str, Any]:
@@ -593,6 +607,7 @@ def main() -> int:
                 loaded_count = _check_skills(
                     app, cwd=project, codex_home=codex_home, expected_names=expected_names
                 )
+                _check_startup_hook(app, cwd=project, codex_home=codex_home)
                 _check_mcp(
                     app,
                     cwd=project,
@@ -603,8 +618,8 @@ def main() -> int:
                 app.close()
             print(
                 f"Codex installed {EXPECTED_NAME} {version}, loaded {loaded_count} canonical "
-                f"skills, and {EXPECTED_MCP_SERVER}/{EXPECTED_TOOL} answered from the "
-                "installed copy",
+                "skills, found one untrusted SessionStart hook, and "
+                f"{EXPECTED_MCP_SERVER}/{EXPECTED_TOOL} answered from the installed copy",
                 flush=True,
             )
         return 0

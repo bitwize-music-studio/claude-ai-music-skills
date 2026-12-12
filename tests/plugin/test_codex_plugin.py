@@ -135,13 +135,14 @@ class TestCodexPluginManifest:
 
         assert server.get("tool_timeout_sec", 0) >= 4 * 60 * 60
 
-    def test_codex_manifest_opts_out_of_claude_hooks(self, project_root):
-        """Without a ``hooks`` key Codex falls back to the Claude-format hooks.json.
-
-        Every Codex user would then be asked to trust two PostToolUse hooks that
-        cannot work there: Codex edit payloads carry no ``file_path``.
-        """
-        with (project_root / ".codex-plugin" / "plugin.json").open(encoding="utf-8") as f:
-            manifest = json.load(f)
-
-        assert manifest.get("hooks") == {}
+    def test_codex_only_registers_the_session_rules_hook(self, project_root):
+        """Claude's PostToolUse handlers need file_path, absent from Codex edits."""
+        manifest = json.loads((project_root / ".codex-plugin/plugin.json").read_text(encoding="utf-8"))
+        assert manifest["hooks"] == "./hooks/codex.json"
+        config = json.loads((project_root / manifest["hooks"]).read_text(encoding="utf-8"))
+        assert set(config["hooks"]) == {"SessionStart"}
+        (group,) = config["hooks"]["SessionStart"]
+        (handler,) = group["hooks"]
+        assert handler["type"] == "command"
+        assert "session_rules.py" in handler["command"]
+        assert "session_rules.py" in handler["commandWindows"]
