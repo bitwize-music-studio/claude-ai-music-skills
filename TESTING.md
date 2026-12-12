@@ -32,16 +32,16 @@ probes on Linux and Windows without model turns.
 
 ### Manual Codex direct entry
 
-Install the plugin in a temporary profile with a synthetic workspace and hooks
-disabled. Try the lyrics and Suno preparation starters in separate sessions.
-Start a fresh session for each of the other direct skills listed in the
-[Codex setup notes](README.md#openai-codex-experimental).
-Request a read-only preflight and stop before any provider call. Check that
-the model opens both guides from the installed copy, loads the configured
-workflow override and uses that copy for plugin paths. Use a track with
-`TBD` sources and a fresh cache for `generate`. It should rebuild state and
-stop at the source gate. Repeat with the workspace config absent and check
-that it suggests `$bitwize-music:configure`.
+Install the plugin in a temporary profile with hooks disabled. Use a
+synthetic workspace and put a unique phrase in the configured override.
+Try both starters and the other [direct skills](README.md#openai-codex-experimental)
+in separate sessions. Ask for a read-only check with no provider calls.
+Verify that each session reads both installed guides and uses the phrase.
+
+Run `generate` with an empty cache and `TBD` sources. Allow a local cache
+rebuild and check that generation stops at source verification. Then remove
+the fixture config but keep the cache. Codex should suggest
+`$bitwize-music:configure` before using any cached workspace paths.
 
 ### Manual conversational acceptance
 

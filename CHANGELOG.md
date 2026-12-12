@@ -7,7 +7,7 @@ This project uses [Conventional Commits](https://conventionalcommits.org/) and [
 ## [Unreleased]
 
 ### Fixed
-- **Direct Codex workflows load the installed rules and runtime guide** for album creation, research, lyrics, Suno preparation, generation checks, generation, audio import and mixing. The lyrics and Suno preparation starter prompts name the skills that prepare those inputs ([#548](https://github.com/bitwize-music-studio/claude-ai-music-skills/issues/548)).
+- Codex loads the installed rules and workspace instructions when you start directly with album creation, research, lyrics, Suno preparation, generation checks, generation, audio import or mixing. The lyrics and Suno starters now open `lyric-writer` and `suno-engineer`, respectively ([#548](https://github.com/bitwize-music-studio/claude-ai-music-skills/issues/548)).
 
 ## [0.106.0] - 2026-12-08
 

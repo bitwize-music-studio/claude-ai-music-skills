@@ -6,20 +6,19 @@ its own model settings and available tools.
 
 ## Direct entry in Codex
 
-For skills that link to this section, [resolve the installed plugin root](#resolve-the-installed-plugin-root)
-from the loaded skill. Check for `requirements.txt` and `.codex-plugin/plugin.json`
-before reading the [plugin rules](plugin-rules.md) from that copy. Use this root for
-`{plugin_root}` in the rules and `${CLAUDE_PLUGIN_ROOT}` in shared instructions.
-Reuse the guides if both are already loaded from this installed copy.
+When a skill links here, [resolve the installed plugin root](#resolve-the-installed-plugin-root)
+and read the [plugin rules](plugin-rules.md) from that copy. Reuse both guides
+if you already loaded them from the same installation.
 
-Before the requested workflow, call `get_config` and apply workspace
-instructions from `load_override("CLAUDE.md")` if present. If a lookup
-reports missing state, check that `~/.bitwize-music/config.yaml` exists
-before calling `rebuild_state` and retrying. If the file is missing, stop
-and suggest `$bitwize-music:configure`. If MCP is unavailable, follow the
-setup advice in the rules. Keep the skill's normal checks and approvals.
+1. Check that `~/.bitwize-music/config.yaml` exists before using cached settings.
+   If it's missing, stop and suggest `$bitwize-music:configure`.
+2. Call `get_config`. If state is missing, call `rebuild_state` and retry once.
+   Stop and report any other error or a failed retry. If MCP is unavailable,
+   follow the setup instructions in the rules.
+3. Call `load_override("CLAUDE.md")` and apply any instructions it returns.
+   Follow the skill's usual checks and approvals.
 
-For a full workspace startup and status report, use `$bitwize-music:session-start`.
+Use `$bitwize-music:session-start` for a full workspace status report.
 
 ## Skill names and inputs
 
@@ -45,8 +44,8 @@ installed `skills/<name>/SKILL.md` path reported for the active skill. Use
 the parent of that `skills/` directory as the plugin root. Check that it
 contains `requirements.txt` and `.codex-plugin/plugin.json`.
 
-Resolve shared references such as `${CLAUDE_PLUGIN_ROOT}/templates/` under that
-root. In Codex setup commands, substitute its absolute path for
+Use that root for `{plugin_root}` in the rules and `${CLAUDE_PLUGIN_ROOT}` in
+shared instructions. In Codex setup commands, substitute its absolute path for
 `${CLAUDE_PLUGIN_ROOT}` (Bash) or `$env:CLAUDE_PLUGIN_ROOT` (PowerShell). Quote
 the requirements and interpreter paths for the active shell.
 

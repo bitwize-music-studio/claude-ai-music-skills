@@ -24,8 +24,7 @@ requirements:
 
 ## Your Task
 
-In Codex, read the [direct-entry guide](../../reference/runtime-compatibility.md#direct-entry-in-codex) before starting the task.
-Resolve the link relative to this skill's installed directory.
+In Codex, first follow the [direct-entry guide](../../reference/runtime-compatibility.md#direct-entry-in-codex) from this installed skill's directory.
 
 **Input**: $ARGUMENTS
 
