@@ -6,6 +6,9 @@ This project uses [Conventional Commits](https://conventionalcommits.org/) and [
 
 ## [Unreleased]
 
+### Fixed
+- Suno and mastering guides now point to files under the installed plugin. The README counts all 63 skills by model and shows generation approval and release preparation. Config and import examples clarify where to save audio.
+
 ## [0.106.0] - 2026-12-08
 
 ### Added

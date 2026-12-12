@@ -37,10 +37,19 @@ Claude: Drafts lyrics, checks prosody and rhyme schemes
         Scans for pronunciation risks, suggests phonetic fixes
         Builds the Suno style prompt and generation settings (model, Variety, Max Mode)
 
-You:    "Track sounds great, here are the stems"
+You:    "What would two takes cost?"
+Claude: Checks the generation gates and quotes the Suno credit cost
+
+You:    "Go ahead at that price"
+Claude: Generates both takes and plays them for comparison
+
+You:    "Keep the second take. Here are the stems"
 Claude: Imports stems from Suno, polishes per-stem
         Masters to -14 LUFS for streaming
-        Generates promo video and social media copy
+        Drafts promotional copy
+
+You:    "All the masters are ready. Let's plan the release"
+Claude: Checks the release checklist and prepares the distributor metadata
 ```
 
 Concept to released album, from the terminal. Connect Suno's own MCP server and generation happens there too — and you still listen to every take before it's approved.
@@ -110,7 +119,7 @@ Skills declare which Claude model they need. Creative work that directly impacts
 | Tier | `model:` | Skills | Rationale |
 |------|----------|--------|-----------|
 | Creative | `opus` | 7 | Lyrics, Suno prompts, album concepts, legal/verification research — output quality defines the music |
-| Reasoning | `sonnet` | 37 | Research coordination, pronunciation analysis, most workflows |
+| Reasoning | `sonnet` | 41 | Research coordination, pronunciation analysis, most workflows |
 | Mechanical | `haiku` | 15 | Imports, validation, clipboard, help — speed over creativity |
 
 Skills declare the tier alias, not a pinned version, so each one tracks the current frontier model in its tier automatically — no per-skill edit when a new Claude generation ships.
