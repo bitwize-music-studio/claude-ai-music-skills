@@ -2,7 +2,7 @@
 title: "[Album Title]"
 release_date: ""  # YYYY-MM-DD (fill in when releasing)
 # upc: ""  # Optional: the album's UPC/EAN once assigned; master_album embeds it in the masters
-genres: []  # e.g., ["hip-hop", "documentary"]
+genres: []  # e.g., ["hip-hop", "electronic"]
 tags: []  # e.g., ["tech", "linux", "true-story"]
 explicit: false  # true or false
 # anchor_track: null  # Optional: 1-based track number to anchor album mastering (issue #290). Empty = auto-select by composite score.

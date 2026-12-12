@@ -212,6 +212,9 @@ find . -name "README.md" -path "*albums/$album_name*"
 find_album(album_name) → returns album data including path and genre
 ```
 
+**Why it matters:** The current directory can be outside the configured
+workspace. A local search can miss the album or find an unrelated copy.
+
 ### ❌ Don't: Forget to create directories
 
 **Wrong:**
