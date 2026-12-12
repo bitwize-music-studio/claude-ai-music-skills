@@ -67,10 +67,15 @@ python3 transcribe.py sample-album --dry-run       # Preview only
 
 ### 2. prepare_singles.py
 
-AnthemScore uses filenames as titles. `prepare_singles.py` removes the
-track numbers from MusicXML titles and writes the edited copies to
-`singles/`. It keeps the numbered originals in `source/` and exports PDFs
-through MuseScore when available.
+`prepare_singles.py` writes copies with clean MusicXML titles to `singles/`
+and leaves the originals in `source/`. It reads numbered files from
+`transcribe.py`. For MCP transcriptions, it uses the titles and track order
+in `source/.manifest.json`.
+
+The script calls MuseScore to re-export a PDF only when `source/` contains
+both the MusicXML file and a PDF with the same base name. Without MuseScore,
+it copies the original PDF. If you ran `transcribe.py --xml-only` and have
+no source PDF, export the edited score yourself in MuseScore.
 
 **Usage**:
 ```bash
@@ -96,8 +101,7 @@ python3 prepare_singles.py /path/to/sheet-music/source/ --xml-only
 
 **Features**:
 - Cross-platform MuseScore detection
-- Batch processing (all XML files in directory)
-- Only processes files starting with digits
+- Batch processing in track order
 - Safe dry-run mode
 - Clear progress reporting
 
@@ -213,7 +217,7 @@ These scripts are called by the `/bitwize-music:sheet-music-publisher` skill, wh
 ### Output (Sheet Music)
 ```
 {audio_root}/artists/{artist}/albums/{genre}/{album}/sheet-music/
-├── source/          # Numbered originals from AnthemScore
+├── source/          # Numbered CLI files or titled MCP files with a manifest
 ├── singles/         # Clean titles and a track-order manifest
 └── songbook/
     └── Sample_Album_Songbook.pdf
@@ -289,12 +293,12 @@ python3 transcribe.py sample-album --xml-only
 # Faster, if you plan to edit everything in MuseScore anyway
 ```
 
-### Songbook Without Cover Art
+### Automatic Cover Art Detection
 ```bash
 python3 create_songbook.py /path/to/sheet-music/singles/ \
   --title "Album Songbook" \
-  --artist "Artist" \
-  # No --cover flag = text-only title page
+  --artist "Artist"
+# The title page uses text only if the script finds no album art.
 ```
 
 ---
