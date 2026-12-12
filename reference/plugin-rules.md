@@ -31,9 +31,7 @@ Suno's MCP server is optional and the user adds it. Without it, generation falls
 
 ## Session start
 
-In a fresh session, follow `/bitwize-music:session-start` before other work. It checks setup and health, loads config, overrides (including `{overrides}/CLAUDE.md`) and state, checks migrations, reports status and asks what to work on.
-
-In Codex, when the user starts with a skill that links to the direct-entry guide, follow that guide instead. If the MCP server is unusable, stop and suggest `/bitwize-music:setup mcp`.
+In a fresh session, before other work, follow `/bitwize-music:session-start` (setup check, health check, config, overrides including `{overrides}/CLAUDE.md`, state, pending migrations, status report, then ask what to work on). If the MCP server is unusable, stop and suggest `/bitwize-music:setup mcp`.
 
 ## Core principles
 

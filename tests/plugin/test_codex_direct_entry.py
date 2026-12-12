@@ -39,7 +39,7 @@ class TestCodexDirectEntry:
         assert "](../../reference/runtime-compatibility.md)" in guide
         assert "](../../reference/plugin-rules.md)" in guide
 
-    def test_direct_entry_guide_links_to_installed_rules(self, reference_dir):
+    def test_direct_entry_checks_config_before_loading_overrides(self, reference_dir):
         guide = (reference_dir / "runtime-compatibility.md").read_text(encoding="utf-8")
         _, heading, remaining = guide.partition("## Direct entry in Codex\n")
 
@@ -47,3 +47,8 @@ class TestCodexDirectEntry:
         section = remaining.split("\n## ", 1)[0]
         assert "](plugin-rules.md)" in section
         assert "](#resolve-the-installed-plugin-root)" in section
+        before, check, after = section.partition("get_config(require_current=True)")
+        assert check and "~/.bitwize-music/config.yaml" in before
+        recovery, override, _ = after.partition('load_override("CLAUDE.md")')
+        assert override and "rebuild_state" in recovery
+        assert "stop" in recovery.lower() and "retry once" in recovery.lower()

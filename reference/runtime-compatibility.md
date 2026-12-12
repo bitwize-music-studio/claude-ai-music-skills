@@ -6,19 +6,26 @@ its own model settings and available tools.
 
 ## Direct entry in Codex
 
-When a skill links here, [resolve the installed plugin root](#resolve-the-installed-plugin-root)
-and read the [plugin rules](plugin-rules.md) from that copy. Reuse both guides
-if you already loaded them from the same installation.
+For skills that link here, these steps replace the full session start in
+Codex. [Resolve the installed plugin root](#resolve-the-installed-plugin-root)
+and read the [plugin rules](plugin-rules.md) there. Reuse both guides
+if already loaded from this copy.
 
-1. Check that `~/.bitwize-music/config.yaml` exists before using cached settings.
+Run these steps in order. Until step 2 succeeds, the only check outside
+the plugin is whether the config file exists. Do not list the workspace
+or read config, cache, override or album files in the shell.
+
+1. Check that `~/.bitwize-music/config.yaml` exists.
    If it's missing, stop and suggest `$bitwize-music:configure`.
-2. Call `get_config`. If state is missing, call `rebuild_state` and retry once.
-   Stop and report any other error or a failed retry. If MCP is unavailable,
-   follow the setup instructions in the rules.
-3. Call `load_override("CLAUDE.md")` and apply any instructions it returns.
-   Follow the skill's usual checks and approvals.
+2. Call `get_config(require_current=True)`. If it requests `rebuild_state`,
+   rebuild and retry once with the same flag. On any other error, failed
+   rebuild or failed retry, stop before loading overrides or writing files.
+   Report the error. If MCP is unavailable, suggest `$bitwize-music:setup mcp`.
+3. Call `load_override("CLAUDE.md")`. Stop on error. If found, apply the
+   instructions. Continue with the skill's usual checks and approvals.
 
-Use `$bitwize-music:session-start` for a full workspace status report.
+Run `$bitwize-music:session-start` for health checks, pending migrations
+and a full workspace report.
 
 ## Skill names and inputs
 
