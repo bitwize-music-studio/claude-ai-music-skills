@@ -374,13 +374,17 @@ Before generating, also verify the prompt itself is built for reliable output, n
 
 ## Artist/Band Name Warning
 
-**CRITICAL: NEVER use real artist or band names in Suno style prompts.**
+**Never use real artist or band names in Suno style prompts.** The Artist
+Names gate blocks them before submission. Suno itself rewrites them.
+Describe the sound you want instead.
 
-Suno rewrites them ("We don't reference artists directly, so we've replaced your prompt with similar styles you might like.") and the plugin's Artist Names gate blocks before you get that far.
+| Names to leave out | Describe the sound instead |
+|---|---|
+| Daft Punk | French house, vocoder vocals, filtered disco loops |
+| Miles Davis | Modal jazz, muted trumpet, spacious rhythm section |
 
-**Full blocklist with alternatives**: See `${CLAUDE_PLUGIN_ROOT}/reference/suno/artist-blocklist.md`
-
-**The rule:** If you find yourself typing an artist name, STOP and describe their sound instead. The blocklist has "Say Instead" alternatives for 80+ artists across all genres.
+For alternatives to more than 80 artist names, see
+`${CLAUDE_PLUGIN_ROOT}/reference/suno/artist-blocklist.md`.
 
 ---
 

@@ -51,7 +51,7 @@ python3 transcribe.py sample-album --dry-run       # Preview only
 - MusicXML files (editable in MuseScore)
 - Optional: MIDI files (playback verification)
 
-**Location**: `{audio_root}/artists/{artist}/albums/{genre}/{album}/sheet-music/`
+**Location**: `{audio_root}/artists/{artist}/albums/{genre}/{album}/sheet-music/source/`
 
 **Features**:
 - Cross-platform OS detection (macOS, Linux, Windows)
@@ -65,30 +65,29 @@ python3 transcribe.py sample-album --dry-run       # Preview only
 
 ---
 
-### 2. fix_titles.py
+### 2. prepare_singles.py
 
-**Purpose**: Strip track number prefixes from MusicXML titles and re-export PDFs
+`prepare_singles.py` writes copies with clean MusicXML titles to `singles/`
+and leaves the originals in `source/`. It reads numbered files from
+`transcribe.py`. For MCP transcriptions, it uses the titles and track order
+in `source/.manifest.json`.
 
-**Why needed**: AnthemScore uses filenames as titles, which includes track numbers (e.g., "01 - Song Name"). This script removes them for clean, professional PDFs.
+The script calls MuseScore to re-export a PDF only when `source/` contains
+both the MusicXML file and a PDF with the same base name. Without MuseScore,
+it copies the original PDF. If you ran `transcribe.py --xml-only` and have
+no source PDF, export the edited score yourself in MuseScore.
 
 **Usage**:
 ```bash
 # Fix titles and re-export PDFs
-python3 fix_titles.py /path/to/sheet-music/
+python3 prepare_singles.py /path/to/sheet-music/source/
 
 # Preview only
-python3 fix_titles.py /path/to/sheet-music/ --dry-run
+python3 prepare_singles.py /path/to/sheet-music/source/ --dry-run
 
 # Only fix XML, skip PDF export
-python3 fix_titles.py /path/to/sheet-music/ --xml-only
+python3 prepare_singles.py /path/to/sheet-music/source/ --xml-only
 ```
-
-**What it does**:
-1. Reads each MusicXML file
-2. Finds `<work-title>` tag
-3. Strips track number prefix (e.g., "01 - ", "02. ", "1 - ")
-4. Saves updated MusicXML
-5. Re-exports PDF via MuseScore CLI
 
 **Before**:
 ```xml
@@ -102,8 +101,7 @@ python3 fix_titles.py /path/to/sheet-music/ --xml-only
 
 **Features**:
 - Cross-platform MuseScore detection
-- Batch processing (all XML files in directory)
-- Only processes files starting with digits
+- Batch processing in track order
 - Safe dry-run mode
 - Clear progress reporting
 
@@ -116,11 +114,11 @@ python3 fix_titles.py /path/to/sheet-music/ --xml-only
 **Usage**:
 ```bash
 # Basic (auto-detects metadata from config)
-python3 create_songbook.py /path/to/sheet-music/ \
+python3 create_songbook.py /path/to/sheet-music/singles/ \
   --title "Album Name Songbook"
 
 # Full options
-python3 create_songbook.py /path/to/sheet-music/ \
+python3 create_songbook.py /path/to/sheet-music/singles/ \
   --title "Sample Album Songbook" \
   --artist "bitwize" \
   --cover /path/to/album.png \
@@ -156,9 +154,9 @@ python3 create_songbook.py /path/to/sheet-music/ \
 - Optional section headers between tracks
 - KDP-ready output
 
-**Output Location**: `{source_dir}/{Title}.pdf`
+**Output Location**: `sheet-music/songbook/{Title}.pdf` when the input is `singles/`
 
-Example: `/path/to/sheet-music/Sample_Album_Songbook.pdf`
+Example: `/path/to/sheet-music/songbook/Sample_Album_Songbook.pdf`
 
 ---
 
@@ -167,24 +165,24 @@ Example: `/path/to/sheet-music/Sample_Album_Songbook.pdf`
 ### Step 1: Transcribe
 ```bash
 python3 transcribe.py sample-album
-# Output: 10 PDFs + 10 XMLs in {audio_root}/artists/bitwize/albums/electronic/sample-album/sheet-music/
+# Output: 10 PDFs + 10 XMLs in {audio_root}/artists/bitwize/albums/electronic/sample-album/sheet-music/source/
 ```
 
 ### Step 2: Polish (Optional)
 ```bash
 # Open XMLs in MuseScore, manually fix errors, add dynamics
-open -a "MuseScore 4" {audio_root}/artists/bitwize/albums/electronic/sample-album/sheet-music/*.xml
+open -a "MuseScore 4" {audio_root}/artists/bitwize/albums/electronic/sample-album/sheet-music/source/*.xml
 ```
 
 ### Step 3: Clean Titles
 ```bash
-python3 fix_titles.py {audio_root}/artists/bitwize/albums/electronic/sample-album/sheet-music/
+python3 prepare_singles.py {audio_root}/artists/bitwize/albums/electronic/sample-album/sheet-music/source/
 # Updates XML titles, re-exports PDFs
 ```
 
 ### Step 4: Create Songbook
 ```bash
-python3 create_songbook.py {audio_root}/artists/bitwize/albums/electronic/sample-album/sheet-music/ \
+python3 create_songbook.py {audio_root}/artists/bitwize/albums/electronic/sample-album/sheet-music/singles/ \
   --title "Sample Album Songbook"
 # Output: Sample_Album_Songbook.pdf
 ```
@@ -198,7 +196,7 @@ These scripts are called by the `/bitwize-music:sheet-music-publisher` skill, wh
 2. Guides user through track selection
 3. Runs transcribe.py
 4. Prompts for MuseScore polish (optional)
-5. Runs fix_titles.py
+5. Runs prepare_singles.py
 6. Prompts for songbook creation (optional)
 7. Runs create_songbook.py if requested
 
@@ -219,20 +217,14 @@ These scripts are called by the `/bitwize-music:sheet-music-publisher` skill, wh
 ### Output (Sheet Music)
 ```
 {audio_root}/artists/{artist}/albums/{genre}/{album}/sheet-music/
-├── 01-ocean-of-tears.pdf
-├── 01-ocean-of-tears.xml
-├── 02-run-away.pdf
-├── 02-run-away.xml
-├── 03-t-day-beach.pdf
-├── 03-t-day-beach.xml
-└── Sample_Album_Songbook.pdf  (combined)
+├── source/          # Numbered CLI files or titled MCP files with a manifest
+├── singles/         # Clean titles and a track-order manifest
+└── songbook/
+    └── Sample_Album_Songbook.pdf
 ```
 
-**Key points**:
-- Source WAVs: Keep track numbers in filename
-- Individual PDFs: Track numbers preserved in filename
-- XML titles: Track numbers stripped (clean display)
-- Songbook: No track numbers in titles (professional)
+Keep the track numbers on the source WAVs. Run `prepare_singles.py` after
+editing the originals so it can prepare clean titles for publication.
 
 ---
 
@@ -301,12 +293,12 @@ python3 transcribe.py sample-album --xml-only
 # Faster, if you plan to edit everything in MuseScore anyway
 ```
 
-### Songbook Without Cover Art
+### Automatic Cover Art Detection
 ```bash
-python3 create_songbook.py /path/to/sheet-music/ \
+python3 create_songbook.py /path/to/sheet-music/singles/ \
   --title "Album Songbook" \
-  --artist "Artist" \
-  # No --cover flag = text-only title page
+  --artist "Artist"
+# The title page uses text only if the script finds no album art.
 ```
 
 ---

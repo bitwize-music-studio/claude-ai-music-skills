@@ -286,8 +286,8 @@ Two data points worth knowing: a launch-day test found v6's own description of a
 
 ## See Also
 
-- **`/reference/suno/best-practices.md`** - Complete Suno prompting guide, style box construction, Sound Effects/Atmospheric tags
-- **`/reference/suno/pronunciation-guide.md`** - Phonetic spelling and pronunciation fixes for lyrics
-- **`/reference/suno/voice-tags.md`** - Vocal style descriptors, Duet pattern, Production/Vocal FX descriptors
-- **`/reference/suno/tips-and-tricks.md`** - Inline lyrical metatags for stubborn vocal-identity issues
-- **`/skills/lyric-writer/SKILL.md`** - Complete lyric writing workflow and standards
+- **`${CLAUDE_PLUGIN_ROOT}/reference/suno/best-practices.md`** - Complete Suno prompting guide, style box construction, Sound Effects/Atmospheric tags
+- **`${CLAUDE_PLUGIN_ROOT}/reference/suno/pronunciation-guide.md`** - Phonetic spelling and pronunciation fixes for lyrics
+- **`${CLAUDE_PLUGIN_ROOT}/reference/suno/voice-tags.md`** - Vocal style descriptors, Duet pattern, Production/Vocal FX descriptors
+- **`${CLAUDE_PLUGIN_ROOT}/reference/suno/tips-and-tricks.md`** - Inline lyrical metatags for stubborn vocal-identity issues
+- **`${CLAUDE_PLUGIN_ROOT}/skills/lyric-writer/SKILL.md`** - Complete lyric writing workflow and standards

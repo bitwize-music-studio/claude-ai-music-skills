@@ -819,11 +819,9 @@ Verify it includes:
 3. `show_install_instructions()` function
 
 ### TEST: Sheet music output path includes artist folder
-Read tools/sheet-music/transcribe.py.
-Verify output directory is constructed as:
-`{audio_root}/artists/{artist}/albums/{genre}/{album}/sheet-music/`
-
-Verify it INCLUDES artist folder (not `{audio_root}/{album}/sheet-music/`)
+Given an album name and no `--output`, `tools/sheet-music/transcribe.py` should
+send numbered originals to `{audio_root}/artists/{artist}/albums/{genre}/{album}/sheet-music/source/`.
+Verify the destination with `tests/unit/sheet_music/test_transcribe.py::TestResolveAlbumPath::test_default_transcription_directory`.
 
 ### TEST: Sheet music workflow position documented
 The workflow line in `reference/plugin-rules.md` "## Workflow and routing" (`Concept → Research → Write (+ Suno prompt) → ... → Master → Promo → Release`) does not mention sheet music at all, and there is no "Sheet Music Generation (Optional)" section or sheet-music-publisher routing rule there (or in CLAUDE.md, which now only imports `AGENTS.md` and the plugin rules). Sheet music's position is documented only via its own skill: verify `skills/sheet-music-publisher/SKILL.md` frontmatter `description:` states "Use after mastering when the user wants sheet music or a songbook for their album."

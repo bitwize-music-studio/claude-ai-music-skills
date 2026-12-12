@@ -6,6 +6,9 @@ This project uses [Conventional Commits](https://conventionalcommits.org/) and [
 
 ## [Unreleased]
 
+### Fixed
+- Fixed installed paths in the Suno and mastering guides, the README's model counts and the examples for generation, audio imports and release preparation. The sheet music guide and CLI help now show the default `sheet-music/source/` folder.
+
 ## [0.106.0] - 2026-12-08
 
 ### Added

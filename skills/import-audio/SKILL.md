@@ -356,6 +356,13 @@ resolve_path("audio", album_slug) → returns full path with artist folder
 
 ### ❌ Don't: Mix up content_root and audio_root
 
+**Wrong:** Save `01-first-taste.wav` beside the album README under `content_root`.
+
+**Right:** Move it to the directory returned by `resolve_path("audio", "sample-album")`.
+
+**Why it matters:** Mixing and mastering look under `audio_root`. A WAV in
+the content folder can end up in Git and still be missing from the mix.
+
 **Path comparison:**
 - Content: `{content_root}/artists/{artist}/albums/{genre}/{album}/` (markdown, lyrics)
 - Audio: `{audio_root}/artists/{artist}/albums/{genre}/{album}/` (WAV files, stems)

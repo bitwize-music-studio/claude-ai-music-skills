@@ -296,6 +296,21 @@ class TestResolveAlbumPath:
         with patch.object(mod, "read_config", return_value=self._config(tmp_path)):
             assert mod.resolve_album_path("my-album") == album_dir
 
+    def test_default_transcription_directory(self, tmp_path, monkeypatch):
+        album = tmp_path / "artists" / "test-artist" / "albums" / "rock" / "my-album"
+        album.mkdir(parents=True)
+        (album / "01-track.wav").touch()
+        monkeypatch.chdir(tmp_path)
+        monkeypatch.setattr(sys, "argv", ["transcribe.py", "my-album", "--dry-run"])
+        monkeypatch.setattr(mod, "read_config", lambda: self._config(tmp_path))
+        monkeypatch.setattr(mod, "find_anthemscore", lambda: "anthemscore")
+        monkeypatch.setattr(mod, "setup_logging", lambda *args, **kwargs: None)
+        with patch.object(mod, "transcribe_track", return_value=True) as transcribe:
+            with pytest.raises(SystemExit) as exit_info:
+                mod.main()
+        assert exit_info.value.code == 0
+        assert transcribe.call_args.args[2] == album / "sheet-music" / "source"
+
     def test_returns_none_when_album_missing(self, tmp_path):
         (tmp_path / "artists" / "test-artist" / "albums" / "rock").mkdir(parents=True)
         with patch.object(mod, "read_config", return_value=self._config(tmp_path)):
