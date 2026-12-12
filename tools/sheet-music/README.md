@@ -67,9 +67,10 @@ python3 transcribe.py sample-album --dry-run       # Preview only
 
 ### 2. prepare_singles.py
 
-**Purpose**: Strip track number prefixes from MusicXML titles and re-export PDFs
-
-**Why needed**: AnthemScore uses filenames as titles, which includes track numbers (e.g., "01 - Song Name"). This script removes them for clean, professional PDFs.
+AnthemScore uses filenames as titles. `prepare_singles.py` removes the
+track numbers from MusicXML titles and writes the edited copies to
+`singles/`. It keeps the numbered originals in `source/` and exports PDFs
+through MuseScore when available.
 
 **Usage**:
 ```bash
@@ -82,13 +83,6 @@ python3 prepare_singles.py /path/to/sheet-music/source/ --dry-run
 # Only fix XML, skip PDF export
 python3 prepare_singles.py /path/to/sheet-music/source/ --xml-only
 ```
-
-**What it does**:
-1. Reads each MusicXML file
-2. Finds `<work-title>` tag
-3. Strips track number prefix (e.g., "01 - ", "02. ", "1 - ")
-4. Writes the edited copies to the sibling `singles/` directory and keeps the numbered originals in `source/`
-5. Exports PDFs via MuseScore when available
 
 **Before**:
 ```xml

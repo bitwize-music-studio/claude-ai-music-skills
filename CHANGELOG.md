@@ -7,7 +7,7 @@ This project uses [Conventional Commits](https://conventionalcommits.org/) and [
 ## [Unreleased]
 
 ### Fixed
-- Suno and mastering guides now point to files under the installed plugin. The README counts all 63 skills by model and shows generation approval and release preparation. Config and import examples clarify where to save audio. The sheet music guide and transcription help now show the existing `sheet-music/source/` output directory.
+- Fixed installed paths in the Suno and mastering guides, the README's model counts and the examples for generation, audio imports and release preparation. The sheet music guide and CLI help now show the default `sheet-music/source/` folder.
 
 ## [0.106.0] - 2026-12-08
 

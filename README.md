@@ -41,15 +41,15 @@ You:    "What would two takes cost?"
 Claude: Checks the generation gates and quotes the Suno credit cost
 
 You:    "Go ahead at that price"
-Claude: Generates both takes and plays them for comparison
+Claude: Generates both takes and opens them in the browser
 
 You:    "Keep the second take. Here are the stems"
-Claude: Imports stems from Suno, polishes per-stem
+Claude: Imports the supplied stems and polishes each one
         Masters to -14 LUFS for streaming
         Drafts promotional copy
 
 You:    "All the masters are ready. Let's plan the release"
-Claude: Checks the release checklist and prepares the distributor metadata
+Claude: Reviews the release checklist and prepares the distributor metadata
 ```
 
 Concept to released album, from the terminal. Connect Suno's own MCP server and generation happens there too — and you still listen to every take before it's approved.
