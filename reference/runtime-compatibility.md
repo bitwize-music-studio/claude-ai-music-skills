@@ -6,19 +6,20 @@ its own model settings and available tools.
 
 ## Direct entry in Codex
 
-Before working on the task, [resolve the installed plugin root](#resolve-the-installed-plugin-root)
+For skills that link here, [resolve the installed plugin root](#resolve-the-installed-plugin-root)
 from the loaded skill and read the [plugin rules](plugin-rules.md) from that
 copy. Use this root for `{plugin_root}` in the rules and
 `${CLAUDE_PLUGIN_ROOT}` in shared instructions. Reuse the guides if both
 are already loaded from this installed copy.
 
-For a directly requested task in Codex, this preflight fulfills the rules'
-session-start step. Use `session-start` for the full workspace startup and
-status report.
+Before the requested workflow, call `get_config` and apply workspace
+instructions from `load_override("CLAUDE.md")` if present. If a lookup
+reports missing state, check that `~/.bitwize-music/config.yaml` exists
+before calling `rebuild_state` and retrying. If the file is missing, stop
+and suggest `$bitwize-music:configure`. If MCP is unavailable, follow the
+setup advice in the rules. Keep the skill's normal checks and approvals.
 
-If the workspace config exists and the plugin's MCP tools report missing
-state, call `rebuild_state` and retry the lookup. For a missing config file,
-use the `configure` skill.
+For a full workspace startup and status report, use `$bitwize-music:session-start`.
 
 ## Skill names and inputs
 

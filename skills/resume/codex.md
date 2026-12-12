@@ -1,7 +1,8 @@
 # Resume an album in Codex
 
-Read the [plugin rules](../../reference/plugin-rules.md) from the installed
-plugin and read `~/.bitwize-music/config.yaml`. If the config is missing,
+Read the [runtime guide](../../reference/runtime-compatibility.md) and
+[plugin rules](../../reference/plugin-rules.md) from the installed plugin.
+Read `~/.bitwize-music/config.yaml`. If the config is missing,
 recommend `$bitwize-music:configure` and stop. Use the album argument from the
 request. Load `CLAUDE.md` only from the resolved `paths.overrides` directory
 (default `{content_root}/overrides`) if it exists.

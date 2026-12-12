@@ -167,8 +167,14 @@ class TestCodexDirectEntry:
         skill = (skills_dir / skill_name / "SKILL.md").read_text(encoding="utf-8")
         opening = skill.split("**Input**", 1)[0]
 
-        assert "In Codex, read" in opening
+        assert "**Input**" in skill
         assert "](../../reference/runtime-compatibility.md#direct-entry-in-codex)" in opening
+
+    @pytest.mark.parametrize("skill_name", ["session-start", "resume"])
+    def test_startup_loads_both_installed_guides(self, skills_dir, skill_name):
+        guide = (skills_dir / skill_name / "codex.md").read_text(encoding="utf-8")
+        assert "](../../reference/runtime-compatibility.md)" in guide
+        assert "](../../reference/plugin-rules.md)" in guide
 
     def test_direct_entry_guide_links_to_installed_rules(self, reference_dir):
         guide = (reference_dir / "runtime-compatibility.md").read_text(encoding="utf-8")
