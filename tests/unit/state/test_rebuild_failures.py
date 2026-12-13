@@ -210,6 +210,33 @@ class TestIdeas:
 
 
 class TestCoreCallers:
+    def test_checked_config_rejects_broken_yaml_even_with_a_warm_cache(self, env, monkeypatch):
+        monkeypatch.setattr(indexer, "AUTO_REFRESH_ON_CONFIG_CHANGE", True)
+        _break_config(env.cfg)
+        assert _run(core.get_config())["config"]["artist_name"] == ARTIST
+        result = _run(core.get_config(require_current=True))
+        assert "error" in result and "config" not in result
+        assert "rebuild_state" not in result["error"]
+
+    def test_checked_config_rejects_incomplete_paths_before_indexing(self, env):
+        env.cfg.write_text("artist:\n  name: test\npaths:\n  audio_root: ~/audio\n", encoding="utf-8")
+        result = _run(core.get_config(require_current=True))
+        assert "paths.content_root" in result.get("error", "")
+
+    def test_checked_config_requires_rebuild_after_workspace_switch(self, env):
+        # The suite turns off automatic refresh, as if it failed to write state.
+        config = yaml.safe_load(env.cfg.read_text(encoding="utf-8"))
+        new_root = env.content.parent / "new-workspace"
+        config["paths"]["content_root"] = str(new_root)
+        env.cfg.write_text(yaml.safe_dump(config), encoding="utf-8")
+        stale = _run(core.get_config(require_current=True))
+        assert "config" not in stale
+        assert "rebuild_state" in stale.get("error", "")
+        assert _run(core.rebuild_state())["success"]
+        checked = _run(core.get_config(require_current=True))
+        assert "config" in checked, checked.get("error")
+        assert Path(checked["config"]["content_root"]) == new_root.resolve()
+
     def test_rebuild_state_reports_a_raised_failure(self, env, monkeypatch):
         def fail(_state):
             raise OSError("disk full")

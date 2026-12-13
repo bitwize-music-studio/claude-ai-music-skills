@@ -1872,7 +1872,13 @@
   },
   {
     "inputSchema": {
-      "properties": {},
+      "properties": {
+        "require_current": {
+          "default": false,
+          "title": "Require Current",
+          "type": "boolean"
+        }
+      },
       "title": "get_configArguments",
       "type": "object"
     },

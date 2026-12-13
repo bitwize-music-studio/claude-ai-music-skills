@@ -19,6 +19,8 @@ allowed-tools:
 
 ## Your Task
 
+In Codex, first follow the [direct-entry guide](../../reference/runtime-compatibility.md#direct-entry-in-codex) from this installed skill's directory.
+
 **Input**: $ARGUMENTS
 
 You are conducting **investigative journalism-grade research** that rivals major news agencies and meets trial lawyer preparation standards.

@@ -90,6 +90,11 @@ requirements and the Python 3.11+ venv shared with Claude Code at
 See the [runtime guide](reference/runtime-compatibility.md) for setup paths
 and MCP checks.
 
+The lyrics starter opens `lyric-writer`. Suno preparation opens `suno-engineer`.
+Both load the installed guides and your workspace instructions even with
+hooks disabled. So do `lyric-reviewer`, `pre-generation-check`, `generate`,
+`new-album`, `researcher`, `import-audio` and `mix-engineer`.
+
 [#548](https://github.com/bitwize-music-studio/claude-ai-music-skills/issues/548)
 tracks Codex support for the plugin.
 
@@ -109,6 +114,13 @@ In Codex, run `$bitwize-music:session-start` when you open your music
 workspace. Use `$bitwize-music:resume my-album` to resume a named album, or
 omit the name to use the saved session. Both skills read the installed
 [plugin rules](reference/plugin-rules.md) and your workspace overrides.
+
+To load the rules automatically, review the optional `SessionStart` hook
+in `/hooks` or Settings → Hooks on desktop. Once you trust it, sessions
+in or under your content, audio and documents folders get the full rules.
+Elsewhere you get a link or a setup hint. The hook runs with `python3`
+(`py -3` on Windows). You can still run `$bitwize-music:session-start`
+without trusting the hook.
 
 See [docs/skills.md](docs/skills.md) for the full reference.
 

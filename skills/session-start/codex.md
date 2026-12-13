@@ -1,7 +1,8 @@
 # Session start in Codex
 
-Read the [plugin rules](../../reference/plugin-rules.md) from the installed
-plugin. Use these instructions for the numbered steps in [session-start](SKILL.md).
+Read the [runtime guide](../../reference/runtime-compatibility.md) and
+[plugin rules](../../reference/plugin-rules.md) from the installed plugin.
+Follow the numbered steps in [session-start](SKILL.md) with the changes below.
 
 **Step 1.** On macOS, Linux, WSL, or Git Bash, use the dependency probe
 in the skill. A successful probe confirms that the SDK imports. On native
