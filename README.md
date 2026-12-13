@@ -46,7 +46,7 @@ Claude: Generates both takes and opens them in the browser
 You:    "Keep the second take. Here are the stems"
 Claude: Imports the supplied stems and polishes each one
         Masters to -14 LUFS for streaming
-        Drafts promotional copy
+        Makes promo videos and drafts social media copy
 
 You:    "All the masters are ready. Let's plan the release"
 Claude: Reviews the release checklist and prepares the distributor metadata
