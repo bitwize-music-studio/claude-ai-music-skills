@@ -178,7 +178,7 @@ Output:
 
 Output:
 ```
-✓ Copied to clipboard: all suno inputs from track 01
+✓ Copied to clipboard: all Suno inputs from track 01
   Album: sample-album
   Track: 01-intro.md
 
@@ -196,7 +196,7 @@ Contents:
 
 Output:
 ```
-✓ Copied to clipboard: suno auto-fill JSON from track 01
+✓ Copied to clipboard: Suno auto-fill JSON from track 01
   Album: sample-album
   Track: 01-intro.md
 

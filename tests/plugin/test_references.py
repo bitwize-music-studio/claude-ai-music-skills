@@ -50,3 +50,19 @@ class TestClaudeMdRefs:
             if not (reference_dir / ref).exists()
         ]
         assert not missing, f"Referenced in AGENTS.md / reference/plugin-rules.md but missing: {missing}"
+
+
+@pytest.mark.parametrize("guide", [
+    "suno/pronunciation-guide.md",
+    "suno/best-practices.md",
+    "suno/structure-tags.md",
+    "mastering/mastering-workflow.md",
+])
+def test_see_also_paths_resolve_from_installed_plugin(project_root, reference_dir, guide):
+    text = (reference_dir / guide).read_text(encoding="utf-8")
+    section = text.split("## See Also", 1)[1].split("\n## ", 1)[0]
+    paths = re.findall(r"^- \*\*`([^`]+)`\*\*", section, re.MULTILINE)
+    assert paths
+    for path in paths:
+        assert path.startswith("${CLAUDE_PLUGIN_ROOT}/"), path
+        assert (project_root / path.removeprefix("${CLAUDE_PLUGIN_ROOT}/")).exists(), path

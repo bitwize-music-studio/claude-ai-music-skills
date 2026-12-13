@@ -682,14 +682,14 @@ crisp, warm, bright, deep, spacious
 
 ## See Also
 
-- **`/reference/suno/models.md`** - Model catalog: v6 / v6-wild / v6-mini / Custom Models, tiers, defaults, when to use which
-- **`/reference/suno/creative-sliders.md`** - Weirdness / Style Influence / Audio Influence deep dive: genre starting ranges, interaction effects, slider-vs-prompt
-- **`/reference/suno/pronunciation-guide.md`** - Phonetic spelling, homographs, pronunciation fixes
-- **`/reference/suno/structure-tags.md`** - Complete list of section tags ([Verse], [Chorus], etc.)
-- **`/reference/suno/genre-list.md`** - 500+ genre tags for style prompts
-- **`/reference/suno/voice-tags.md`** - Vocal style descriptors and tags
-- **`/reference/suno/tips-and-tricks.md`** - Troubleshooting, extending tracks, operational tips
-- **`/skills/suno-engineer/SKILL.md`** - Complete Suno engineer skill documentation
+- **`${CLAUDE_PLUGIN_ROOT}/reference/suno/models.md`** - Model catalog: v6 / v6-wild / v6-mini / Custom Models, tiers, defaults, when to use which
+- **`${CLAUDE_PLUGIN_ROOT}/reference/suno/creative-sliders.md`** - Weirdness / Style Influence / Audio Influence deep dive: genre starting ranges, interaction effects, slider-vs-prompt
+- **`${CLAUDE_PLUGIN_ROOT}/reference/suno/pronunciation-guide.md`** - Phonetic spelling, homographs, pronunciation fixes
+- **`${CLAUDE_PLUGIN_ROOT}/reference/suno/structure-tags.md`** - Complete list of section tags ([Verse], [Chorus], etc.)
+- **`${CLAUDE_PLUGIN_ROOT}/reference/suno/genre-list.md`** - 500+ genre tags for style prompts
+- **`${CLAUDE_PLUGIN_ROOT}/reference/suno/voice-tags.md`** - Vocal style descriptors and tags
+- **`${CLAUDE_PLUGIN_ROOT}/reference/suno/tips-and-tricks.md`** - Troubleshooting, extending tracks, operational tips
+- **`${CLAUDE_PLUGIN_ROOT}/skills/suno-engineer/SKILL.md`** - Complete Suno engineer skill documentation
 
 ---
 

@@ -15,7 +15,7 @@ Options:
     --midi          Also generate MIDI files
     --treble        Treble clef only
     --bass          Bass clef only
-    --output DIR    Output directory (default: sheet-music/ in source dir)
+    --output DIR    Output directory (default: sheet-music/source/ in the WAV directory)
     --dry-run       Show what would be done without doing it
 
 Examples:
@@ -318,7 +318,7 @@ Examples:
     )
     parser.add_argument(
         '--output',
-        help='Output directory (default: sheet-music/ in source dir)'
+        help='Output directory (default: sheet-music/source/ in the WAV directory)'
     )
     parser.add_argument(
         '--dry-run',
