@@ -6,12 +6,17 @@ This project uses [Conventional Commits](https://conventionalcommits.org/) and [
 
 ## [Unreleased]
 
+## [0.107.0] - 2026-12-13
+
 ### Added
 - Codex can load the rules in your music folders once you trust the optional `SessionStart` hook in `/hooks`. Other folders get a short pointer. The edit hooks remain exclusive to Claude Code ([#548](https://github.com/bitwize-music-studio/claude-ai-music-skills/issues/548)).
 
 ### Fixed
 - Codex loads the installed rules and workspace instructions when you start directly with album creation, research, lyrics, Suno preparation, generation checks, generation, audio import or mixing. The lyrics and Suno starters now open `lyric-writer` and `suno-engineer`, respectively ([#548](https://github.com/bitwize-music-studio/claude-ai-music-skills/issues/548)).
 - Fixed installed paths in the Suno and mastering guides, the README's model counts and the examples for generation, audio imports and release preparation. The sheet music guide and CLI help now show the default `sheet-music/source/` folder.
+
+### Changed
+- **`pypdf` 7.2.0 → 7.3.0, `reportlab` 5.1.2 → 5.1.3, `boto3` 1.44.14 → 1.44.19, `playwright` 1.65.2 → 1.65.3** — from the Dependabot group PR [#703](https://github.com/bitwize-music-studio/claude-ai-music-skills/pull/703). Routine releases: OSV lists no advisory against the versions 0.106.0 pinned. `migrations/0.107.0.md` points users at the health check's venv fix command.
 
 ## [0.106.0] - 2026-12-08
 
