@@ -150,7 +150,7 @@ artist:
 # Wrong: {audio_root}/my-album/
 # Right: {audio_root}/artists/bitwize/albums/hip-hop/my-album/
 #
-# PLATFORM-SPECIFIC EXAMPLES:
+# Examples: workspace paths by platform
 #
 # macOS:
 #   content_root: "~/Music/bitwize-music"
@@ -204,7 +204,7 @@ paths:
   # ---------------------------
   # audio_root [REQUIRED]
   # ---------------------------
-  # Where mastered audio files and album art go.
+  # Choose a writable directory for audio imports, masters and album art.
   # Contains large binary files (WAV, PNG) - typically NOT in git.
   #
   # Structure created (mirrors content structure):
@@ -258,7 +258,9 @@ paths:
   # Directory for override files that customize skills and workflows.
   # Default (if omitted): {content_root}/overrides
   #
-  # See config/README.md for the full list of override files and examples.
+  # Example: overrides: "~/music-projects/overrides"
+  # Put CLAUDE.md and suno-preferences.md here to customize the workflow.
+  # See config/README.md for the full list of override files.
   #
   overrides: "~/music-projects/overrides"
 
@@ -269,6 +271,7 @@ paths:
   # Managed by /bitwize-music:album-ideas skill.
   #
   # Default (if omitted): {content_root}/IDEAS.md
+  # Example: ideas_file: "~/music-projects/ideas/backlog.md"
   #
   # If the file doesn't exist, the skill creates it with a template.
   # Great for capturing inspiration before committing to a full album.
@@ -304,13 +307,13 @@ urls:
   # Primary platforms
   soundcloud: "https://soundcloud.com/your-artist"
 
-  # Streaming platforms (uncomment and fill in as needed)
+  # Examples: streaming platforms (uncomment and fill in as needed)
   # spotify: "https://open.spotify.com/artist/your-spotify-id"
   # apple_music: "https://music.apple.com/us/artist/your-artist/123456789"
   # bandcamp: "https://your-artist.bandcamp.com"
   # youtube_music: "https://music.youtube.com/channel/your-channel-id"
 
-  # Social platforms
+  # Examples: social platforms
   # youtube: "https://youtube.com/@your-artist"
   # twitter: "https://x.com/your-artist"
   # instagram: "https://instagram.com/your-artist"

@@ -2,6 +2,7 @@
 
 import json
 import re
+from collections import Counter
 
 import pytest
 
@@ -10,6 +11,13 @@ pytestmark = pytest.mark.plugin
 
 class TestSkillCount:
     """README skill count must match actual count."""
+
+    def test_readme_model_counts(self, project_root, all_skill_frontmatter):
+        readme = (project_root / "README.md").read_text(encoding="utf-8")
+        table = readme.split("### Multi-Model Orchestration", 1)[1].split("\n##", 1)[0]
+        rows = re.findall(r"^\|[^|]+\|\s*`(\w+)`\s*\|\s*(\d+)\s*\|", table, re.MULTILINE)
+        actual = Counter(skill["model"] for skill in all_skill_frontmatter.values())
+        assert {tier: int(count) for tier, count in rows} == actual
 
     def test_readme_skill_count(self, project_root, all_skill_frontmatter):
         readme_path = project_root / "README.md"

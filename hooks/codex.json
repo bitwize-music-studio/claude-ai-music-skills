@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I -X utf8 \"$PLUGIN_ROOT/hooks/session_rules.py\" --codex",
+            "commandWindows": "py -3 -I -X utf8 -c \"import os, runpy; runpy.run_path(os.path.join(os.environ['PLUGIN_ROOT'], 'hooks', 'session_rules.py'), run_name='__main__')\" --codex",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

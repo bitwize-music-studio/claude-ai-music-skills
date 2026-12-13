@@ -11,10 +11,7 @@ cp config/config.example.yaml ~/.bitwize-music/config.yaml
 nano ~/.bitwize-music/config.yaml  # edit with your settings
 ```
 
-Or use the interactive config tool:
-```
-/bitwize-music:configure
-```
+Or run `/bitwize-music:configure` in Claude Code to configure the workspace interactively.
 
 ## Album Not Found When Resuming
 

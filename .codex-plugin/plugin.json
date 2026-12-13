@@ -1,7 +1,7 @@
 {
   "name": "bitwize-music",
   "description": "AI music generation workflow for Suno - album concepts, lyrics, prompts, mastering, release",
-  "version": "0.106.0",
+  "version": "0.107.0",
   "author": {
     "name": "bitwize-music-studio",
     "url": "https://github.com/bitwize-music-studio"
@@ -10,7 +10,7 @@
   "homepage": "https://github.com/bitwize-music-studio/claude-ai-music-skills#readme",
   "license": "CC0-1.0",
   "skills": "./skills/",
-  "hooks": {},
+  "hooks": "./hooks/codex.json",
   "mcpServers": {
     "bitwize-music-mcp": {
       "type": "stdio",
@@ -53,8 +53,8 @@
     "websiteURL": "https://github.com/bitwize-music-studio/claude-ai-music-skills",
     "defaultPrompt": [
       "Resume my current album and recommend one next action.",
-      "Write and review lyrics for this track.",
-      "Prepare this track for a Suno generation attempt."
+      "Use $bitwize-music:lyric-writer to write and review this track's lyrics.",
+      "Use $bitwize-music:suno-engineer to prepare the Suno prompt and settings for this track."
     ],
     "brandColor": "#7C3AED"
   }

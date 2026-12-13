@@ -31,7 +31,7 @@ from handlers._shared import (
     _safe_json,
 )
 from tools.shared.venv import venv_dir, venv_python
-from tools.state.indexer import write_state
+from tools.state.indexer import build_config_section, read_config, write_state
 from tools.state.parsers import (
     normalize_sources_verified,
     parse_track_file,
@@ -453,17 +453,39 @@ async def rebuild_state() -> str:
     return _safe_json(result)
 
 
-async def get_config() -> str:
+async def get_config(require_current: bool = False) -> str:
     """Get resolved configuration (paths, artist name, settings).
+
+    Args:
+        require_current: Refuse cached settings unless they match the current
+            workspace config. Use before loading overrides or writing files.
 
     Returns:
         JSON with config section from state
     """
+    expected = None
+    if require_current:
+        # StateCache keeps the previous workspace if a config refresh fails.
+        raw = read_config()
+        if raw is None:
+            return _safe_json({"error": "Cannot read or parse ~/.bitwize-music/config.yaml."})
+        for section, key in (
+            ("artist", "name"), ("paths", "content_root"),
+            ("paths", "audio_root"), ("paths", "documents_root"),
+        ):
+            fields = raw.get(section)
+            value = fields.get(key) if isinstance(fields, dict) else None
+            if not isinstance(value, str) or not value.strip():
+                return _safe_json({"error": f"Set {section}.{key} in ~/.bitwize-music/config.yaml."})
+        expected = build_config_section(raw)
+
     state = _shared.cache.get_state()
     config = state.get("config", {})
 
     if not config:
         return _safe_json({"error": "No config in state. Run rebuild_state first."})
+    if expected is not None and config != expected:
+        return _safe_json({"error": "Cached settings differ from config.yaml. Run rebuild_state first."})
 
     return _safe_json({"config": config})
 

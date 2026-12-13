@@ -27,6 +27,7 @@ import importlib.util
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -69,7 +70,7 @@ def _config(tmp_path: Path) -> tuple[str, Path, Path, Path]:
     documents = tmp_path / "docs"
     for folder in (content, audio, documents):
         folder.mkdir()
-    text = _CONFIG.format(content=content, audio=audio, documents=documents)
+    text = _CONFIG.format(content=content.as_posix(), audio=audio, documents=documents)
     return text, content, audio, documents
 
 
@@ -166,6 +167,27 @@ class TestInWorkspace:
 
 
 class TestBuildOutput:
+    def test_escaped_apostrophe_does_not_select_a_shorter_sibling(self, tmp_path):
+        music = tmp_path / "Alex's Music"
+        quoted = music.as_posix().replace("'", "''")
+        config = f"paths:\n  content_root: '{quoted}'  # project\n"
+        assert "## Mid-session" in session_rules.build_output(music, config, _PROJECT_ROOT)
+        other = session_rules.build_output(tmp_path / "Alex", config, _PROJECT_ROOT)
+        assert "outside the music workspace" in other
+
+    def test_double_quoted_paths_decode_unicode_and_ignore_comments(self, tmp_path):
+        music = tmp_path / "André 音乐 #1"
+        quoted = json.dumps(str(music)).replace(r"\u00e9", r"\xE9")
+        config = f"paths:\n  audio_root: {quoted}  # audio\n"
+        assert "## Mid-session" in session_rules.build_output(music, config, _PROJECT_ROOT)
+
+    @pytest.mark.parametrize("path", ["'{root}", "{root}\n    Long Album Name"])
+    def test_incomplete_path_never_scopes_the_session(self, tmp_path, path):
+        config = "paths:\n  content_root: " + path.format(root=tmp_path.as_posix()) + "\n"
+        out = session_rules.build_output(tmp_path, config, _PROJECT_ROOT)
+        assert "reference/plugin-rules.md" in out
+        assert "not set up" not in out and len(out.splitlines()) == 1
+
     def test_inside_the_workspace_it_prints_the_rules_with_the_root_filled_in(self, tmp_path):
         text, content, *_ = _config(tmp_path)
         out = session_rules.build_output(content, text, _PROJECT_ROOT)
@@ -238,7 +260,7 @@ def _run(tmp_path: Path, cwd: Path, stdin: str | None = None) -> subprocess.Comp
     payload = stdin if stdin is not None else json.dumps(
         {"hook_event_name": "SessionStart", "source": "startup", "cwd": str(cwd)}
     )
-    return subprocess.run(  # noqa: S603 - fixed interpreter and script path
+    return subprocess.run(
         [sys.executable, str(_MODULE_PATH)],
         input=payload,
         capture_output=True,
@@ -262,6 +284,7 @@ class TestAsAHook:
         result = _run(tmp_path, content / "artists")
         assert result.returncode == 0
         assert result.stdout.startswith("# bitwize-music: rules for every session")
+        assert "direct-entry guide" not in result.stdout
         assert len(result.stdout) < 10_000
 
     def test_prints_the_pointer_elsewhere(self, tmp_path):
@@ -280,6 +303,65 @@ class TestAsAHook:
         result = _run(tmp_path, tmp_path, stdin=stdin)
         assert result.returncode == 0
         assert result.stderr == ""
+
+
+class TestCodexHook:
+    @pytest.mark.parametrize(
+        ("location", "windows"),
+        [("docs", False), ("music-other", False), ("unconfigured", True)],
+    )
+    def test_installed_command(self, tmp_path, location, windows):
+        """Exercise both launchers with the test interpreter, including paths with spaces."""
+        root = tmp_path / "installed plugin"
+        (root / "hooks").mkdir(parents=True)
+        (root / "reference").mkdir()
+        (root / "hooks/session_rules.py").write_bytes(_MODULE_PATH.read_bytes())
+        (root / session_rules.RULES_RELPATH).write_bytes(_RULES_PATH.read_bytes())
+        if location != "unconfigured":
+            config, content, audio, docs = _config(tmp_path)
+            if location == "docs":
+                # The Codex session probe writes config.yaml as JSON.
+                config = json.dumps({"paths": {
+                    "content_root": str(content), "audio_root": str(audio), "documents_root": str(docs),
+                }}, indent=2)
+            (tmp_path / ".bitwize-music").mkdir()
+            (tmp_path / ".bitwize-music/config.yaml").write_text(config, encoding="utf-8")
+
+        settings = json.loads((_PROJECT_ROOT / "hooks/codex.json").read_text(encoding="utf-8"))
+        handler = settings["hooks"]["SessionStart"][0]["hooks"][0]
+        if windows:
+            # Skip the py launcher's interpreter selector when running on other systems.
+            command = shlex.split(handler["commandWindows"])
+            assert command[:2] == ["py", "-3"]
+            args = command[2:]
+        else:
+            command = shlex.split(handler["command"])
+            assert command[0] == "python3"
+            args = [part.replace("$PLUGIN_ROOT", str(root)) for part in command[1:]]
+        result = subprocess.run(
+            [sys.executable, *args],
+            env=dict(os.environ, HOME=str(tmp_path), USERPROFILE=str(tmp_path), PLUGIN_ROOT=str(root),
+                     CLAUDE_PLUGIN_ROOT=str(tmp_path / "unrelated")),
+            input=json.dumps({"hook_event_name": "SessionStart", "source": "startup",
+                              "cwd": str(tmp_path / location / "drafts")}),
+            capture_output=True, text=True, encoding="utf-8", timeout=30, check=True,
+        )
+        assert root.as_posix() in result.stdout
+        assert "/bitwize-music:" not in result.stdout
+        if location == "docs":
+            assert "Never spend Suno credits" in result.stdout
+            assert "$bitwize-music:session-start" in result.stdout
+            assert "direct-entry guide" in result.stdout
+            assert "## Mid-session" in result.stdout
+            assert "{plugin_root}" not in result.stdout
+        else:
+            assert len(result.stdout.splitlines()) == 1
+            assert "$bitwize-music:<name>" in result.stdout
+            assert f"{root.as_posix()}/reference/runtime-compatibility.md" in result.stdout
+            if location == "unconfigured":
+                assert "$bitwize-music:configure" in result.stdout
+            else:
+                assert "outside the music workspace" in result.stdout
 
 
 class TestRegistration:

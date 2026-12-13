@@ -37,10 +37,19 @@ Claude: Drafts lyrics, checks prosody and rhyme schemes
         Scans for pronunciation risks, suggests phonetic fixes
         Builds the Suno style prompt and generation settings (model, Variety, Max Mode)
 
-You:    "Track sounds great, here are the stems"
-Claude: Imports stems from Suno, polishes per-stem
+You:    "What would two takes cost?"
+Claude: Checks the generation gates and quotes the Suno credit cost
+
+You:    "Go ahead at that price"
+Claude: Generates both takes and opens them in the browser
+
+You:    "Keep the second take. Here are the stems"
+Claude: Imports the supplied stems and polishes each one
         Masters to -14 LUFS for streaming
-        Generates promo video and social media copy
+        Makes promo videos and drafts social media copy
+
+You:    "All the masters are ready. Let's plan the release"
+Claude: Reviews the release checklist and prepares the distributor metadata
 ```
 
 Concept to released album, from the terminal. Connect Suno's own MCP server and generation happens there too — and you still listen to every take before it's approved.
@@ -81,6 +90,11 @@ requirements and the Python 3.11+ venv shared with Claude Code at
 See the [runtime guide](reference/runtime-compatibility.md) for setup paths
 and MCP checks.
 
+The lyrics starter opens `lyric-writer`. Suno preparation opens `suno-engineer`.
+Both load the installed guides and your workspace instructions even with
+hooks disabled. So do `lyric-reviewer`, `pre-generation-check`, `generate`,
+`new-album`, `researcher`, `import-audio` and `mix-engineer`.
+
 [#548](https://github.com/bitwize-music-studio/claude-ai-music-skills/issues/548)
 tracks Codex support for the plugin.
 
@@ -101,6 +115,13 @@ workspace. Use `$bitwize-music:resume my-album` to resume a named album, or
 omit the name to use the saved session. Both skills read the installed
 [plugin rules](reference/plugin-rules.md) and your workspace overrides.
 
+To load the rules automatically, review the optional `SessionStart` hook
+in `/hooks` or Settings → Hooks on desktop. Once you trust it, sessions
+in or under your content, audio and documents folders get the full rules.
+Elsewhere you get a link or a setup hint. The hook runs with `python3`
+(`py -3` on Windows). You can still run `$bitwize-music:session-start`
+without trusting the hook.
+
 See [docs/skills.md](docs/skills.md) for the full reference.
 
 ### Multi-Model Orchestration
@@ -110,7 +131,7 @@ Skills declare which Claude model they need. Creative work that directly impacts
 | Tier | `model:` | Skills | Rationale |
 |------|----------|--------|-----------|
 | Creative | `opus` | 7 | Lyrics, Suno prompts, album concepts, legal/verification research — output quality defines the music |
-| Reasoning | `sonnet` | 37 | Research coordination, pronunciation analysis, most workflows |
+| Reasoning | `sonnet` | 41 | Research coordination, pronunciation analysis, most workflows |
 | Mechanical | `haiku` | 15 | Imports, validation, clipboard, help — speed over creativity |
 
 Skills declare the tier alias, not a pinned version, so each one tracks the current frontier model in its tier automatically — no per-skill edit when a new Claude generation ships.

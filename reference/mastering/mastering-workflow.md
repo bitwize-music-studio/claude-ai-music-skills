@@ -517,11 +517,11 @@ Large files take time. For a 10-track album, expect 30-60 seconds total.
 
 ## See Also
 
-- **`/tools/mastering/`** - Python mastering scripts referenced in this workflow
+- **`${CLAUDE_PLUGIN_ROOT}/tools/mastering/`** - Python mastering scripts referenced in this workflow
   - `analyze_tracks.py` - LUFS/dynamics analysis
   - `master_tracks.py` - Automated mastering with genre presets
   - `fix_dynamic_track.py` - Fix high-dynamic-range tracks
   - `reference_master.py` - Match loudness to reference track
 
-- **`/reference/workflows/release-procedures.md`** - Complete release workflow including mastering
-- **`/skills/mastering-engineer/SKILL.md`** - Complete mastering engineer skill documentation
+- **`${CLAUDE_PLUGIN_ROOT}/reference/workflows/release-procedures.md`** - Complete release workflow including mastering
+- **`${CLAUDE_PLUGIN_ROOT}/skills/mastering-engineer/SKILL.md`** - Complete mastering engineer skill documentation
