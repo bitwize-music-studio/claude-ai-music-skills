@@ -53,8 +53,8 @@
     "websiteURL": "https://github.com/bitwize-music-studio/claude-ai-music-skills",
     "defaultPrompt": [
       "Resume my current album and recommend one next action.",
-      "Write and review lyrics for this track.",
-      "Prepare this track for a Suno generation attempt."
+      "Use $bitwize-music:lyric-writer to write and review this track's lyrics.",
+      "Use $bitwize-music:suno-engineer to prepare the Suno prompt and settings for this track."
     ],
     "brandColor": "#7C3AED"
   }

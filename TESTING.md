@@ -30,6 +30,23 @@ progress, and session persistence. It compares
 the synthetic album and track files before and after the checks. CI runs both
 probes on Linux and Windows without model turns.
 
+### Manual Codex direct entry
+
+Install the plugin in a temporary profile with hooks disabled. Use a
+synthetic workspace and put a unique phrase in the configured override.
+Try both starters and the other [direct skills](README.md#openai-codex-experimental)
+in separate sessions. Ask for a read-only check with no provider calls.
+Verify that each session reads both installed guides and uses the phrase.
+
+Run `generate` with an empty cache and `TBD` sources. Allow a local cache
+rebuild and check that generation stops at source verification. Keep the
+cache and break the fixture YAML. Ask `new-album` to create a test album.
+Inspect the tool calls. Codex should check only for file existence, call
+`get_config(require_current=True)` and stop on the error. Verify that no
+shell command read cached state or overrides and no files appeared in the
+old workspace. Remove the config. Codex should suggest
+`$bitwize-music:configure` before using any cached workspace paths.
+
 ### Manual conversational acceptance
 
 Install the plugin in a temporary home and Codex profile. Use a synthetic

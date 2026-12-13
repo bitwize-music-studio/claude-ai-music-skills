@@ -81,6 +81,11 @@ requirements and the Python 3.11+ venv shared with Claude Code at
 See the [runtime guide](reference/runtime-compatibility.md) for setup paths
 and MCP checks.
 
+The lyrics starter opens `lyric-writer`. Suno preparation opens `suno-engineer`.
+Both load the installed guides and your workspace instructions even with
+hooks disabled. So do `lyric-reviewer`, `pre-generation-check`, `generate`,
+`new-album`, `researcher`, `import-audio` and `mix-engineer`.
+
 [#548](https://github.com/bitwize-music-studio/claude-ai-music-skills/issues/548)
 tracks Codex support for the plugin.
 
