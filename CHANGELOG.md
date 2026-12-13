@@ -6,6 +6,9 @@ This project uses [Conventional Commits](https://conventionalcommits.org/) and [
 
 ## [Unreleased]
 
+### Added
+- Codex can load the rules in your music folders once you trust the optional `SessionStart` hook in `/hooks`. Other folders get a short pointer. The edit hooks remain exclusive to Claude Code ([#548](https://github.com/bitwize-music-studio/claude-ai-music-skills/issues/548)).
+
 ### Fixed
 - Codex loads the installed rules and workspace instructions when you start directly with album creation, research, lyrics, Suno preparation, generation checks, generation, audio import or mixing. The lyrics and Suno starters now open `lyric-writer` and `suno-engineer`, respectively ([#548](https://github.com/bitwize-music-studio/claude-ai-music-skills/issues/548)).
 

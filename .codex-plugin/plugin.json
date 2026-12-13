@@ -10,7 +10,7 @@
   "homepage": "https://github.com/bitwize-music-studio/claude-ai-music-skills#readme",
   "license": "CC0-1.0",
   "skills": "./skills/",
-  "hooks": {},
+  "hooks": "./hooks/codex.json",
   "mcpServers": {
     "bitwize-music-mcp": {
       "type": "stdio",
