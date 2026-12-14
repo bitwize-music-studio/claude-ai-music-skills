@@ -79,7 +79,7 @@ Variety is not a "how weird" dial — it is a **prompt-rewriting** dial. Suno's 
 | **Extra** | "Bold exploration" | |
 | **Max** | "Unreasonably varied" — clips may differ significantly from your style input | |
 
-- **Default differs by model**: Normal on v6 / v6-mini / Custom, **Off on v6-wild**. Check it every session — the default reasserts when you switch models.
+- **Default differs by model**: Normal on v6 / v6-mini / Custom, **Off on v6-wild**; Suno hasn't published v6.1's or v6.1-wild's. Check it every session — the default reasserts when you switch models.
 - **Personalize** ("Make Variety match your taste") sits next to it, off by default, and only acts when Variety is above Off. With Variety Off it is inert; leave it off.
 - **A/B testing a prompt edit?** Variety Off, or take-to-take variance will swamp the effect of your change (HookGenius, day one).
 - **Interaction with Style Influence**: Style Influence governs how hard Suno commits to the *prompt it has*; Variety changes *which prompt it has*. Set Variety first.
@@ -106,7 +106,7 @@ Starting points only — generate, listen, then adjust. Weirdness and Style Infl
 | Cinematic / Orchestral | `0.15–0.40` | `0.55–0.75` | Mood and coherence carry the piece. |
 | Jazz / Improv | `0.40–0.65` | `0.40–0.60` | An improvisational feel benefits from deviation. |
 | Ambient / Experimental / IDM | `0.55–0.85` | `0.25–0.50` | The unexpected is the point; loosen the leash. |
-| Metal / Heavy | `0.10–0.30` | `0.65–0.85` | Suno struggles with heavy genres — lock hard on-genre and minimize deviation (see [Known Limitations](best-practices.md#known-limitations); consider a v6-wild first pass, then Cover on v6). |
+| Metal / Heavy | `0.10–0.30` | `0.65–0.85` | Suno struggles with heavy genres — lock hard on-genre and minimize deviation (see [Known Limitations](best-practices.md#known-limitations); consider a v6.1-wild first pass, then Cover on v6.1). |
 | Documentary / narrative | `0.10–0.30` | `0.55–0.75` | The story carries the track — favor clear vocals and predictable structure so the lyric lands. |
 
 ---
@@ -171,7 +171,7 @@ The single most useful habit: diagnose whether a bad result is a **prompt proble
 
 ## Related Skills
 
-- **`/bitwize-music:suno-engineer`** — Technical Suno prompting expert (v6 family)
+- **`/bitwize-music:suno-engineer`** — Technical Suno prompting expert (v6.1 and the v6 family)
   - Chooses slider settings alongside the style prompt
   - Diagnoses prompt-vs-slider issues on regeneration
   - Uses this guide as reference

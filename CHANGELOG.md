@@ -6,6 +6,13 @@ This project uses [Conventional Commits](https://conventionalcommits.org/) and [
 
 ## [Unreleased]
 
+### Added
+- **Suno v6.1 and v6.1-wild** — Suno released them on 2026-12-14. A track's Generation Settings can set Model `v6.1` or `v6.1-wild`. Generation, take edits, take checks and the pre-generation gate accept them. Before this, `get_generation_request` blocked them as unrecognized. `v6`, `v6-wild` and `v6-mini` are still accepted, because Suno keeps them in the picker. The model catalog (`reference/suno/models.md`) has a section for each new model.
+
+### Changed
+- **v6.1 is the default model** — new tracks start on `v6.1`, the album template names `v6.1` (`v6.1-wild` for exploration), and `suno-engineer` recommends `v6.1` for finished tracks and `v6.1-wild` for first passes. Existing tracks keep the model they record. An album already under way on v6 can stay on it.
+- **MIDI score sketches go out on `v6.1-wild`** instead of `v6-wild`. Suno's MCP server plays a score on `v6.1-wild`, `v6-wild` or `v6.1`, and picks `v6.1-wild` first.
+
 ## [0.107.0] - 2026-12-13
 
 ### Added

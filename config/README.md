@@ -366,7 +366,7 @@ Your preferred Suno settings and genre combinations.
 
 ## Default Settings
 - Instrumental: false
-- Model: v6
+- Model: v6.1
 - Variety: Off
 - Always include: atmospheric, moody
 

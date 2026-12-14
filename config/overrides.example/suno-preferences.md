@@ -15,7 +15,7 @@ Map your genre names to Suno-specific genre tags:
 
 Applied to all prompts unless overridden:
 
-- Model: v6
+- Model: v6.1
 - Always include in style: atmospheric, polished production
 - Default vocal style:
 

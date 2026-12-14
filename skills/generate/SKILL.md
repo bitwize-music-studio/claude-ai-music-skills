@@ -112,7 +112,7 @@ Nothing has been spent yet. Show exactly what will be sent and what it costs:
 ```
 READY TO GENERATE — [NN] [Title]  ([album])
 
-  Model      v6
+  Model      v6.1
   Takes      2 (one call always makes two)
   Max Mode   On — costs a multiple of the usual credits (2× on suno.com)
   Variety    Off — the Style Box is used as written
@@ -250,7 +250,7 @@ The track file says which kind it is; Steps 2 to 8 apply to all of them. Two tak
 
 ## From a MIDI Score
 
-`--midi [file]` has Suno play a melody the user wrote. A score plays only on `v6-wild` and goes out with a description built from the Style Box; Suno takes no lyrics, exclusions, sliders or duration with it.
+`--midi [file]` has Suno play a melody the user wrote. A score goes out on `v6.1-wild`, the model Suno's MCP server picks first for one (it also plays on `v6-wild` and `v6.1`), with a description built from the Style Box; Suno takes no lyrics, exclusions, sliders or duration with it.
 
 1. `get_midi_score_plan(album_slug, track_slug, midi_path)`. With no file named it uses the track's own `.mid` under `sheet-music/source/` (`/bitwize-music:sheet-music-publisher` § MIDI From Suno saves one there). `supported: false` → show the problem and stop. The gates in Step 2 still run, with one difference: Lyrics Reviewed, Pronunciation Resolved, Homograph Check, Lyric Length and Performance Cues check words that a score does not send, so when they are the only gates failing, say so and carry on — a melody can be sketched before its lyrics exist. Every other gate blocks as usual.
 2. Say what will come back before anything is uploaded. `sketch: false` (an instrumental track): the takes are the track. `sketch: true` (a vocal track): the takes are instrumental sketches of the melody, and the track's lyrics are sung over the chosen sketch in a second step that costs another 10 credits.

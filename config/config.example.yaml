@@ -351,7 +351,7 @@ generation:
   # Default (if omitted): suno
   #
   # Currently supported:
-  #   suno    - Suno, v6 model family (default, recommended)
+  #   suno    - Suno, v6.1 and the v6 models (default, recommended)
   #
   # Future support planned:
   #   udio    - Udio

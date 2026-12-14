@@ -104,7 +104,7 @@ _WHY_NOT: dict[str, dict[str, str]] = {
     "midi": {
         "lyrics": "a song made from a score takes no lyrics",
         "negative_style": "a song made from a score takes no style to exclude from",
-        "model": "a score plays only on v6-wild",
+        "model": "a score is played on v6.1-wild",
         "max_mode": "Max Mode needs lyrics or a style, and a score takes neither",
         "vocal_gender": "the sketch is instrumental",
         "duration": "the score sets the length",
@@ -112,8 +112,9 @@ _WHY_NOT: dict[str, dict[str, str]] = {
         "voice": "the sketch is instrumental; the Voice sings when the sketch is covered",
     },
 }
-# A score plays only on v6-wild, in simple mode: a description, no lyrics and no style.
-_MIDI_MODEL = "v6-wild"
+# A score plays on v6.1-wild, v6-wild or v6.1 only, in simple mode: a description, no
+# lyrics and no style. v6.1-wild is the one Suno picks first for a score.
+_MIDI_MODEL = "v6.1-wild"
 _MIDI_DESCRIPTION = "An instrumental that plays my melody, in this style: "
 _MIDI_UPLOAD_ID_RE = re.compile(r"[\w-]{8,64}")
 # A template cell nobody filled in, such as "[Saved Voice name, or —]".
@@ -665,7 +666,8 @@ async def get_generation_request(
         else:
             problems.append(_problem(
                 "model_unrecognized", "blocking",
-                f"Model '{model_raw}' not recognized — use v6, v6-wild or v6-mini",
+                f"Model '{model_raw}' not recognized — use v6.1, v6.1-wild, v6, v6-wild "
+                "or v6-mini",
             ))
 
         if (_extract_table_value(settings, "Max Mode") or "").strip().lower() == "on":
@@ -865,7 +867,7 @@ async def log_generation(
     Args:
         album_slug: Album slug (e.g., "my-album")
         track_slug: Track slug or number (e.g., "01-track-name" or "01")
-        model: Model the takes were generated with (e.g., "v6")
+        model: Model the takes were generated with (e.g., "v6.1")
         clips: One entry per take: {"clip_id": Suno clip UUID, "status":
             "complete" or "error", "duration_s": optional seconds,
             "error": optional reason for a failed take}

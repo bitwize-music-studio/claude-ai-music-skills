@@ -230,7 +230,7 @@ Suno Inputs below with the destination genre/mood, then note here what to preser
 ### Generation Settings
 *Set these in Suno's Advanced Mode → More Options. Keep Variety Off so the Style Box above is used verbatim.*
 
-<!-- Allowed values — Model: v6 | v6-wild | v6-mini | Custom: <name>  (catalog: reference/suno/models.md)
+<!-- Allowed values — Model: v6.1 | v6.1-wild | v6 | v6-wild | v6-mini | Custom: <name>  (catalog: reference/suno/models.md)
      Variety: Off | Normal | High | Extra | Max   (Off = "Exact style"; anything higher rewrites the Style Box)
      Max Mode: On | Off   (2× credits; On for tracks over ~2:00, covers, Voices)
      Vocal Gender: Male | Female | —   Weirdness / Style Influence: 0–100
@@ -241,7 +241,7 @@ Suno Inputs below with the destination genre/mood, then note here what to preser
 
 | Setting | Value |
 |---------|-------|
-| **Model** | v6 |
+| **Model** | v6.1 |
 | **Variety** | Off |
 | **Max Mode** | On |
 | **Vocal Gender** | — |
