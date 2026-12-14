@@ -2,6 +2,7 @@
 
 import os
 import sys
+import types
 from pathlib import Path
 from typing import Any, Dict
 
@@ -50,8 +51,41 @@ def pytest_collection_modifyitems(config, items):
         items[:] = kept
 
 
+SERVER_PY = str(
+    (PROJECT_ROOT / "servers" / "bitwize-music-server" / "server.py").resolve()
+)
+
+
+def _server_copies(request):
+    """Every loaded copy of server.py: in sys.modules, or held by the test's module.
+
+    The server tests load server.py with ``spec_from_file_location`` +
+    ``exec_module`` and keep it in a module global (``server = _import_server()``)
+    without registering it in ``sys.modules``, so a ``sys.modules`` scan alone
+    finds none of them. The test's own module globals do.
+    """
+    candidates = list(sys.modules.values())
+    try:
+        test_module = request.module
+    except AttributeError:  # an item outside a Python module (a doctest file)
+        test_module = None
+    if test_module is not None:
+        candidates += [v for v in vars(test_module).values() if isinstance(v, types.ModuleType)]
+    seen = set()
+    for module in candidates:
+        module_file = getattr(module, "__file__", None)
+        # Cheap basename short-circuit before the resolve() so the scan stays
+        # a string comparison for the thousands of non-matching modules.
+        if not module_file or not module_file.endswith("server.py") or id(module) in seen:
+            continue
+        if str(Path(module_file).resolve()) != SERVER_PY:
+            continue
+        seen.add(id(module))
+        yield module
+
+
 @pytest.fixture(autouse=True)
-def _isolate_state_cache(monkeypatch, tmp_path):
+def _isolate_state_cache(monkeypatch, tmp_path, request):
     """Redirect the state-cache indexer away from the real ~/.bitwize-music cache.
 
     Many flows funnel through ``tools.state.indexer.write_state``/``read_state``
@@ -75,10 +109,12 @@ def _isolate_state_cache(monkeypatch, tmp_path):
     globals, so patching the indexer alone still leaves server-module code
     statting the developer's real ~/.bitwize-music files (read-only, but a
     concurrent session touching them mid-test can spuriously flip _is_stale).
-    Test files load server.py under assorted sys.modules names via
+    Test files load server.py under assorted names via
     importlib.util.spec_from_file_location ("state_server",
-    "state_server_features", "state_server_streaming", ...), so match loaded
-    modules by __file__ rather than by name and patch every copy.
+    "state_server_features", "state_server_streaming", ...) and hold it in a
+    module global without registering it in sys.modules, so match copies by
+    __file__, in sys.modules and in the test module's globals (_server_copies),
+    and patch every copy.
     """
     import tools.state.indexer as indexer_mod
 
@@ -93,19 +129,44 @@ def _isolate_state_cache(monkeypatch, tmp_path):
     # because it is one module however many copies of server.py the tests load.
     monkeypatch.setattr(indexer_mod, "AUTO_REFRESH_ON_CONFIG_CHANGE", False)
 
-    server_py = str(
-        (PROJECT_ROOT / "servers" / "bitwize-music-server" / "server.py").resolve()
-    )
-    for module in list(sys.modules.values()):
-        module_file = getattr(module, "__file__", None)
-        # Cheap basename short-circuit before the resolve() so the scan stays
-        # a string comparison for the thousands of non-matching modules.
-        if not module_file or not module_file.endswith("server.py"):
-            continue
-        if str(Path(module_file).resolve()) != server_py:
-            continue
+    for module in _server_copies(request):
         monkeypatch.setattr(module, "STATE_FILE", cache_dir / "state.json")
         monkeypatch.setattr(module, "CONFIG_FILE", cache_dir / "config.yaml")
+
+
+# The developer's real config, and the names the plugin's modules keep their own
+# by-value copy of its path under (computed from Path.home() at import).
+_REAL_CONFIG = Path.home() / ".bitwize-music" / "config.yaml"
+_CONFIG_PATH_ATTRS = ("CONFIG_PATH", "CONFIG_FILE", "_CONFIG_PATH")
+
+
+@pytest.fixture(autouse=True)
+def _isolate_real_config(monkeypatch, tmp_path):
+    """Give every test the view CI has: no ~/.bitwize-music/config.yaml.
+
+    CI has no config, so the suite is written for none. On a developer's
+    machine the real one leaked in: ``load_config`` (and through it the
+    overrides folder's mastering presets) and the indexer's ``read_config``
+    read it, and ``tools.database.connection``, ``tools.mixing.mix_tracks`` and
+    ``tools.mastering.master_tracks`` keep their own copy of its path. A test
+    then passed on CI and failed locally, or the other way round.
+
+    Every ``tools.*`` module already imported whose copy of the path is the real
+    one is pointed at a file that does not exist. Test files import the modules
+    they use at the top, so they are loaded before this runs; a module first
+    imported inside a test keeps the real path. Tests that need a config write
+    one and patch the module themselves, which overrides this.
+    """
+    import tools.shared.config  # noqa: F401  (the copy every other reader shares)
+    import tools.state.indexer  # noqa: F401
+
+    missing = tmp_path / "_isolated_config" / "config.yaml"
+    for name, module in list(sys.modules.items()):
+        if module is None or not (name == "tools" or name.startswith("tools.")):
+            continue
+        for attr in _CONFIG_PATH_ATTRS:
+            if getattr(module, attr, None) == _REAL_CONFIG:
+                monkeypatch.setattr(module, attr, missing)
 
 
 @pytest.fixture(autouse=True)
