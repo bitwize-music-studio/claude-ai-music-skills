@@ -220,7 +220,7 @@ class TestGetMidiScorePlan:
             "path": str(score), "source": "given", "bytes": len(_midi_bytes()),
             "format": 1, "tracks": 2, "division": 960,
         }
-        assert (plan["max_bytes"], plan["model"], plan["credits"]) == (262144, "v6-wild", 10)
+        assert (plan["max_bytes"], plan["model"], plan["credits"]) == (262144, "v6.1-wild", 10)
         assert plan["title"] == "First Track"
         assert plan["problems"] == []
 

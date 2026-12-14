@@ -1,6 +1,6 @@
 # Suno Best Practices
 
-Comprehensive guide for getting the best results with Suno. Per-model detail (v6, v6-wild, v6-mini, Custom Models) lives in [models.md](models.md).
+Comprehensive guide for getting the best results with Suno. Per-model detail (v6.1, v6.1-wild, v6, v6-wild, v6-mini, Custom Models) lives in [models.md](models.md).
 
 > **Related skills**: `/bitwize-music:suno-engineer` (interactive prompting), `/bitwize-music:pronunciation-specialist` (phonetic review)
 > **Related docs**: [pronunciation-guide.md](pronunciation-guide.md), [structure-tags.md](structure-tags.md), [voice-tags.md](voice-tags.md), [tips-and-tricks.md](tips-and-tricks.md)
@@ -9,7 +9,7 @@ Comprehensive guide for getting the best results with Suno. Per-model detail (v6
 
 ## The Current Models
 
-Suno's models are the **v6 family**: `v6` (flagship; Pro/Premier), `v6-wild` (exploration; Pro/Premier) and `v6-mini` (everyone), plus private **Custom Models**. Which to pick, and each model's defaults and quirks: [models.md](models.md).
+Suno's models are **v6.1** and the **v6 family**: `v6.1` (flagship since 2026-12-14; Pro/Premier/Platinum), `v6.1-wild` (exploration; same tiers), `v6` and `v6-wild` (still in the picker), and `v6-mini` (everyone), plus private **Custom Models**. The plugin's default is `v6.1`. Which to pick, and each model's defaults and quirks: [models.md](models.md).
 
 **The prompt surface:**
 
@@ -27,7 +27,7 @@ Suno's models are the **v6 family**: `v6` (flagship; Pro/Premier), `v6-wild` (ex
 
 **Two controls decide whether your prompt is used as written.**
 
-- **Variety** (More Options; default *Normal* on v6 and v6-mini, *Off* on v6-wild). At any setting above Off, Suno **rewrites and expands your style prompt** and diverges the two takes. Suno's own FAQ: "If you'd like to retain full control of your style tags, reduce the Variety slider to 0." **This plugin's rule: Variety Off whenever the Style Box was engineered.** The five stops and the mechanism are in [creative-sliders.md § Variety](creative-sliders.md#variety).
+- **Variety** (More Options; default *Normal* on v6 and v6-mini, *Off* on v6-wild; v6.1's default is unpublished). At any setting above Off, Suno **rewrites and expands your style prompt** and diverges the two takes. Suno's own FAQ: "If you'd like to retain full control of your style tags, reduce the Variety slider to 0." **This plugin's rule: Variety Off whenever the Style Box was engineered.** The five stops and the mechanism are in [creative-sliders.md § Variety](creative-sliders.md#variety).
 - **Max Mode** (toggle). Suno's copy: "Uses more compute to maximize consistency throughout the song. Costs 2x credits per song." — so a generation costs 20 credits. Suno recommends it for songs longer than two minutes, covers that should stay close to the source, style transfer, and keeping vocals consistent. Several users report the mix going muffled after roughly 2:30 on standard mode; for album tracks the plugin defaults Max Mode On.
 
 **Simple Mode vs Advanced Mode.** Suno's headline features (plain-language section edits, single-lyric swaps, multi-source mashups, sample-and-isolate, image / video / voice-memo inputs) live in **Simple Mode**. Simple Mode treats typed lyrics as a seed and writes extra lines, and switching to Advanced does not carry the prompt across; its single-word lyric replacement is reported unreliable and syllable-sensitive (single source). **The plugin's workflow is Advanced Mode only**: finished lyrics in the Lyrics Box, an engineered Style Box, settings from the track's Generation Settings table.
@@ -525,7 +525,7 @@ These are typical loudness levels Suno generates — **not** final mastering tar
 1. **Start broad**, then refine
 2. **Log every attempt** - note what worked/didn't
 3. **Adjust one element at a time** when refining
-4. **Try different models** - v6 and v6-wild read the same prompt differently; for heavy or "attitude" genres run a first pass on v6-wild and Cover the keeper on v6 (see [models.md](models.md))
+4. **Try different models** - v6.1 and v6.1-wild read the same prompt differently; for heavy or "attitude" genres run a first pass on v6.1-wild and Cover the keeper on v6.1 (see [models.md](models.md))
 5. **Use extends** to build on good sections
 
 ---
@@ -619,9 +619,9 @@ Suno Studio is a generative audio workstation that combines AI music generation 
 - Niche subgenres (metalcore, extreme styles) may miss hallmarks
 - Extreme cross-style fusions → muddy results
 - Quality may degrade past 6-7 minutes
-- Heavy genres (metal, hardcore, blues-rock) remain the weakest; v6-wild is the better first pass, then Cover on v6.
+- Heavy genres (metal, hardcore, blues-rock) were the weakest on v6; a wild model is the better first pass (v6.1-wild now), then Cover on v6.1.
 - Prompt-level "no drums" / "monotone vocals" requests are ignored — use Exclude Styles (v6 hands-on, The Verge, Sep 2026)
-- Rock/metal vocals drift toward a generic post-grunge timbre; try v6-wild, then Cover on v6, or a Custom Model
+- Rock/metal vocals drift toward a generic post-grunge timbre on v6; try v6.1-wild, then Cover on v6.1, or a Custom Model
 
 ---
 
@@ -639,7 +639,7 @@ Suno Studio is a generative audio workstation that combines AI music generation 
 
 ## Quick Reference Card
 
-**Generation Settings (Advanced Mode → More Options)** — the plugin records these per track (`templates/track.md` § Generation Settings): Model `v6` · Variety **Off** · Max Mode **On** for tracks over ~2:00, covers and Voices (20 credits) · Duration Auto unless the track sets a target · Weirdness 50 · Style Influence 50 · Vocal Gender from the vocal description. Model choice: [models.md § How to choose](models.md#how-to-choose).
+**Generation Settings (Advanced Mode → More Options)** — the plugin records these per track (`templates/track.md` § Generation Settings): Model `v6.1` · Variety **Off** · Max Mode **On** for tracks over ~2:00, covers and Voices (20 credits) · Duration Auto unless the track sets a target · Weirdness 50 · Style Influence 50 · Vocal Gender from the vocal description. Model choice: [models.md § How to choose](models.md#how-to-choose).
 
 ```
 PROMPT TEMPLATE:
@@ -665,7 +665,7 @@ crisp, warm, bright, deep, spacious
 
 ## Related Skills
 
-- **`/bitwize-music:suno-engineer`** - Technical Suno prompting expert (v6 family)
+- **`/bitwize-music:suno-engineer`** - Technical Suno prompting expert (v6.1 and the v6 family)
   - Uses this guide as reference
   - Constructs style prompts and genre tags
   - Optimizes prompts for best generation results
@@ -682,7 +682,7 @@ crisp, warm, bright, deep, spacious
 
 ## See Also
 
-- **`${CLAUDE_PLUGIN_ROOT}/reference/suno/models.md`** - Model catalog: v6 / v6-wild / v6-mini / Custom Models, tiers, defaults, when to use which
+- **`${CLAUDE_PLUGIN_ROOT}/reference/suno/models.md`** - Model catalog: v6.1 / v6.1-wild / v6 / v6-wild / v6-mini / Custom Models, tiers, defaults, when to use which
 - **`${CLAUDE_PLUGIN_ROOT}/reference/suno/creative-sliders.md`** - Weirdness / Style Influence / Audio Influence deep dive: genre starting ranges, interaction effects, slider-vs-prompt
 - **`${CLAUDE_PLUGIN_ROOT}/reference/suno/pronunciation-guide.md`** - Phonetic spelling, homographs, pronunciation fixes
 - **`${CLAUDE_PLUGIN_ROOT}/reference/suno/structure-tags.md`** - Complete list of section tags ([Verse], [Chorus], etc.)
@@ -713,6 +713,7 @@ crisp, warm, bright, deep, spacious
 - [Suno Launches Version 5.5 With New 'Voices' Feature — Digital Music News](https://www.digitalmusicnews.com/2026/03/26/suno-launches-version-5-5/)
 - [We've made improvements to Stem Separation — Suno Blog](https://suno.com/blog/stem-separation-updates)
 - [Suno Revolutionizes Stem Separation: Cleaner Audio and Greater Control with Advanced Split — QUASA](https://quasa.io/media/suno-revolutionizes-stem-separation-cleaner-audio-and-greater-control-with-advanced-split)
+- [Suno v6.1](https://suno.com/v6.1) and [v6.1 FAQ — Suno Help](https://help.suno.com/en/articles/15140993) (Dec 14, 2026)
 - [Introducing v6 — Suno Blog](https://suno.com/blog/introducing-v6) (Sep 9, 2026)
 - [v6 FAQ — Suno Help](https://help.suno.com/en/articles/13924481) (Variety, Max Mode, credits, custom-model upgrade)
 - [What's new in v6? — Suno Help](https://help.suno.com/en/articles/13924801)

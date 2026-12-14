@@ -2731,7 +2731,7 @@ class TestUpdateTrackField:
         return mock_cache, track_file
 
     @pytest.mark.parametrize("field,table_key,value", [
-        ("model", "Model", "v6-wild"),
+        ("model", "Model", "v6.1-wild"),
         ("variety", "Variety", "Off"),
         ("max-mode", "Max Mode", "On"),
         ("max_mode", "Max Mode", "On"),

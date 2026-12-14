@@ -504,7 +504,7 @@ def _settings_check(
 
     made_model = made_with.get("model")
     # The log's model is what went out with this take: a sketch from a MIDI score
-    # is made on v6-wild whatever the track file says. "default", "speech" and
+    # is made on v6.1-wild whatever the track file says. "default", "speech" and
     # the models of older rows name nothing Suno could report back.
     asked_model = sent_model if sent_model in _KNOWN_MODELS else asked.get("model")
     if isinstance(made_model, str) and made_model.strip() and asked_model:

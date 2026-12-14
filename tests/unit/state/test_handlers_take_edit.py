@@ -127,6 +127,11 @@ class TestInstruction:
         result = _edit(take=1, instruction="more reverb " * 300)
         assert "description_too_long" in _codes(result, "blocking")
 
+    @pytest.mark.parametrize("model", ["v6.1", "v6.1-wild"])
+    def test_a_v6_1_model_goes_with_the_edit(self, song, model):
+        song(lyrics=LYRICS, log_rows=(_row(1, CLIP_A),), settings={"Model": model})
+        assert _edit(instruction="drop the synth")["request"]["model"] == model
+
     def test_unknown_or_custom_model_is_left_to_suno(self, song):
         song(lyrics=LYRICS, log_rows=(_row(1, CLIP_A),), settings={"Model": "Custom: my-model"})
         assert "model" not in _edit(instruction="drop the synth")["request"]

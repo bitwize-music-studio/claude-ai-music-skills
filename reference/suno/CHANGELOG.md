@@ -4,6 +4,24 @@ This file tracks all updates to the Suno reference documentation, including new 
 
 ---
 
+## 2026-12-14 - v6.1 and v6.1-wild
+
+Suno released [v6.1](https://suno.com/v6.1) and v6.1-wild, "an update to v6, shaped by community feedback", for Pro, Premier and Platinum. A generation costs 10 credits for two songs, the same as v6. The [v6.1 FAQ](https://help.suno.com/en/articles/15140993) says v6 models "are still available in the model picker"; nothing was retired.
+
+### Changed
+- [models.md](models.md): new `v6.1` and `v6.1-wild` sections; How to choose now picks v6.1 for finished tracks and v6.1-wild for first passes, and keeps v6 for albums already made on it. The v6 and v6-wild sections stay.
+- The plugin's default model is `v6.1` (track and album templates, `suno-engineer`, [best-practices.md](best-practices.md), [100-expert-tips.md](100-expert-tips.md) § v6.1, [mcp-api-mapping.md](mcp-api-mapping.md)).
+- A MIDI score goes out on `v6.1-wild`. Suno's MCP schema says a score plays on `v6.1-wild`, `v6-wild` or `v6.1` and, with no model sent, on the first of those the plan allows.
+
+### Measured
+- `account-usage` on a Premier plan listed `allowed_models`: `v6-mini`, `v6`, `v6-wild`, `v6.1`, `v6.1-wild`.
+
+### Not yet known
+- Variety's default on v6.1 and v6.1-wild, which model the picker selects by default, whether Custom Models and Voices move to v6.1, and v6.1's internal id. The plugin always sends Variety Off through the MCP, so the first one matters only on suno.com.
+- Suno published no test results, and the v6 quirks in [models.md](models.md) are untested on v6.1. A side-by-side test on a few genres would settle them; each generation is 10 credits.
+
+---
+
 ## 2026-11-20 - MCP Server Out of Beta
 
 Suno's MCP server is no longer a beta. Its [help article](https://help.suno.com/en/articles/14551361) (now "What is Suno MCP ?") says "Suno MCP is available on all Suno plans, and creations use your available credits. Some features may require a paid subscription plan." [suno.com/mcp](https://suno.com/mcp) marks Visuals "Available on paid plans" and says "some apps only let you add connectors on certain paid plans." Speech is still listed as "(beta)".

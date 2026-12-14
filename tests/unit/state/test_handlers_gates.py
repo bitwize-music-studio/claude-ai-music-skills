@@ -1643,13 +1643,15 @@ class TestGenerationSettingsGate:
         _, warnings, g = self._gate(_track_with_settings(_settings_block(variety="0")))
         assert g["status"] == "PASS"
 
-    @pytest.mark.parametrize("model", ["", "—", "V5.5", "v7"])
+    @pytest.mark.parametrize("model", ["", "—", "V5.5", "v6.2", "v7"])
     def test_unknown_model_warns(self, model):
         _, warnings, g = self._gate(_track_with_settings(_settings_block(model=model)))
         assert g["status"] == "WARN"
         assert "not recognized" in g["detail"]
 
-    @pytest.mark.parametrize("model", ["v6", "V6-WILD", "v6-mini", "Custom: bitwize-core"])
+    @pytest.mark.parametrize("model", [
+        "v6.1", "V6.1-WILD", "v6", "V6-WILD", "v6-mini", "Custom: bitwize-core",
+    ])
     def test_catalog_models_pass(self, model):
         _, _, g = self._gate(_track_with_settings(_settings_block(model=model)))
         assert g["status"] == "PASS"

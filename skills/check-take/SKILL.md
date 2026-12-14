@@ -76,12 +76,12 @@ Take 1 (row 3) — 2 things to check
              heard: 'all lined up' instead of 'are lined up'
   ⚠ Tempo    112 BPM measured, 96 asked
   ✓ Vocal    female lead — soft, breathy
-  ✓ Settings as asked: v6; Variety Off; Max Mode on
+  ✓ Settings as asked: v6.1; Variety Off; Max Mode on
 
 Take 2 (row 4) — nothing flagged
   ✓ Lyrics   all 24 lines sung as written
   ✓ Tempo    95 BPM (asked 96)
-  ✓ Settings as asked: v6; Variety Off; Max Mode on
+  ✓ Settings as asked: v6.1; Variety Off; Max Mode on
 
 These are the agent's observations — listen at the flagged spots before deciding.
 ```
