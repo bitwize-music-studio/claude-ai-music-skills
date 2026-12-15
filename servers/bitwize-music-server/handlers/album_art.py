@@ -204,8 +204,9 @@ def _build_plan(album_slug: str) -> tuple[dict[str, Any] | None, str | None]:
         written = str(settings.get("suno_model") or "")
         model = suno_art.model_name(written)
         if written and not model:
-            # Sent without a model, Suno would use its default, which costs fifty
-            # times the Fast one. A typing mistake must not choose that.
+            # Sent without a model, Suno would use whatever its default is that day
+            # (image-4, fifty times the Fast one, until 2026-12). A typing mistake must
+            # not choose the price.
             problems.append(_problem(
                 "suno_model_unreadable", "blocking",
                 f"artwork.suno_model is '{written}', which is not a model id such as "
@@ -217,6 +218,23 @@ def _build_plan(album_slug: str) -> tuple[dict[str, Any] | None, str | None]:
                 "tool": "image-create",
                 "request": suno_art.build_request(prompt, avoid, model),
             }
+            # Suno's own guide: naming text or marks, even to ban them, draws them.
+            _, dropped = suno_art.split_avoid(avoid)
+            if dropped:
+                problems.append(_problem(
+                    "avoid_names_text", "warning",
+                    f"Left out of the Avoid line sent to Suno: {', '.join(dropped)}. Suno's "
+                    "own guide says naming text, letters or marks in an image prompt, even to "
+                    "ban them, draws stray glyphs. The README keeps them for other generators.",
+                ))
+            named = suno_art.glyph_words(prompt)
+            if named:
+                problems.append(_problem(
+                    "prompt_names_text", "warning",
+                    f"The Image Prompt names {', '.join(named)}. Suno's own guide says naming "
+                    "text, letters or marks, even to ban them ('No text'), draws stray glyphs: "
+                    "take those words out unless the cover is meant to carry text.",
+                ))
 
     if generator == "suno":
         count = suno_art.TAKES

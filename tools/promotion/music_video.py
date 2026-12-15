@@ -39,6 +39,9 @@ MAX_NOTES = 1000
 # sequence-create: at most 12 characters and 12 sets, and the style, characters,
 # sets and shot notes together hold at most 32 KB.
 MAX_NAMED = 12
+# Suno's music-video guide: a keyframe takes at most 4 reference images (a clip 9),
+# so a shot's characters and set may bring no more than 4 between them.
+MAX_SHOT_REFERENCES = 4
 MAX_KEPT_BYTES = 32 * 1024
 _MIN_CS = MIN_CLIP_S * 100
 DEFAULT_ASPECT = "16:9"
@@ -137,6 +140,29 @@ def _cuts(start: int, end: int, longest: int, bar: float, first_bar: float) -> l
     return even
 
 
+def _whole_last_shot(edges: list[int], longest: int) -> None:
+    """Move the last cut so the shot that ends with the song is whole seconds.
+
+    A clip runs a whole number of seconds, made for the song from where its
+    shot starts, and can't run past the song's end (Suno's music-video guide):
+    a 6.8-second last shot would need a 7-second clip. The last cut moves by
+    less than a second, later or earlier, whichever keeps both shots between
+    five seconds and the longest allowed. A song shorter than one shot keeps
+    its single shot.
+    """
+    if len(edges) < 3:
+        return
+    last = edges[-1] - edges[-2]
+    if last % 100 == 0:
+        return
+    before = edges[-2] - edges[-3]
+    for whole in ((last // 100 + 1) * 100, (last // 100) * 100):
+        shifted = before - (whole - last)
+        if _MIN_CS <= whole <= longest and _MIN_CS <= shifted <= longest:
+            edges[-2] = edges[-1] - whole
+            return
+
+
 def plan_shots(
     duration_s: float,
     sections: Any,
@@ -152,7 +178,8 @@ def plan_shots(
     A new section starts a new shot. A section longer than *max_shot_s* is cut
     into equal parts, or on bar lines when the tempo is given and they fit. A
     section too short for a clip joins its neighbour. The shots cover the song
-    exactly, and none is longer than *max_shot_s*.
+    exactly, and none is longer than *max_shot_s*. The last shot is a whole
+    number of seconds, so its clip ends with the song.
 
     Args:
         duration_s: The song's length in seconds.
@@ -202,6 +229,7 @@ def plan_shots(
             edges.append(cut)
             labels.append(label)
 
+    _whole_last_shot(edges, longest)
     shots = [
         {"start_s": before / 100, "duration_s": (after - before) / 100, "section": label}
         for (before, after), label in zip(pairwise(edges), labels, strict=True)
@@ -442,6 +470,15 @@ def build_sequence_request(
             if not isinstance(place, str) or place not in place_names:
                 raise ValueError(f"Shot {number} cites a set that is not among the sets: {place!r}")
             item["set"] = place
+        images = sum(
+            len(entry["asset_ids"]) for entry in cast if entry["name"] in item.get("characters", [])
+        ) + sum(len(entry["asset_ids"]) for entry in places if entry["name"] == item.get("set"))
+        if images > MAX_SHOT_REFERENCES:
+            raise ValueError(
+                f"Shot {number}'s characters and set bring {images} reference images, and a "
+                f"keyframe takes at most {MAX_SHOT_REFERENCES} reference images: cite fewer, or "
+                "give them fewer images",
+            )
         cleaned.append(item)
 
     kept = json.dumps(

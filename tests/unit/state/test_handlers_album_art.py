@@ -365,7 +365,8 @@ class TestPlanWithSuno:
 
     @pytest.mark.parametrize("written", ["image_1", "image 4", "(unreadable)"])
     def test_a_model_that_is_not_a_model_id_stops_the_plan(self, studio, written):
-        """Suno's default costs fifty times the Fast model: a typing mistake must not pick it."""
+        """Suno's default changes (image-4, fifty times the Fast model, until 2026-12): a typing
+        mistake must not pick the price."""
         plan = self._plan(studio, suno_model=written)
         assert plan["ready"] is False
         assert _codes(plan, "blocking") == ["suno_model_unreadable"]
@@ -377,10 +378,28 @@ class TestPlanWithSuno:
         assert _run(album_art.get_album_art_plan("paper-boats"))["ready"] is True
 
     def test_things_to_avoid_ride_in_the_prompt(self, studio):
-        studio.build(negative="text, watermark")
+        studio.build(negative="blurry, extra fingers")
         plan = self._plan(studio)
-        assert plan["suno"]["request"]["prompt"] == f"{PROMPT}\n\nAvoid: text, watermark"
-        assert plan["prompt"] == PROMPT and plan["avoid"] == "text, watermark"
+        assert plan["suno"]["request"]["prompt"] == f"{PROMPT}\n\nAvoid: blurry, extra fingers"
+        assert plan["prompt"] == PROMPT and plan["avoid"] == "blurry, extra fingers"
+        assert plan["problems"] == []
+
+    def test_text_and_marks_are_left_out_of_the_avoid_line_and_said_so(self, studio):
+        """Suno's guide: naming text or marks, even to ban them, draws stray glyphs."""
+        studio.build(negative="blurry, text, watermark")
+        plan = self._plan(studio)
+        assert plan["suno"]["request"]["prompt"] == f"{PROMPT}\n\nAvoid: blurry"
+        assert plan["avoid"] == "blurry, text, watermark"      # the README is left as written
+        (note,) = [p for p in plan["problems"] if p["code"] == "avoid_names_text"]
+        assert note["severity"] == "warning" and "text, watermark" in note["message"]
+        assert plan["ready"] is True
+
+    def test_a_prompt_that_names_text_is_flagged_but_sent_as_written(self, studio):
+        studio.build(prompt=PROMPT + " No text, no logos.")
+        plan = self._plan(studio)
+        assert plan["suno"]["request"]["prompt"] == PROMPT + " No text, no logos."
+        (note,) = [p for p in plan["problems"] if p["code"] == "prompt_names_text"]
+        assert note["severity"] == "warning" and "text, logos" in note["message"]
 
     def test_the_cost_is_visuals_credits_priced_by_a_dry_run(self, studio):
         cost = self._plan(studio)["cost"]

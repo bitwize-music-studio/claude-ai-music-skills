@@ -8,8 +8,8 @@ the file Suno sends into the promo clip, with the same passage of the mastered
 audio under the picture.
 
 Unlike a lyric video, a clip is paid for by the second in Visuals credits, so
-the request always names its model: left out, Suno uses its Standard model at
-twice the price a second.
+the request always names its model: left out, Suno uses whatever its default is
+that day (video-2, twice the price a second, until 2026-12; video-1 since).
 """
 
 from __future__ import annotations

@@ -69,8 +69,28 @@ class TestBuildRequest:
 
     def test_things_to_avoid_ride_along_in_the_prompt(self):
         """image-create has one text field, so the negative prompt is a last line of it."""
-        request = suno_art.build_request(PROMPT, avoid="  text, watermark ")
-        assert request["prompt"] == f"{PROMPT}\n\nAvoid: text, watermark"
+        request = suno_art.build_request(PROMPT, avoid="  blurry, low contrast ")
+        assert request["prompt"] == f"{PROMPT}\n\nAvoid: blurry, low contrast"
+
+    def test_text_and_marks_are_never_named_in_the_avoid_line(self):
+        """Suno's own guide: naming text, letters or typography, even to ban them, draws stray
+        glyphs. A measured cover came back with a mark like a signature in a corner."""
+        request = suno_art.build_request(PROMPT, avoid="blurry, text, Watermark; signature, low contrast")
+        assert request["prompt"] == f"{PROMPT}\n\nAvoid: blurry, low contrast"
+        assert suno_art.build_request(PROMPT, avoid="text, watermark, logos")["prompt"] == PROMPT
+
+
+class TestGlyphWords:
+    def test_the_avoid_line_is_split_into_what_stays_and_what_goes(self):
+        assert suno_art.split_avoid("blurry, blurry text , low contrast\nlogo") == (
+            "blurry, low contrast", ["blurry text", "logo"],
+        )
+        assert suno_art.split_avoid("") == ("", [])
+
+    def test_words_that_name_text_or_marks_in_a_prompt(self):
+        prompt = "A paper boat at dawn. No text, no logos, no watermark. Typography-free."
+        assert suno_art.glyph_words(prompt) == ["text", "logos", "watermark", "typography"]
+        assert suno_art.glyph_words(PROMPT) == []
 
     def test_a_model_is_sent_only_when_one_is_set(self):
         assert suno_art.build_request(PROMPT, model="image-1")["model"] == "image-1"

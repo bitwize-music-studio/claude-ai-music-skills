@@ -245,9 +245,9 @@ For `artwork.generator: suno`. Suno's image tool takes plain sentences in one te
 ```
 A square album cover showing [detailed scene description].
 The style is [artistic approach] with [mood/lighting].
-Use [color palette] colors. Frame the composition [composition details]. No text.
+Use [color palette] colors. Frame the composition [composition details].
 ```
-Say what must not appear in the sentences themselves. Do not name a real artist, character or person: Suno's moderation refuses such a prompt.
+Describe only what is in the picture. Never name text, letters, typography, logos, watermarks or signatures, not even to ban them ("No text"): Suno's own guide says those words draw stray glyphs, and one measured cover came back with a mark like a signature. The plan leaves such words out of the Avoid line (`avoid_names_text`) and flags them in the prompt (`prompt_names_text`). Do not name a real artist, character or person: Suno's moderation refuses such a prompt.
 
 #### Stable Diffusion Format
 Tag-based with weighted tokens. Extensive negative prompt.
@@ -324,7 +324,7 @@ Only when `get_album_art_plan` reports `generator: suno`. Suno's image tool make
 Three things to tell the user once:
 - **The model decides the price and the size.** Measured with `image-1` (Fast): two 1024x1024 JPEGs for 1 Visuals credit. Without `artwork.suno_model` in config, Suno uses its own default: `image-1` since 2026-12, `image-4` (Max, 50 credits a pair, 2K, size not measured) before. Set `suno_model` to fix the model and its price. The import enlarges the chosen image to 3000x3000, which meets a distributor's size rule but adds no detail.
 - **You can look at a take** with `visuals-show(ids: <asset_id>)`, or with the Read tool on a saved candidate, to describe it or check it for stray marks. Which cover to use is the user's call.
-- **Lettering was not measured.** Ask for a cover with no text and add the title in an image editor, unless the user wants to try it.
+- **Lettering was not measured.** Leave lettering out of the prompt entirely, without naming it, and add the title in an image editor, unless the user wants to try it.
 
 ---
 

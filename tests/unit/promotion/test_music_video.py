@@ -52,8 +52,10 @@ class TestPlanShots:
     def test_shots_follow_the_sections_and_a_long_section_is_split(self):
         shots = mv.plan_shots(55.16, SECTIONS)
         assert [shot["section"] for shot in shots] == ["A", "B", "B", "C", "D", "E"]
-        assert [shot["duration_s"] for shot in shots] == [9.44, 9.94, 9.94, 9.36, 9.68, 6.8]
-        assert [shot["start_s"] for shot in shots] == [0, 9.44, 19.38, 29.32, 38.68, 48.36]
+        # The last cut sits 0.2 s before E's start, so the last shot, which ends with the
+        # song, is whole seconds: its clip can't run past the song's end.
+        assert [shot["duration_s"] for shot in shots] == [9.44, 9.94, 9.94, 9.36, 9.48, 7.0]
+        assert [shot["start_s"] for shot in shots] == [0, 9.44, 19.38, 29.32, 38.68, 48.16]
 
     def test_the_shots_cover_the_song_exactly(self):
         shots = mv.plan_shots(55.16, SECTIONS)
@@ -76,6 +78,24 @@ class TestPlanShots:
         for bad in (4, 16, 0, -1, float("nan"), "10", None, True):
             with pytest.raises(ValueError, match="5 to 15"):
                 mv.plan_shots(55.16, SECTIONS, max_shot_s=bad)
+
+    @pytest.mark.parametrize(("duration", "sections", "kwargs"), [
+        (55.16, SECTIONS, {}),
+        (200.0, [], {"max_shot_s": 15}),
+        (187.43, [], {"max_shot_s": 10, "bpm": 120, "time_signature": 4}),
+    ])
+    def test_the_last_shot_is_whole_seconds_so_its_clip_ends_with_the_song(
+        self, duration, sections, kwargs,
+    ):
+        """A clip runs a whole number of seconds and can't run past the song's end (Suno's
+        music-video guide), so the shot that ends with the song has to be whole seconds."""
+        shots = mv.plan_shots(duration, sections, **kwargs)
+        last = shots[-1]
+        assert float(last["duration_s"]).is_integer(), last
+        assert round(last["start_s"] + last["duration_s"], 2) == duration
+        assert _total(shots) == duration
+        longest = kwargs.get("max_shot_s", mv.DEFAULT_MAX_SHOT_S)
+        assert all(mv.MIN_CLIP_S <= shot["duration_s"] <= longest for shot in shots[-2:])
 
     def test_a_model_with_longer_clips_allows_longer_shots(self):
         """Suno's newer video models make clips of up to 30 or 45 seconds (visuals-models, 2026-12)."""
@@ -135,7 +155,7 @@ class TestPlanShots:
     def test_a_bar_line_is_not_taken_when_it_would_leave_a_shot_too_short_for_a_clip(self):
         """10.5 s at 60 BPM: the only bar lines are at 4 and 8 s, and a 4-second shot is charged as 5."""
         shots = mv.plan_shots(10.5, [], bpm=60)
-        assert [shot["duration_s"] for shot in shots] == [5.25, 5.25]
+        assert [shot["duration_s"] for shot in shots] == [5.5, 5.0]   # the last one whole seconds
 
     def test_a_cut_on_a_bar_line_never_pushes_a_shot_past_the_longest(self):
         """Rounded to hundredths after the check, a shot came out 10.01 s and was charged as 11."""
@@ -322,6 +342,23 @@ class TestBuildSequenceRequest:
     def test_shots_suno_would_refuse(self, shots):
         with pytest.raises(ValueError, match="[Ss]hot"):
             mv.build_sequence_request(SONG, "T", shots)
+
+    def test_a_shot_cites_at_most_four_reference_images(self):
+        """Suno's music-video guide: a keyframe takes at most 4 reference images."""
+        cast = [
+            {"name": "Mara", "asset_ids": ["ast_a001", "ast_a002", "ast_a003"]},
+            {"name": "Jun", "asset_ids": ["ast_b001"]},
+        ]
+        places = [{"name": "Pier", "asset_ids": ["ast_c001"]}]
+        four = mv.build_sequence_request(
+            SONG, "T", [{"duration_s": 8, "characters": ["Mara", "Jun"]}], characters=cast, sets=places,
+        )
+        assert four["shots"][0]["characters"] == ["Mara", "Jun"]
+        with pytest.raises(ValueError, match="4 reference images"):
+            mv.build_sequence_request(
+                SONG, "T", [{"duration_s": 8, "characters": ["Mara", "Jun"], "set": "Pier"}],
+                characters=cast, sets=places,
+            )
 
     def test_a_shot_can_be_as_long_as_the_models_longest_clip(self):
         (shot,) = mv.build_sequence_request(SONG, "T", [{"duration_s": 30}], longest_clip_s=45)["shots"]

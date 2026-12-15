@@ -23,6 +23,8 @@ During Claude Code startup, `health_check()` looks for `api.suno.com` in Claude 
 
 Other assistants: see Suno's [connection guide](https://help.suno.com/en/articles/14551425).
 
+Suno's server also offers two MCP prompts: `/mcp__suno__getting-started`, a guided first session, and `/mcp__suno__music-video`, Suno's own guided music video. Neither reads an album's files or follows the plugin's rules (the cost stated and a yes before spending, the user picking takes), so in a music workspace use the plugin's skills. The music-video prompt is still worth reading for Suno's own advice, some of which `/bitwize-music:music-video` follows: whole-second last shots, at most 4 reference images to a keyframe, no text named in a prompt, and the failure reasons. A session lists MCP prompts as slash commands; a tool-list check run with `--disable-slash-commands` does not show them.
+
 ---
 
 ## Preflight
@@ -309,7 +311,7 @@ Suno's Visuals makes images and video for a song: cover art, clips of up to 15 s
 
 **Album art** (`artwork.generator: suno`)
 
-`/bitwize-music:album-art-director` has `image-create` make the cover from the art prompt in the album README. `get_album_art_plan` builds the request: the prompt, with the Negative Prompt as a last "Avoid:" line, `aspect: "1:1"`, and `model` when `artwork.suno_model` is set. A `suno_model` that is not a model id stops the plan, so that a typing mistake cannot fall through to Suno's default model and its price.
+`/bitwize-music:album-art-director` has `image-create` make the cover from the art prompt in the album README. `get_album_art_plan` builds the request: the prompt, with the Negative Prompt as a last "Avoid:" line, `aspect: "1:1"`, and `model` when `artwork.suno_model` is set. A `suno_model` that is not a model id stops the plan, so that a typing mistake cannot fall through to Suno's default model and its price. Suno's own guide says naming text, letters or typography in an image prompt, even to ban them, draws stray glyphs; the plan leaves such words (and logos, watermarks, signatures) out of the Avoid line and flags them in the Image Prompt, with the warnings `avoid_names_text` and `prompt_names_text`.
 
 1. **Price.** `image-create` with `dry_run: true` answers `{"dry_run": true, "credits": 1, "items": [{"task": "text_to_image", "model": "image-1", "takes": 2, "credits": 1}], "visuals_credits_remaining": N}` and spends nothing. The skill states that price and waits for a go-ahead.
 2. **Generate.** `image-create` answers `{"id": "gen_...", "status": "processing", "assets": [{"status", "label"}, ...], "visuals_credits_remaining": N}`. The credit is taken when the call is made.
@@ -369,6 +371,8 @@ A Sequence is a timeline of shots over a song. Each shot holds a still, its keyf
 5. **The animatic.** `sequence-export`, `visuals-wait`, `visuals-download`, then `save_music_video` with `kind: animatic`. Free. The user judges the pacing, and the cut is changed with `sequence-update` or in Suno's editor.
 6. **Clips.** `sequence-generate` with `step: clips` for the shots the user picked, priced and approved the same way.
 7. **Export and save.** As for the animatic, with `kind: video`: the master goes under the picture when it is as long as the video.
+
+Two limits from Suno's own music-video guide: a clip can't run past the song's end and runs a whole number of seconds, so `plan_music_video_shots` makes the last shot whole seconds (moving the last cut by under a second); and a keyframe takes at most 4 reference images, so `get_music_video_plan` refuses a shot whose characters and set bring more.
 
 The Sequence stays on Suno with everything made for it. Run again, the skill looks for it first with `sequence-list` and `sequence-get`, and makes nothing a shot already holds or is making.
 

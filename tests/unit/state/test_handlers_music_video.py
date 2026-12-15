@@ -181,7 +181,7 @@ class TestPlanShots:
     def test_the_shots_and_what_clips_would_be_charged_for(self):
         result = _shots()
         assert result["shot_count"] == 6 and result["total_s"] == 55.16
-        assert [shot["duration_s"] for shot in result["shots"]] == [9.44, 9.94, 9.94, 9.36, 9.68, 6.8]
+        assert [shot["duration_s"] for shot in result["shots"]] == [9.44, 9.94, 9.94, 9.36, 9.48, 7.0]
         assert [shot["number"] for shot in result["shots"]] == [1, 2, 3, 4, 5, 6]
         assert result["billed_seconds"] == 57
         assert "estimate_credits" not in result

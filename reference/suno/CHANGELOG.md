@@ -37,6 +37,7 @@ A fresh connection to Suno's MCP server listed 62 tools, three more than in the 
 - `audio-lyrics-alignment`'s answer measured (`words: [{word, start_s, end_s, success, p_align}]`, pieces of words); `get_sung_words` turns it into the words sung per shot for singing prompts and `lip_sync: false`. Music videos can join shots as one take, and a promo clip can be made from the album art as a reference image.
 - Suno's `audio-create` and `sequence-generate` texts now say a request is the go-ahead; [../plugin-rules.md](../plugin-rules.md) and the generate, edit-take and music-video skills say the plugin's go-ahead still applies.
 - `sequence-update` calls carry an idempotency key; a stem's transient `requires_credit` after its song's download is retried for free; Custom Model takes are logged as `Custom: <name>` and edited on that model; check-take compares `vocal_gender`.
+- Suno's server offers two MCP prompts, `getting-started` and `music-video`, missed by the tool-list check because it ran without slash commands. From Suno's music-video guide: last shots are planned in whole seconds, a shot cites at most 4 reference images, image prompts name no text (the Suno cover's Avoid line drops such words), and the skills carry its prompt and failure advice.
 - Promo clips and music video clips can go out as Non Turbo when the user asks for it, and a music video can be planned for a clip model with other lengths (`shortest_clip_s`, `longest_clip_s`).
 
 ---
