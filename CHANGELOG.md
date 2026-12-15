@@ -15,8 +15,14 @@ This project uses [Conventional Commits](https://conventionalcommits.org/) and [
 - **Sung words in Suno video prompts** — `/bitwize-music:music-video` and `/bitwize-music:promo-director` read the song's lyric timings (`audio-lyrics-alignment`, free) and, through the new `get_sung_words` tool, put the words sung in each singing shot into its prompt and send `lip_sync: false` where no one sings, as Suno advises. The words are shown to you first: Suno's alignment can miss lines.
 - **One take across music-video shots** — on request, shots run into each other as one take (`leads_into_shot_id`, or `continues_shot_id` from a clip already made).
 - **A promo clip made from the album art** — when the art was made through Suno, `get_promo_clip_plan` reports it as `suno_cover` and takes `reference_asset_ids`, for a model that makes clips from reference images (`video-8`).
+- **Check-take compares the vocal gender** Suno now reports for a take (only when one was set) with the track's Vocal Gender.
 
 ### Fixed
+- **The go-ahead holds against Suno's own tool text** — Suno's `audio-create` and `sequence-generate` descriptions now call the user's request the go-ahead and say not to ask. The plugin's rules said "the live tool definitions win"; they now say that applies to tools and arguments, and the generate, edit-take and music-video skills say the cost and a yes still come first.
+- **`sequence-update` sends an idempotency key** — Suno now requires one on every call that makes or changes something, free ones included; `/bitwize-music:music-video` gives each update its own.
+- **Stems right after a download** — Suno says a stem can ask for a credit for a moment after its song is unlocked. `/bitwize-music:import-audio --stems` now asks again for free before asking you to spend a download credit.
+- **Custom Model takes are logged and edited on their model** — `/bitwize-music:generate` logs `Custom: <name>` rather than `default`, and `/bitwize-music:edit-take` sends the edit on the same Custom Model (`get_edit_request` returns `custom_model`).
+- **Suno MCP reference** — the line saying the plugin spends Visuals credits only on album art (also promo clips and music videos since 0.105.0), and new cost rows for Custom Models, covers, album reads, `audio-midi` and stems of a song not yet downloaded.
 - **Suno's Platinum plan can use Suno Studio** — `/bitwize-music:import-audio --from-suno` offered the Studio WAV route to Premier only and `open_in_studio` refused any other plan. Platinum, Suno's new top plan, includes Studio, so both now accept it, and the skills and docs name Platinum wherever they list plans, downloads (120 a month) or Studio.
 
 ### Changed

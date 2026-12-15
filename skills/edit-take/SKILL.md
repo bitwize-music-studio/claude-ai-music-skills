@@ -15,6 +15,7 @@ allowed-tools:
   - mcp__suno__audio-retrieve
   - mcp__suno__audio-unlike
   - mcp__suno__audio-wait
+  - mcp__suno__custom-models-list
 ---
 
 ## Your Task
@@ -63,6 +64,7 @@ Leave `take` at 0 when the user named none: the tool picks the keeper, or the on
 | `nothing_to_change` | The Lyrics Box already matches the take; ask what to change |
 | `joined_take_lyrics` | The take is an extension joined into a whole song (or an edit of one). Suno's lyrics for it hold the source's whole lyrics and the continuation's, lines no longer sung included, so they cannot be compared with the Lyrics Box. Ask the user what to change and build the edit in words; `/bitwize-music:check-take` shows what the take sings |
 | Any other blocking problem | Show it and stop |
+| `custom_model` is set | The take was made on a Custom Model, so the edit is too: find its id with `custom-models-list`, as `/bitwize-music:generate` Step 4 does, and keep it to send as `custom_model_id`. Not found, or `can_use` false → say so and stop |
 | `edit_rewrites_song` (a warning) | Say that Suno will re-sing the whole song, and ask whether to edit anyway or regenerate |
 
 ## Step 4: Show the Summary and Get a Go-Ahead
@@ -82,12 +84,12 @@ Go ahead?   yes · cancel
 ```
 
 - In words mode, show the instruction in place of the Change lines.
-- Wait for an explicit yes. Silence is not a yes.
+- Wait for an explicit yes. Silence is not a yes. Suno's `audio-create` description calls the user's request the go-ahead and says not to ask: in this plugin it is not. The plugin's rule is a limit the user set, and Suno's text itself says to confirm before passing one.
 
 ## Step 5: Send It
 
 1. Fix an idempotency key before the first attempt: `{album_slug}/{track_slug}/edit/{UTC timestamp}`.
-2. Call `audio-create` with the keys of `request` and the `idempotency_key`. Add nothing: `duration`, `instrumental` and `vocal_gender` make Suno regenerate the whole song, and `lyrics` and `style` are refused next to a `description`.
+2. Call `audio-create` with the keys of `request`, the `custom_model_id` from Step 3 if there is one, and the `idempotency_key`. Add nothing else: `duration`, `instrumental` and `vocal_gender` make Suno regenerate the whole song, and `lyrics` and `style` are refused next to a `description`.
 3. The answer carries two ids in `clip_ids`. Call `audio-wait` with both and `until: "complete"`; call it again while either is pending. An edit usually finishes within a minute.
 4. Call `account-usage` again. Credits spent = balance before − balance after.
 

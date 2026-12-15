@@ -150,7 +150,7 @@ Rules for the summary:
   - `mode` is `terminal` and fewer than 2 download credits are left → "open both takes in your browser (free) — you have N download credits left".
 - **Workspace** appears only when Step 4b planned one. Add "and file its N earlier takes" when `clips` is not empty. "Without a workspace" skips it for this run, and the answers list carries that option only when the line is shown.
 - A yes covers exactly what the **Then** and **Workspace** lines say. Terminal playback spends download credits only when the summary said so or the user answered "play here instead".
-- Wait for an explicit answer. Silence is not a yes.
+- Wait for an explicit answer. Silence is not a yes. Suno's `audio-create` description calls the user's request the go-ahead and says not to ask: in this plugin it is not. The plugin's rule is a limit the user set, and Suno's text itself says to confirm before passing one.
 
 ## Step 6: Generate
 
@@ -176,7 +176,7 @@ Never send the create call a second time for the same go-ahead except as the tab
 
 Call `log_generation(album_slug, track_slug, model, clips, notes)`:
 
-- `model` — the model that was sent (`default` if none was; `speech` for a spoken track).
+- `model` — the model that was sent (`Custom: <name>` for a Custom Model, as the track's Model row writes it; `default` if none was; `speech` for a spoken track).
 - `clips` — one entry per clip id: `{"clip_id": ..., "status": "complete" or "error", "duration_s": the clip's metadata.duration, "error": the reason for a failed take}`.
 - `notes` — `via MCP, N credits`, plus `, Max Mode` when it was used, `, cover` for a cover, `, Voice <name>` when one sang, `, spoken` for a spoken track and `, from a MIDI score` for a score.
 

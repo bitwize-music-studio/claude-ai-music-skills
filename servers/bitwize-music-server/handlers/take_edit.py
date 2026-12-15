@@ -255,7 +255,9 @@ async def get_edit_request(
         nothing should be sent), mode ("instruction", "lyrics" or "version"),
         version ("instrumental" or ""), source ({take, clip_id, url, keeper,
         version}), request (reference_audio_ids, description, and model and
-        workspace_id when the track has them), log_notes (for a version: the
+        workspace_id when the track has them), custom_model ({name} when the
+        track's Model is "Custom: <name>": add its id from custom-models-list
+        as custom_model_id; else null), log_notes (for a version: the
         words its Generation Log notes must carry), changes ([{kind:
         change|cut|add, old, new, after}] in lyrics mode), places (how many
         places change; past 5 Suno re-sings the whole song) and problems
@@ -357,12 +359,17 @@ async def get_edit_request(
 
     supported = not any(p["severity"] == "blocking" for p in problems)
     request: dict[str, Any] = {}
+    custom_model: dict[str, str] | None = None
     if supported and source:
         request = {"reference_audio_ids": [source["clip_id"]], "description": description}
         settings = _extract_markdown_section(text, "Generation Settings") or ""
-        model = (_extract_table_value(settings, "Model") or "").strip().lower()
+        model_raw = (_extract_table_value(settings, "Model") or "").strip()
+        model = model_raw.lower()
         if model in _KNOWN_MODELS:
             request["model"] = model
+        elif model.startswith("custom:") and model_raw.split(":", 1)[1].strip():
+            # The edit is made on the track's Custom Model, as its takes were.
+            custom_model = {"name": model_raw.split(":", 1)[1].strip()}
         workspace = _album_workspace(ctx["album"])
         if workspace:
             request["workspace_id"] = workspace["id"]
@@ -377,6 +384,7 @@ async def get_edit_request(
         "version": version if mode == "version" and version in VERSIONS else "",
         "source": source,
         "request": request,
+        "custom_model": custom_model,
         "log_notes": (
             f"{version} version of take {source['take']}"
             if supported and source and mode == "version" else ""

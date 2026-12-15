@@ -40,7 +40,7 @@ Every skill that uses Suno tools runs these checks first:
 
 ## What Things Cost
 
-Suno keeps three balances: **song credits**, **download credits** (Free 7 lifetime, Pro 20 a month, Premier 60 a month, Platinum 120 a month) and **Visuals credits** for images and video, which are bought separately except on Platinum, which comes with 20,000 a month. `account-usage` reports them as `suno_account.credits_remaining`, `download_credits_remaining` and `visuals_credits_remaining`. The plugin spends Visuals credits on one thing, album art made through Suno (§ Visuals).
+Suno keeps three balances: **song credits**, **download credits** (Free 7 lifetime, Pro 20 a month, Premier 60 a month, Platinum 120 a month) and **Visuals credits** for images and video, which are bought separately except on Platinum, which comes with 20,000 a month. `account-usage` reports them as `suno_account.credits_remaining`, `download_credits_remaining` and `visuals_credits_remaining`. The plugin spends Visuals credits on album art made through Suno, a promo clip made through Suno, and a music video's keyframes and clips, each only after a go-ahead that states the price (§ Visuals). A lyric video spends none.
 
 | Action | Song credits | Download credits |
 |---|---|---|
@@ -50,6 +50,7 @@ Suno keeps three balances: **song credits**, **download credits** (Free 7 lifeti
 | `audio-create` making an instrumental version of a take — two takes | 10 *(measured)* | 0 |
 | `audio-create` in a saved Voice (`voice_id`) — two songs | 10 *(measured)* | 0 |
 | `audio-create` playing a MIDI score (`midi_upload_id`) — two songs | 10 *(measured)* | 0 |
+| `audio-create` on a Custom Model (`custom_model_id`) — two songs | 10 assumed, not measured | 0 |
 | `audio-covers-create` — two covers | 10 *(measured)* | 0 |
 | `audio-extensions-create` — two continuations | 10 *(measured)* | 0 |
 | `audio-full-song` — joining a continuation to what came before | 0 *(measured)* | 0 |
@@ -57,18 +58,22 @@ Suno keeps three balances: **song credits**, **download credits** (Free 7 lifeti
 | `sounds-create` — two sounds of about 20 seconds | 2 *(measured)* | 0 |
 | `midi-upload-create`, `midi-upload-complete`, `voices-list` | 0 *(measured)* | 0 |
 | `audio-midi` of a stem made with Get Stems | 0 *(measured)* | 0 |
+| `audio-midi` of a song; the `.mid` download | 10, none if transcribed before (Suno's text) | 0 (Suno's text) |
 | `audio-stems-create`, `twelve` (two takes of 12 stems) | 50 *(measured)* | 0 |
 | `audio-stems-create`, `two` (vocals + instrumental) | 10 | 0 |
 | Listen on the song's suno.com page | 0 | 0 |
 | First `audio-download` of a song, MP3 or WAV | 0 | 1 *(measured)* |
 | Any later download of that song, either format | 0 | 0 *(measured)* |
 | Downloading the stems of a song that has been downloaded | 0 | 0 *(measured)* |
+| Downloading the stems of a song not downloaded yet | 0 | 1 for the song and all its stems (Suno's text) |
 | A WAV downloaded in Suno Studio (Premier, Platinum): select the whole waveform, Download .WAV | 0 | 0 *(measured once)* |
 | Playing a file already on disk | 0 | 0 |
 | `workspaces-create`, `workspaces-update-clips`, `workspaces-list` | 0 *(measured)* | 0 *(measured)* |
 | `audio-listen` question, `audio-lyrics-alignment`, `audio-analysis` | 0 *(measured)* | 0 *(measured)* |
 | `audio-like`, `audio-unlike` | 0 *(measured)* | 0 *(measured)* |
 | `playlists-create`, `playlists-add-clips`, `playlists-list-clips` | 0 *(measured)* | 0 *(measured)* |
+| `audio-edit` setting a song's cover (`cover_image_id`) | 0 (Suno's text names no charge) | 0 |
+| `custom-models-list`, `albums-list`, `albums-list-clips` | 0 (reads) | 0 |
 
 A `duration` of 60 seconds cost the same 10 credits as an open-ended song.
 
@@ -284,7 +289,7 @@ The same call takes the vocals off a take: `get_edit_request(…, version: "inst
 
 - **How**: `get_take_check_plan` numbers the lyric lines and writes the questions; the skill puts them to Suno's listening agent (`audio-listen`, read with `audio-listen-wait`); `evaluate_take_check` reads the JSON block the agent ends its answer with. A question holds 2,000 characters, so long lyrics are split across questions; only the first asks about the sound. The skill also reads each take once with `audio-retrieve` and hands the settings in its `metadata` to `evaluate_take_check`.
 - **What it checks**: lyric lines not sung, sung with different words or hard to understand, with what was heard instead; tempo against the BPM in the Style Box (a tempo measured at double or half the one asked for counts as a match — a relaxed 96 BPM song is often measured at 190); the voice against Vocal Gender; Exclude Styles items that turn up among the instruments; problems the agent names; a clean ending; length against the track's Target Duration, else the album's (a range is held to its midpoint, and a length inside the range passes).
-- **The settings Suno made the take with**: the model against the one the Generation Log says was sent, and Variety, Max Mode, the exclusions and each slider the track sets against the request the track file makes today. Only what Suno reports is compared, and a slider the track leaves alone never is, because nothing was asked of it. A track edited since the take was made shows as a difference, as its lyrics do. A take the log says was made from a MIDI score is held to its model alone, because a score goes out with no exclusions, Max Mode or sliders.
+- **The settings Suno made the take with**: the model against the one the Generation Log says was sent, and Variety, Max Mode, the vocal gender (reported since 2026-12, only when one was set), the exclusions and each slider the track sets against the request the track file makes today. Only what Suno reports is compared, and a slider the track leaves alone never is, because nothing was asked of it. A track edited since the take was made shows as a difference, as its lyrics do. A take the log says was made from a MIDI score is held to its model alone, because a score goes out with no exclusions, Max Mode or sliders.
 - **Limits**: five unanswered questions at a time, 200 a day. An answer arrives in under a minute.
 - `generation.take_check: false` stops `/generate` from running it; the skill still runs on request.
 

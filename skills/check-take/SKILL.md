@@ -54,7 +54,7 @@ For each take, for each entry in `questions`, in order: `audio-listen(id: <clip_
 
 Then read each answer with `audio-listen-wait(id)`. It returns after about 50 seconds whether or not the answer is ready: call it again while `status` is `processing`. On `error`, note the reason and use an empty string as that answer.
 
-**The settings each take was made with.** While the answers come in, read each take once: `audio-retrieve(id: <clip_id>)`. Keep `metadata.duration` and whichever of `metadata.model`, `metadata.negative_style`, `metadata.max_mode` and `metadata.controls` are there. A take made as an edit carries only its model, and a take can carry none of them. If the call fails, carry on without them.
+**The settings each take was made with.** While the answers come in, read each take once: `audio-retrieve(id: <clip_id>)`. Keep `metadata.duration` and whichever of `metadata.model`, `metadata.negative_style`, `metadata.max_mode`, `metadata.vocal_gender` and `metadata.controls` are there (Suno reports `vocal_gender` only when one was set). A take made as an edit carries only its model, and a take can carry none of them. If the call fails, carry on without them.
 
 ## Step 4: Evaluate
 

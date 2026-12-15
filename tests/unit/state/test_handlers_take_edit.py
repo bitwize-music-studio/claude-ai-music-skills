@@ -132,9 +132,18 @@ class TestInstruction:
         song(lyrics=LYRICS, log_rows=(_row(1, CLIP_A),), settings={"Model": model})
         assert _edit(instruction="drop the synth")["request"]["model"] == model
 
-    def test_unknown_or_custom_model_is_left_to_suno(self, song):
+    def test_an_unknown_model_is_left_to_suno(self, song):
+        song(lyrics=LYRICS, log_rows=(_row(1, CLIP_A),), settings={"Model": "V5"})
+        result = _edit(instruction="drop the synth")
+        assert "model" not in result["request"]
+        assert result["custom_model"] is None
+
+    def test_a_custom_model_goes_with_the_edit_by_name(self, song):
+        """The edit is made on the track's Custom Model; the skill finds its id, as generate does."""
         song(lyrics=LYRICS, log_rows=(_row(1, CLIP_A),), settings={"Model": "Custom: my-model"})
-        assert "model" not in _edit(instruction="drop the synth")["request"]
+        result = _edit(instruction="drop the synth")
+        assert result["custom_model"] == {"name": "my-model"}
+        assert "model" not in result["request"] and "custom_model_id" not in result["request"]
 
 
 # ===========================================================================

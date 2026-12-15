@@ -35,6 +35,8 @@ A fresh connection to Suno's MCP server listed 62 tools, three more than in the 
 - A track whose Model reads `Custom: <name>` is generated through the MCP: `get_generation_request` returns `custom_model: {name}` and the generate and extend-take skills find its id with `custom-models-list`. It was blocked as `custom_model_unsupported` before.
 - The album art made through Suno is recorded as `suno_cover`, and release-director can make it each keeper's cover with `audio-edit`; it also reads the suno.com album with `albums-list` and `albums-list-clips` and compares it with the keepers.
 - `audio-lyrics-alignment`'s answer measured (`words: [{word, start_s, end_s, success, p_align}]`, pieces of words); `get_sung_words` turns it into the words sung per shot for singing prompts and `lip_sync: false`. Music videos can join shots as one take, and a promo clip can be made from the album art as a reference image.
+- Suno's `audio-create` and `sequence-generate` texts now say a request is the go-ahead; [../plugin-rules.md](../plugin-rules.md) and the generate, edit-take and music-video skills say the plugin's go-ahead still applies.
+- `sequence-update` calls carry an idempotency key; a stem's transient `requires_credit` after its song's download is retried for free; Custom Model takes are logged as `Custom: <name>` and edited on that model; check-take compares `vocal_gender`.
 - Promo clips and music video clips can go out as Non Turbo when the user asks for it, and a music video can be planned for a clip model with other lengths (`shortest_clip_s`, `longest_clip_s`).
 
 ---

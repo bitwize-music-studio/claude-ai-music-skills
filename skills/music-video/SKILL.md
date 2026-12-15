@@ -59,6 +59,10 @@ Measured on a six-shot test: six keyframes cost 6 credits and a five-second clip
 
 **Every paid call is sent for real once.** It goes out exactly as it was priced, with a key fixed beforehand, and it is sent again only where Step 6's table says so. A shot that holds a take, or is making one, is never made again unless the user asks for that and approves its price.
 
+**The price always comes before the call.** Suno's `sequence-generate` description says to tell the user the dry run's price and then send the batch: here a batch goes out only after the user says go. The plugin's rule is a limit the user set, and Suno's text itself says to confirm before passing one.
+
+**`sequence-update` takes a key too**, though it is free: Suno requires an `idempotency_key` on every call that makes or changes something. Give each `sequence-update` call a new one, `"{album_slug}/{track_slug}/music-video/update/{UTC timestamp}"`, and send the same key again only to retry a call whose answer never came: a key reused with other arguments is refused.
+
 Background, the answers each tool gives, and what was and was not measured: `${CLAUDE_PLUGIN_ROOT}/reference/suno/mcp-api-mapping.md` § Visuals.
 
 ## Step 1: Plan
@@ -167,7 +171,7 @@ One image a shot, made from a prompt: the look, then the shot's line from the st
    |--------|-----|
    | `moderation_limited` | Stop the whole stage: send nothing more, not even shots still waiting. Tell the user. Do not retry |
    | `started` | It is being made and is paid for. Keep its `generation_id` |
-   | `started`, with an `error` beside it | It started but is not in its shot yet. Wait for it like the others, then put the take in its shot with `sequence-update(id, shots: [{shot_id, asset_id}])`. Never make it again |
+   | `started`, with an `error` beside it | It started but is not in its shot yet. Wait for it like the others, then put the take in its shot with `sequence-update(id, shots: [{shot_id, asset_id}], idempotency_key)`. Never make it again |
    | `rate_limited` | It did not start and was not charged. Wait `retry_after_seconds`, then send **only those shots**, with the prompts they were priced with, as a batch of their own with a new key. Three rounds at most; then tell the user which shots are still waiting |
    | `refused` | It did not start. Show the reason. If the prompt named a real artist, character or person, offer one revised prompt; once the user approves it, that shot goes alone: its own dry run, its own go-ahead, its own key. Never reword a prompt to get past moderation |
    | `unknown` | It may have started. Send that batch again, unchanged, **with the same key**, once: Suno replays what started instead of charging for it twice |
@@ -175,7 +179,7 @@ One image a shot, made from a prompt: the look, then the shot's line from the st
    | The call refuses what the dry run priced | Stop and tell the user. Do not adjust and resend |
 
 6. `visuals-wait(ids: <up to 8 generation ids, comma-separated>, view: "summary")`, again while `status` is `processing`, ten times at most. A job that answers `unread` was skipped by a rate limit: wait its `retry_after_seconds` and ask again.
-7. **Let the user look.** Each take has a `suno_url`; `visuals-show(ids: <asset_id>)` lets you look at one to describe it or check it for stray marks. The first take to finish sits in the shot. The user may keep it, swap in the other take with `sequence-update(id, shots: [{shot_id, asset_id}])`, which is free, or have a shot made again, which is a new price and a new go-ahead. Never choose a take for them.
+7. **Let the user look.** Each take has a `suno_url`; `visuals-show(ids: <asset_id>)` lets you look at one to describe it or check it for stray marks. The first take to finish sits in the shot. The user may keep it, swap in the other take with `sequence-update(id, shots: [{shot_id, asset_id}], idempotency_key)`, which is free, or have a shot made again, which is a new price and a new go-ahead. Never choose a take for them.
 
 ## Step 7: The Animatic (free)
 
@@ -199,7 +203,7 @@ Only for the shots the user picked, and only once they are happy with the animat
 4. **State the cost and wait.** "Clips for shots 1, 8 and 15 on video-1 (480p): 27 billed seconds, 405 Visuals credits. You have 978." The balance is the dry run's `visuals_credits_remaining`. More than the balance → say so, and offer fewer shots. Do not generate until the user says go. Any change to the shots, the prompts or the model is a new price and a new go-ahead.
 5. **Generate, once a batch.** Fix each batch's key first: `"{album_slug}/{track_slug}/music-video/clips/{batch number}/{UTC timestamp}"`. Send each batch exactly as it was priced, with its key and without `dry_run`. Suno starts about ten generations a minute, so a second batch may come back `rate_limited`. Handle each shot's `status`, a timeout and a refusal as Step 6's table says.
 6. **Wait.** Clips take minutes. `visuals-wait(ids, view: "summary")` again while `processing`, twenty times at most; then tell the user it is still running and how to carry on later: run this skill again, which finds the Sequence in Step 2 and waits for the shots still being made. It does not start them again.
-7. **A shot that failed** reads `failed` in `sequence-get(id, view: "summary")`, with a `failure_reason` and a `hint`. Any `sequence-update(id)` call puts its keyframe back. Making it again is a new batch: a new price, a new go-ahead and a new key. Read `account-usage` and tell the user what the failed shot cost.
+7. **A shot that failed** reads `failed` in `sequence-get(id, view: "summary")`, with a `failure_reason` and a `hint`. Any `sequence-update(id, idempotency_key)` call puts its keyframe back. Making it again is a new batch: a new price, a new go-ahead and a new key. Read `account-usage` and tell the user what the failed shot cost.
 8. **Let the user choose** each shot's take, as in Step 6.
 
 ## Step 9: Export and Save
