@@ -21,7 +21,7 @@ A fresh connection to Suno's MCP server listed 62 tools, three more than in the 
 - **Remix the holiday classics** (2026-12-02): more than 40 public-domain holiday songs anyone may remix, the holiday collection above.
 
 ### Changed in the server
-- `idempotency_key` is required on every call that makes something. A dry run still needs none.
+- `idempotency_key` is required on the 14 tools that make something (songs, covers, mashups, extensions and their joins, stems, sounds, speech, images, clips, assembled videos, and Sequences and their updates). `audio-edit`, `sequence-export`, `playlists-create` and the rest take none. A dry run still needs none.
 - Suno's defaults moved to its cheapest models: `image-1` for images (was `image-4`) and `video-1` for clips (was `video-2`).
 - One download credit unlocks a song and every stem split from it; a `.mid` from `audio-midi` never uses one.
 - Clip data carries `vocal_gender`, play, like and comment counts, and what a song was made from.
@@ -31,6 +31,7 @@ A fresh connection to Suno's MCP server listed 62 tools, three more than in the 
 
 ### Measured
 - Dry runs that named no model were priced on `image-1` (1 credit) and on `video-1` (5 seconds at 480p, 75 credits): the new defaults. Suno's own music-video prompt still quotes the old ones.
+- Priced by dry runs, nothing generated: Non Turbo at half (5 seconds on `video-1`: 37 credits against 75; a 9.94-second Sequence shot: 75 against 150); `video-8` for 5 seconds at 200 (720p, its default) or 100 (480p); a clip from a reference image on `video-8` as `reference_to_video`, 100. Dry runs with no key were priced on `video-create` and `sequence-generate` as on `image-create`.
 - `custom-models-list` and `albums-list` answered `{"custom_models": []}` and `{"albums": []}` on an account with neither; a model's and an album's own fields were not measured.
 - Ten library songs reported `metadata.vocal_gender` as lowercase `male` where one was set; songs sung in a Voice carried none.
 - Every request the plugin's tools build (313 across nine Suno tools, from the test suite) validated against Suno's input schemas, and every argument named in a call written in a skill exists there.
@@ -38,7 +39,7 @@ A fresh connection to Suno's MCP server listed 62 tools, three more than in the 
 
 ### Changed in these docs
 - Platinum is named beside Premier wherever the docs list plans, downloads or Studio, and `open_in_studio` accepts it.
-- [mcp-api-mapping.md](mcp-api-mapping.md): the key rule, the download unlock, the new clip fields, the video model table and Non Turbo; Custom Models moved from "not offered" to "not used by the plugin yet".
+- [mcp-api-mapping.md](mcp-api-mapping.md): the key rule, the download unlock, the new clip fields, the video model table and Non Turbo; Custom Models moved from "not offered" into the track-file mapping.
 - [models.md](models.md): Custom Models are offered through the MCP.
 - A track whose Model reads `Custom: <name>` is generated through the MCP: `get_generation_request` returns `custom_model: {name}` and the generate and extend-take skills find its id with `custom-models-list`. It was blocked as `custom_model_unsupported` before.
 - The album art made through Suno is recorded as `suno_cover`, and release-director can make it each keeper's cover with `audio-edit`; it also reads the suno.com album with `albums-list` and `albums-list-clips` and compares it with the keepers.
@@ -47,6 +48,7 @@ A fresh connection to Suno's MCP server listed 62 tools, three more than in the 
 - `sequence-update` calls carry an idempotency key; a stem's transient `requires_credit` after its song's download is retried for free; Custom Model takes are logged as `Custom: <name>` and edited on that model; check-take compares `vocal_gender`.
 - Suno's server offers two MCP prompts, `getting-started` and `music-video`, missed by the tool-list check because it ran without slash commands. From Suno's music-video guide: last shots are planned in whole seconds, a shot cites at most 4 reference images, image prompts name no text (the Suno cover's Avoid line drops such words), and the skills carry its prompt and failure advice.
 - Also: the recorded Suno cover is forgotten when a cover is imported; `get_sung_words` uses a shot's place in the song; lyric-video reads the lyric timings before rendering; promo and music-video clips can name a `resolution`; stale Custom Model lines corrected ([models.md](models.md): shareable by Premier users since 2026-10-15).
+- After an independent review: a music-video batch and its rate-limited re-send carry everything that was priced; the Custom Model lookup takes an exact name and is never dropped; check-take passes `vocal_gender` on; the idempotency key is said to be required on the 14 creation tools only; album art without `artwork.suno_model` is said to follow Suno's default (`image-1` now, `image-4` before).
 - Promo clips and music video clips can go out as Non Turbo when the user asks for it, and a music video can be planned for a clip model with other lengths (`shortest_clip_s`, `longest_clip_s`).
 
 ---

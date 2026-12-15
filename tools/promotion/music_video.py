@@ -44,6 +44,9 @@ MAX_NAMED = 12
 MAX_SHOT_REFERENCES = 4
 MAX_KEPT_BYTES = 32 * 1024
 _MIN_CS = MIN_CLIP_S * 100
+# The shortest the shot before the last may become when the last one needs its time.
+# Suno's guide: "Most shots run 3.5-9 seconds"; a short shot's clip is cut to its length.
+_SHORT_SHOT_CS = 300
 DEFAULT_ASPECT = "16:9"
 
 _SONG_ID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
@@ -141,26 +144,32 @@ def _cuts(start: int, end: int, longest: int, bar: float, first_bar: float) -> l
 
 
 def _whole_last_shot(edges: list[int], longest: int) -> None:
-    """Move the last cut so the shot that ends with the song is whole seconds.
+    """Move the last cut so the shot that ends with the song can hold a clip.
 
-    A clip runs a whole number of seconds, made for the song from where its
-    shot starts, and can't run past the song's end (Suno's music-video guide):
-    a 6.8-second last shot would need a 7-second clip. The last cut moves by
-    less than a second, later or earlier, whichever keeps both shots between
-    five seconds and the longest allowed. A song shorter than one shot keeps
-    its single shot.
+    A clip runs a whole number of seconds, at least the shortest a model makes,
+    for the song from where its shot starts, and can't run past the song's end
+    (Suno's music-video guide): a 6.8-second last shot would need a 7-second
+    clip, and a 4.4-second one a 5-second clip. So the last shot is made whole
+    seconds and at least ``MIN_CLIP_S`` long, by moving the last cut. The shot
+    before it stays within five seconds and the longest allowed where that
+    works; otherwise it may run as short as ``_SHORT_SHOT_CS``, since a shot
+    shorter than a clip is fine anywhere but at the end. When neither works,
+    or the song is a single shot, nothing changes and the caller says so.
     """
     if len(edges) < 3:
         return
     last = edges[-1] - edges[-2]
-    if last % 100 == 0:
+    if last % 100 == 0 and last >= _MIN_CS:
         return
     before = edges[-2] - edges[-3]
-    for whole in ((last // 100 + 1) * 100, (last // 100) * 100):
-        shifted = before - (whole - last)
-        if _MIN_CS <= whole <= longest and _MIN_CS <= shifted <= longest:
-            edges[-2] = edges[-1] - whole
-            return
+    up = max(_MIN_CS, -(-last // 100) * 100)
+    down = (last // 100) * 100
+    for shortest_before in (_MIN_CS, _SHORT_SHOT_CS):
+        for whole in (up, down):
+            shifted = before - (whole - last)
+            if _MIN_CS <= whole <= longest and shortest_before <= shifted <= longest:
+                edges[-2] = edges[-1] - whole
+                return
 
 
 def plan_shots(

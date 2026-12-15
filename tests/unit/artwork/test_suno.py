@@ -87,6 +87,22 @@ class TestGlyphWords:
         )
         assert suno_art.split_avoid("") == ("", [])
 
+    @pytest.mark.parametrize("item", [
+        "lettered signs", "handwriting", "handwritten notes", "subtitled frames", "wordmarks",
+        "captioned photos", "watermarked edges",
+    ])
+    def test_other_ways_of_naming_text_are_dropped_too(self, item):
+        assert suno_art.split_avoid(f"blurry, {item}") == ("blurry", [item])
+
+    def test_a_signature_style_is_not_a_mark(self):
+        """'Signature' beside style, look or sound names no mark on the picture."""
+        kept, dropped = suno_art.split_avoid(
+            "the signature style of any living artist, a signature in the corner",
+        )
+        assert kept == "the signature style of any living artist"
+        assert dropped == ["a signature in the corner"]
+        assert suno_art.glyph_words("In her signature look, at dawn.") == []
+
     def test_words_that_name_text_or_marks_in_a_prompt(self):
         prompt = "A paper boat at dawn. No text, no logos, no watermark. Typography-free."
         assert suno_art.glyph_words(prompt) == ["text", "logos", "watermark", "typography"]

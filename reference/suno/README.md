@@ -72,6 +72,6 @@ Suno's official MCP server (a beta from October 2026, now available on every Sun
 | `controls.style_influence` | Style Influence | 0.00-1.00 |
 | `controls.weirdness` | Weirdness | 0.00-1.00 |
 | `controls.variety` | Variety | 0 Off, 1 Normal, 2 High, 3 Extra, 4 Max |
-| `idempotency_key` | Required on every call that makes something: a key made up for the call, reused only to retry it | 1-255 bytes |
+| `idempotency_key` | Required on the tools that make a song, cover, extension, stems, sound or speech (and on Suno's image, clip and Sequence tools): a key made up for the call, reused only to retry it | 1-255 bytes |
 
 Names such as `prompt`, `vocalGender`, `negativeTags`, `styleWeight` and `weirdnessConstraint`, and model identifiers such as `V6` / `V6_WILD` / `V6_MINI`, come from third-party resellers, not Suno — do not use them.

@@ -29,6 +29,7 @@ from typing import Any
 from handlers._shared import _extract_markdown_section, _safe_json
 from handlers.gates import _KNOWN_MODELS
 from handlers.generation import (
+    CUSTOM_MODEL_ID_UNSET,
     VERSIONS,
     _album_workspace,
     _instrumental_state,
@@ -256,8 +257,9 @@ async def get_edit_request(
         version ("instrumental" or ""), source ({take, clip_id, url, keeper,
         version}), request (reference_audio_ids, description, and model and
         workspace_id when the track has them), custom_model ({name} when the
-        track's Model is "Custom: <name>": add its id from custom-models-list
-        as custom_model_id; else null), log_notes (for a version: the
+        track's Model is "Custom: <name>": request.custom_model_id is then a
+        placeholder to replace with its id from custom-models-list; else
+        null), log_notes (for a version: the
         words its Generation Log notes must carry), changes ([{kind:
         change|cut|add, old, new, after}] in lyrics mode), places (how many
         places change; past 5 Suno re-sings the whole song) and problems
@@ -368,8 +370,10 @@ async def get_edit_request(
         if model in _KNOWN_MODELS:
             request["model"] = model
         elif model.startswith("custom:") and model_raw.split(":", 1)[1].strip():
-            # The edit is made on the track's Custom Model, as its takes were.
+            # The edit is made on the track's Custom Model, as its takes were. The id is
+            # a placeholder until the skill looks it up: unreplaced, Suno refuses the call.
             custom_model = {"name": model_raw.split(":", 1)[1].strip()}
+            request["custom_model_id"] = CUSTOM_MODEL_ID_UNSET
         workspace = _album_workspace(ctx["album"])
         if workspace:
             request["workspace_id"] = workspace["id"]

@@ -82,8 +82,11 @@ def written_model(value: Any) -> str:
 # people ban beside them (logos, watermarks, signatures) are named the same way;
 # a measured cover came back with a mark like a signature in a corner.
 _GLYPH_WORDS_RE = re.compile(
-    r"\b(texts?|letter(?:s|ing)?|typograph\w*|typefaces?|fonts?|words?|captions?|"
-    r"subtitles?|logos?|watermarks?|signatures?|writing|title cards?)\b",
+    r"\b(?:texts?|letter(?:s|ed|ing)?|typograph\w*|typefaces?|fonts?|word(?:s|marks?)?|"
+    r"caption(?:s|ed)?|subtitle[sd]?|logos?|watermark(?:s|ed)?|"
+    # "signature style", "signature look": a manner, not a mark on the picture.
+    r"signatures?(?!\s+(?:style|look|sound|colou?rs?|outfit|instrument|aesthetic|move|pose|palette)\b)|"
+    r"(?:hand)?writ(?:ing|ten)|title cards?)\b",
     re.IGNORECASE,
 )
 

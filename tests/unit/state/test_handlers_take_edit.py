@@ -36,6 +36,8 @@ from tests.unit.state.test_handlers_take_extend import VERSE_2_ON
 
 from handlers import take_edit as _edit_mod  # noqa: E402
 
+from handlers import generation as _gen_mod  # noqa: E402
+
 pytestmark = pytest.mark.unit
 
 WORKSPACE_ID = "be7f57b5-0cef-4769-ab0e-44b4861bd895"
@@ -143,7 +145,10 @@ class TestInstruction:
         song(lyrics=LYRICS, log_rows=(_row(1, CLIP_A),), settings={"Model": "Custom: my-model"})
         result = _edit(instruction="drop the synth")
         assert result["custom_model"] == {"name": "my-model"}
-        assert "model" not in result["request"] and "custom_model_id" not in result["request"]
+        assert "model" not in result["request"]
+        # A placeholder Suno would refuse, so an edit sent without the lookup is not made on
+        # Suno's default model.
+        assert result["request"]["custom_model_id"] == _gen_mod.CUSTOM_MODEL_ID_UNSET
 
 
 # ===========================================================================

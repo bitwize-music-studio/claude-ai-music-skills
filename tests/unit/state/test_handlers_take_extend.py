@@ -146,6 +146,7 @@ class TestRequest:
         assert result["supported"] is True
         assert result["custom_model"] == {"name": "my-model"}
         assert "model" not in result["request"]
+        assert result["request"]["custom_model_id"] == _gen_mod.CUSTOM_MODEL_ID_UNSET
 
     def test_a_cover_track_extends_like_any_other(self, song):
         """The cover source is where the take came from; it plays no part in carrying it on."""

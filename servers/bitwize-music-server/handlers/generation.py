@@ -115,6 +115,11 @@ _WHY_NOT: dict[str, dict[str, str]] = {
 # A score plays on v6.1-wild, v6-wild or v6.1 only, in simple mode: a description, no
 # lyrics and no style. v6.1-wild is the one Suno picks first for a score.
 _MIDI_MODEL = "v6.1-wild"
+# What a request holds as custom_model_id until the skill replaces it with the id it
+# finds by name. It is no id, so a request sent with it still in place is refused by Suno
+# (a model that isn't the user's is a 404) and nothing is charged. Left out instead, the
+# call would go through on Suno's default model: a paid take on the wrong model.
+CUSTOM_MODEL_ID_UNSET = "<id from custom-models-list>"
 _MIDI_DESCRIPTION = "An instrumental that plays my melody, in this style: "
 _MIDI_UPLOAD_ID_RE = re.compile(r"[\w-]{8,64}")
 # A template cell nobody filled in, such as "[Saved Voice name, or —]".
@@ -458,8 +463,10 @@ async def get_generation_request(
             voice: {name} when the track names a saved Voice — find its id with
                 voices-list and add it to request as voice_id — else null
             custom_model: {name} when the Model cell reads "Custom: <name>" —
-                find its id with custom-models-list and add it to request as
-                custom_model_id (request then carries no model) — else null
+                request then carries no model, and a custom_model_id that is
+                a placeholder: find the model's id with custom-models-list
+                and put it there. Sent unreplaced, Suno refuses the call and
+                charges nothing — else null
             cover: {source_clip_id, source_url} for a cover, else null
             needs_grant: request keys that need the account's `controls.advanced`
                 feature — drop them when account-usage does not list it. A dotted
@@ -660,6 +667,7 @@ async def get_generation_request(
         elif model.startswith("custom:") and model_raw.split(":", 1)[1].strip():
             # Suno takes custom_model_id in place of model; the skill finds the id by name.
             custom_model = {"name": model_raw.split(":", 1)[1].strip()}
+            request["custom_model_id"] = CUSTOM_MODEL_ID_UNSET
         elif model in _UNSET:
             problems.append(_problem(
                 "model_unset", "warning", "No model set — Suno's default model is used",

@@ -334,12 +334,18 @@ class TestGetGenerationRequest:
         assert result["supported"] is True
         assert result["custom_model"] == {"name": "bitwize-house"}
         assert "model" not in result["request"]
-        assert "custom_model_id" not in result["request"]
+        # The request holds a placeholder where the id goes. Sent as it is, Suno refuses it (a
+        # model that isn't the user's is a 404) and nothing is charged: a forgotten lookup can't
+        # quietly generate on Suno's default model.
+        assert result["request"]["custom_model_id"] == _gen_mod.CUSTOM_MODEL_ID_UNSET
+        assert "custom-models-list" in _gen_mod.CUSTOM_MODEL_ID_UNSET
         assert not _codes(result, "blocking")
 
     def test_a_catalog_model_has_no_custom_model(self, album):
         album(settings={"Model": "v6.1"})
-        assert _request()["custom_model"] is None
+        result = _request()
+        assert result["custom_model"] is None
+        assert "custom_model_id" not in result["request"]
 
     def test_custom_with_no_name_is_not_a_model(self, album):
         album(settings={"Model": "Custom:"})

@@ -205,8 +205,13 @@ class TestPlanShots:
         long_shots = _shots(sections=[], max_shot_s=30, longest_clip_s=45, shortest_clip_s=2)
         assert "error" not in long_shots
         assert max(shot["duration_s"] for shot in long_shots["shots"]) > 15
-        short = _shots(duration_s=7.0, sections=[], shortest_clip_s=2)
-        assert short["billed_seconds"] == 7
+        # Two shots of 3.5 s: a clip on video-1 is at least 5 s, on a model whose shortest is 2 s
+        # each is charged as 4.
+        assert _shots(duration_s=7.0, sections=[], max_shot_s=6)["billed_seconds"] == 10
+        short = _shots(duration_s=7.0, sections=[], max_shot_s=6, shortest_clip_s=2)
+        assert [shot["duration_s"] for shot in short["shots"]] == [3.5, 3.5]
+        assert short["billed_seconds"] == 8
+        assert "last_shot_note" in short           # 3.5 s can't be made a whole clip's length
 
     @pytest.mark.parametrize("shortest", [0, -1, 16, float("nan"), True])
     def test_a_shortest_clip_that_cannot_be_is_an_error(self, shortest):

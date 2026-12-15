@@ -97,6 +97,42 @@ class TestPlanShots:
         longest = kwargs.get("max_shot_s", mv.DEFAULT_MAX_SHOT_S)
         assert all(mv.MIN_CLIP_S <= shot["duration_s"] <= longest for shot in shots[-2:])
 
+    def test_a_last_shot_too_short_for_a_clip_takes_time_from_the_one_before(self):
+        """Shots capped at 8 s: an 8.8 s last section is cut 4.4 + 4.4, and a 4.4 s last shot
+        would need a 5 s clip, which runs past the song's end. The last shot becomes 5 s and the
+        one before it 3.8: a shot shorter than a clip is fine anywhere but at the end."""
+        sections = [{"start_s": 0, "end_s": 78.0, "label": "A"}, {"start_s": 78.0, "end_s": 86.8, "label": "B"}]
+        shots = mv.plan_shots(86.8, sections, max_shot_s=8)
+        assert [shot["duration_s"] for shot in shots[-2:]] == [3.8, 5.0]
+        assert _total(shots) == 86.8
+
+    def test_a_whole_last_shot_shorter_than_a_clip_is_lengthened_too(self):
+        """8 s capped at 6 is cut 4 + 4. Four seconds is whole, but a clip is at least five."""
+        shots = mv.plan_shots(8.0, [], max_shot_s=6)
+        assert [shot["duration_s"] for shot in shots] == [3.0, 5.0]
+
+    @pytest.mark.parametrize("longest", [6, 8, 10, 12.5, 15])
+    @pytest.mark.parametrize("seed", range(40))
+    def test_whatever_the_limit_the_last_shot_holds_a_clip_or_is_left_alone(self, longest, seed):
+        """With any limit: the song is covered, no shot passes the limit, and a last shot that
+        was moved is whole seconds and at least a clip long."""
+        rng = random.Random(seed * 31 + int(longest * 10))
+        sections, at = [], 0.0
+        while at < rng.uniform(30, 200):
+            length = round(rng.uniform(2, 35), 2)
+            sections.append({"start_s": round(at, 2), "end_s": round(at + length, 2), "label": str(len(sections))})
+            at += length
+        duration = round(at, 2)
+        try:
+            shots = mv.plan_shots(duration, sections, max_shot_s=longest)
+        except ValueError:
+            return          # more than 40 shots: refused, which another test covers
+        assert _total(shots) == duration
+        assert all(0 < shot["duration_s"] <= longest for shot in shots)
+        last = float(shots[-1]["duration_s"])
+        if last.is_integer():
+            assert last >= mv.MIN_CLIP_S
+
     def test_a_model_with_longer_clips_allows_longer_shots(self):
         """Suno's newer video models make clips of up to 30 or 45 seconds (visuals-models, 2026-12)."""
         whole = [{"start_s": 0, "end_s": 200.0, "label": "A"}]

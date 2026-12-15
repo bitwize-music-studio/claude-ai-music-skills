@@ -201,8 +201,8 @@ async def get_extension_request(
         model, max_mode, controls and workspace_id when the track has them),
         voice ({name} when the track names a saved Voice — add its id as
         voice_id — else null), custom_model ({name} when the track's Model is
-        "Custom: <name>" — add its id from custom-models-list as
-        custom_model_id — else null), needs_grant (request keys that need the
+        "Custom: <name>": request.custom_model_id is then a placeholder to
+        replace with its id from custom-models-list — else null), needs_grant (request keys that need the
         account's controls.advanced feature), join ({tool: "audio-full-song",
         credits: 0}), credits (the estimated cost of the call), log_notes (the
         words to put in the Generation Log notes of the joined songs) and
@@ -372,7 +372,7 @@ async def get_extension_request(
         request = {"id": source["clip_id"], "continue_at": at}
         if lyrics:
             request["lyrics"] = lyrics
-        for key in ("style", "negative_style", "model", "max_mode"):
+        for key in ("style", "negative_style", "model", "custom_model_id", "max_mode"):
             if key in base:
                 request[key] = base[key]
         # On an extension audio_influence means likeness to the source take, which the
