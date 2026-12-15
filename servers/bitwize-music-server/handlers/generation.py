@@ -1411,11 +1411,13 @@ def _write_frontmatter_block(
 
 def record_album_ref(
     album_slug: str, ref_id: str, name: str, *, key: str, comment: str, noun: str,
+    id_re: re.Pattern[str] = _WORKSPACE_ID_RE,
 ) -> tuple[dict[str, Any] | None, str | None]:
     """Record a Suno ``{id, name}`` reference in an album README's frontmatter.
 
-    The shared body of set_album_workspace and set_album_playlist: validates the
-    id and name, writes the ``key:`` block (keeping the file's comments), checks
+    The shared body of set_album_workspace, set_album_playlist and
+    set_album_suno_cover: validates the id (a UUID unless *id_re* says
+    otherwise) and name, writes the ``key:`` block (keeping the file's comments), checks
     that the result still parses, and refreshes the album's cache entry.
 
     Returns ``({"path", "ref": {"id", "name"}}, None)`` or ``(None, error_json)``.
@@ -1427,7 +1429,7 @@ def record_album_ref(
 
     ref_id = ref_id.strip().lower()
     name = name.strip()
-    if not _WORKSPACE_ID_RE.match(ref_id):
+    if not id_re.match(ref_id):
         return None, _safe_json({"error": f"Not a Suno {noun} id: '{ref_id}'"})
     if not name:
         return None, _safe_json({"error": f"The {noun} needs a name"})

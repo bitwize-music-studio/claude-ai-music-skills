@@ -20,6 +20,9 @@ suno_workspace:  # Suno workspace that holds this album's takes; /bitwize-music:
 suno_playlist:  # Suno playlist of this album's approved takes; /bitwize-music:release-director fills it in
   id: ""
   name: ""
+suno_cover:  # The album art as an image on Suno; /bitwize-music:album-art-director fills it in
+  id: ""
+  name: ""
 # mastering:  # Optional - per-album mastering settings
 #   adm_validation_enabled: true
 # slug: ""  # Optional - only uncomment if you need to override auto-generated slug

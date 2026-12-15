@@ -33,6 +33,7 @@ A fresh connection to Suno's MCP server listed 62 tools, three more than in the 
 - [mcp-api-mapping.md](mcp-api-mapping.md): the key rule, the download unlock, the new clip fields, the video model table and Non Turbo; Custom Models moved from "not offered" to "not used by the plugin yet".
 - [models.md](models.md): Custom Models are offered through the MCP.
 - A track whose Model reads `Custom: <name>` is generated through the MCP: `get_generation_request` returns `custom_model: {name}` and the generate and extend-take skills find its id with `custom-models-list`. It was blocked as `custom_model_unsupported` before.
+- The album art made through Suno is recorded as `suno_cover`, and release-director can make it each keeper's cover with `audio-edit`; it also reads the suno.com album with `albums-list` and `albums-list-clips` and compares it with the keepers.
 - Promo clips and music video clips can go out as Non Turbo when the user asks for it, and a music video can be planned for a clip model with other lengths (`shortest_clip_s`, `longest_clip_s`).
 
 ---

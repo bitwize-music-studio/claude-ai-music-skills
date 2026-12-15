@@ -809,6 +809,7 @@ from handlers.suno_midi import (  # noqa: F401
 from handlers.suno_release import (  # noqa: F401
     get_suno_release_plan,
     set_album_playlist,
+    set_album_suno_cover,
 )
 from handlers.suno_sounds import get_sound_request  # noqa: F401
 from handlers.suno_voices import set_track_voice  # noqa: F401

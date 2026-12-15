@@ -14,11 +14,15 @@ allowed-tools:
   - Glob
   - Bash
   - bitwize-music-mcp
+  - mcp__suno__albums-list
+  - mcp__suno__albums-list-clips
+  - mcp__suno__audio-edit
   - mcp__suno__audio-settings
   - mcp__suno__playlists-add-clips
   - mcp__suno__playlists-create
   - mcp__suno__playlists-list-clips
   - mcp__suno__playlists-remove-clips
+  - mcp__suno__visuals-library
 ---
 
 ## Your Task
@@ -177,7 +181,7 @@ Check for custom release preferences:
 5. **Genre classification** - distributor primary/secondary/subgenre
 6. **Social media copy** (optional) - `promo/` files populated for target platforms (use `/bitwize-music:promo-writer` to generate copy from album themes, or fill in templates manually; `/bitwize-music:promo-director` generates videos, not copy)
 
-### Step 4: Suno — Playlist and Publishing (optional)
+### Step 4: Suno — Playlist, Covers, Album and Publishing (optional)
 
 Only when Suno's MCP server is connected (a tool named `playlists-create` is available), and only the parts the user asks for. Nothing here costs credits, and nothing here happens on its own.
 
@@ -194,6 +198,23 @@ Call `get_suno_release_plan(album_slug)`.
    Make it `public` only if the user asks for a public playlist in so many words: visibility is fixed when the playlist is created, and Suno's server has no tool to change it, rename the playlist or delete it.
 3. `playlist` is set → read it with `playlists-list-clips(id)` (page with `next_cursor`) and compare with `clip_ids`. The same songs in the same order → say it is up to date. Otherwise say what differs and, on a yes, `playlists-remove-clips` everything in it, then add the `batches` again — re-adding is the only way to reorder. A 404 means it was deleted on suno.com: offer to create it again.
 4. Give the user the playlist's `url`.
+
+**Song covers on suno.com** — only when the user asks to put the album art on the songs there. Free.
+
+1. `cover` is set → list the keepers by title and get a yes: "Make the album art the cover of these N songs on suno.com? It replaces each song's current cover."
+2. `cover` is null → the art was not made through Suno, or was made before the plugin recorded it. Offer to look: `visuals-library(media_type: "image")`, paged with `cursor`; show the user each image's prompt and `suno_url`, newest first, and let them name one. Never pick it. Then `set_album_suno_cover(album_slug, <its asset_id>, <a short name>)` and go to 1. Art made elsewhere is not on Suno, and putting it there needs an upload and Suno's one-time upload notice accepted on suno.com: say so and stop.
+3. On a yes, for each keeper: `audio-edit(id: <clip_id>, cover_image_id: <cover.id>)`, and nothing else in the call. It changes the cover only: not the audio, the title or who can see the song.
+   - `404` → the image is not the user's own or is gone: stop and say so.
+   - `403` → the sign-in lacks the `visuals` or `library:write` permission: reconnect Suno's server with `/mcp`, then try again. Stop.
+   - `503` → the cover may not have taken: send the same edit once more.
+   - `400` → show Suno's message and carry on with the others.
+4. Report which songs now carry the cover.
+
+**The album on suno.com** — read only, when the user asks about it, and in this step's report when Suno is connected.
+
+1. `albums-list(query: <album_title>)`. Several answers → the one whose name is the title exactly; otherwise ask which.
+2. Found → `albums-list-clips(id)`, paged with `next_cursor`, and compare its song ids with `clip_ids`. The same songs in the same order → say it matches the keepers. Otherwise say what differs: keepers missing from it, songs in it that are not keepers, and the order. Give its `album_url` and `status`: `draft` until the user publishes it on suno.com, which makes every song in it public. A `private` album is unlisted, not hidden: anyone with its link can open it.
+3. Not found → say there is no album by that name on suno.com. Suno's server cannot make, fill, reorder or publish an album, so never offer to: that is done on suno.com's Albums page. The playlist above is the nearest thing this step can build.
 
 **Publishing on suno.com** — only when the user asks to publish. The default is to leave every song private.
 
