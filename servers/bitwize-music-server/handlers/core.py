@@ -1014,7 +1014,8 @@ async def update_track_field(
             "sources-verified" or "sources_verified" — Verification status
             "stems" — Stems available (Yes, No)
             "pov" — Point of view
-            "model" — Generation Settings model (v6, v6-wild, v6-mini, Custom: <name>)
+            "model" — Generation Settings model (v6.1, v6.1-wild, v6, v6-wild, v6-mini,
+            Custom: <name>)
             "variety" — Generation Settings Variety (Off, Normal, High, Extra, Max)
             "max-mode" or "max_mode" — Generation Settings Max Mode (On, Off)
         value: New value for the field

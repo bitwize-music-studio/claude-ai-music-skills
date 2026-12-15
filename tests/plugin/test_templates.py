@@ -358,10 +358,10 @@ class TestTrackTemplateInstrumental:
 
 
 class TestTrackTemplateGenerationSettings:
-    """The Generation Settings table ships with the v6 defaults the gate expects."""
+    """The Generation Settings table ships with the v6.1 defaults the gate expects."""
 
     @pytest.mark.parametrize("row", [
-        '| **Model** | v6 |',
+        '| **Model** | v6.1 |',
         '| **Variety** | Off |',
         '| **Max Mode** | On |',
         '| **Duration** | Auto |',

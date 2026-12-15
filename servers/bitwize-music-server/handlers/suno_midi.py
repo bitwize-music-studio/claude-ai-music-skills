@@ -132,7 +132,7 @@ async def get_midi_score_plan(album_slug: str, track_slug: str, midi_path: str =
         JSON with found, album_slug, track_slug, title, supported (false when
         there is no usable file), midi ({path, source: "given" or
         "sheet-music", bytes, format, tracks, division}, or null), max_bytes
-        (Suno's limit), model ("v6-wild", the only model that plays a score),
+        (Suno's limit), model ("v6.1-wild", which Suno picks first for a score),
         credits (what the song costs), sketch (true for a vocal track: Suno
         takes no lyrics with a score, so the score makes an instrumental sketch
         to cover) and problems ([{code, severity, detail}] — no_midi_file,

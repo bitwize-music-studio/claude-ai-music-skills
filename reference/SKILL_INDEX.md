@@ -180,7 +180,7 @@ Quick-reference guide for finding the right skill for any task.
 | [`setup`](/skills/setup/SKILL.md) | Verify environment and dependencies | First-time installation check |
 | [`sheet-music-publisher`](/skills/sheet-music-publisher/SKILL.md) | Convert audio to sheet music, create songbooks | Creating printable sheet music from tracks |
 | [`sound-effects`](/skills/sound-effects/SKILL.md) | Make a sound effect, a one-shot or a loop through Suno's MCP server | Rain for an intro, a riser, a drum loop at a track's tempo |
-| [`suno-engineer`](/skills/suno-engineer/SKILL.md) | Technical Suno prompting (v6 family), model choice, genre selection | Crafting optimal Suno style prompts |
+| [`suno-engineer`](/skills/suno-engineer/SKILL.md) | Technical Suno prompting (v6.1 and the v6 family), model choice, genre selection | Crafting optimal Suno style prompts |
 | [`suno-voice`](/skills/suno-voice/SKILL.md) | Put a saved Suno Voice on a track or an album, list Voices, or get the link to make one | "Sing this album in my RTB voice" |
 | [`test`](/skills/test/SKILL.md) | Run automated tests to validate plugin integrity | Verifying plugin works correctly |
 | [`tutorial`](/skills/tutorial/SKILL.md) | Interactive guided album creation | Learning the workflow step-by-step |

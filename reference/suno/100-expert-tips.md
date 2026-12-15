@@ -317,6 +317,10 @@ Suno shipped the v6 family the day before this doc was first written and retired
 
 Model-specific quirks (genre-dependent quality, stereo width, wild's unpredictable length) are tracked in [models.md](models.md) and `CHANGELOG.md`; revisit this section when they move.
 
+### v6.1 (December 14, 2026)
+
+`v6.1` and `v6.1-wild` are updates to v6 and v6-wild, at the same 10 credits for two songs, on Pro, Premier and Platinum. v6 stays in the picker. Suno says v6.1 fixes v6's muffled sound and the loss of quality late in a song, with clearer vocals, better pronunciation, less stem bleed and closer adherence to detailed prompts and [bracket] cues. Suno published no test results. Read the addendum above with v6.1 in v6's place: `v6.1` is now the default for finished tracks and `v6.1-wild` the first pass. Keep `v6` for an album already made on it.
+
 ---
 
 ## See Also

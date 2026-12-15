@@ -7,7 +7,7 @@ Reference guides for Suno AI music generation.
 | Guide | Description |
 |-------|-------------|
 | [Best Practices](best-practices.md) | Comprehensive prompting guide for the current model family |
-| [Model Catalog](models.md) | v6 / v6-wild / v6-mini / Custom Models — tiers, defaults, when to use which |
+| [Model Catalog](models.md) | v6.1 / v6.1-wild / v6 / v6-wild / v6-mini / Custom Models — tiers, defaults, when to use which |
 | [Suno MCP](mcp-api-mapping.md) | Suno's official MCP server — setup, what each action costs, how a track file maps to a generation |
 | [Creative Sliders](creative-sliders.md) | Weirdness, Style Influence, Audio Influence — deep dive |
 | [Pronunciation Guide](pronunciation-guide.md) | Homographs, tech terms, fixes |
@@ -65,7 +65,7 @@ Suno's official MCP server (a beta from October 2026, now available on every Sun
 | `negative_style` | Exclude Styles | up to 1000 chars |
 | `instrumental` | No vocals | true/false |
 | `vocal_gender` | Vocal type | `male` or `female` |
-| `model` | Model label | `v6`, `v6-wild`, `v6-mini` |
+| `model` | Model label | `v6.1`, `v6.1-wild`, `v6`, `v6-wild`, `v6-mini` |
 | `max_mode` | Max Mode | true/false |
 | `duration` | Target length, a hard cap | 15-360 seconds |
 | `controls.style_influence` | Style Influence | 0.00-1.00 |

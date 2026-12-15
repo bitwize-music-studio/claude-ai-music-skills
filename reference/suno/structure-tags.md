@@ -274,7 +274,7 @@ Two data points worth knowing: a launch-day test found v6's own description of a
   - Uses tags from this reference guide
   - Ensures proper song structure
 
-- **`/bitwize-music:suno-engineer`** - Technical Suno prompting (v6 family)
+- **`/bitwize-music:suno-engineer`** - Technical Suno prompting (v6.1 and the v6 family)
   - Applies section tags correctly in lyrics boxes
   - Optimizes tag placement for generation results
   - Uses this guide as reference for tag selection

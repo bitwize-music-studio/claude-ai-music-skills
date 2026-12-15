@@ -92,7 +92,7 @@ The MCP tool behind this skill reports 8 blocking gates plus 3 advisories (Style
 - **Fail if**: Empty Style Box or missing section tags
 - **Advisory (WARN, non-blocking)**: Style Box descriptor count — flags genuine bloat (>12 descriptors; trim duplicative synonym-piles). A focused ~10-descriptor box is fine — 4-7 is a starting heuristic, not a Suno rule.
 - **Advisory (WARN, non-blocking)**: Performance Cues — flags ≥2 structure tags with no per-section cues (`[Verse 1 - cold regal]`); bare tags are a common cause of flat, generic output
-- **Advisory (WARN, non-blocking)**: Generation Settings — the track's `### Generation Settings` table must record a catalog model (`v6`, `v6-wild`, `v6-mini`, `Custom: <name>`) and **Variety Off**; at any higher Variety Suno rewrites the Style Box, so the descriptor checks above are meaningless. A PASS detail also notes when Max Mode is Off on a track targeting 2:30 or longer (Suno recommends it over two minutes; 2× credits). SKIP when the section is missing — add it from `templates/track.md`.
+- **Advisory (WARN, non-blocking)**: Generation Settings — the track's `### Generation Settings` table must record a catalog model (`v6.1`, `v6.1-wild`, `v6`, `v6-wild`, `v6-mini`, `Custom: <name>`) and **Variety Off**; at any higher Variety Suno rewrites the Style Box, so the descriptor checks above are meaningless. A PASS detail also notes when Max Mode is Off on a track targeting 2:30 or longer (Suno recommends it over two minutes; 2× credits). SKIP when the section is missing — add it from `templates/track.md`.
 - **Fix**: Style Box is created by suno-engineer, which is normally auto-invoked by lyric-writer. Run `/bitwize-music:suno-engineer [track]` to create the missing Style Box.
 - **Severity**: BLOCKING
 
@@ -139,7 +139,7 @@ The MCP tool behind this skill reports 8 blocking gates plus 3 advisories (Style
 | Explicit Flag | PASS | Yes |
 | Style Prompt | PASS | "Male baritone, gritty..." |
 | Artist Names | PASS | No blocked names found |
-| Generation Settings | PASS | Model v6, Variety Off, Max Mode On |
+| Generation Settings | PASS | Model v6.1, Variety Off, Max Mode On |
 
 **Verdict**: READY FOR GENERATION
 

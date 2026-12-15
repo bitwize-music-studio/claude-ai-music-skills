@@ -623,10 +623,10 @@ class TestSettingsReadBack:
         assert result["status"] == "ok"
 
     def test_the_model_is_held_against_the_one_the_log_says_was_sent(self, song):
-        """A sketch from a MIDI score is made on v6-wild whatever the track's model is."""
-        _song_with(song, model_cell="v6-wild")
-        result = _evaluate([_clean()], settings={"model": "v6-wild"})
-        assert _check(result, "settings")["detail"] == "as asked: v6-wild"
+        """A sketch from a MIDI score is made on v6.1-wild whatever the track's model is."""
+        _song_with(song, model_cell="v6.1-wild")
+        result = _evaluate([_clean()], settings={"model": "v6.1-wild"})
+        assert _check(result, "settings")["detail"] == "as asked: v6.1-wild"
 
     @pytest.mark.parametrize("model_cell", ["default", "speech", "V5", ""])
     def test_a_log_row_that_names_no_current_model_leaves_the_track_file_as_the_reference(

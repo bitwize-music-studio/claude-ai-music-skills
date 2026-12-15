@@ -65,12 +65,12 @@ def _resolve_explicit_decision(file_text: str | None) -> tuple[bool, bool]:
 
 # Catalog model names accepted by the Generation Settings gate
 # (reference/suno/models.md). "Custom: <name>" is accepted by prefix.
-_KNOWN_MODELS = frozenset({"v6", "v6-wild", "v6-mini"})
+_KNOWN_MODELS = frozenset({"v6.1", "v6.1-wild", "v6", "v6-wild", "v6-mini"})
 _DURATION_RE = re.compile(r"(\d{1,2}):(\d{2})")
 
 
 def _is_known_model(value: str) -> bool:
-    """True for a v6-family catalog name or a non-empty ``Custom: <name>``."""
+    """True for a catalog model name or a non-empty ``Custom: <name>``."""
     v = value.strip().lower()
     if v in _KNOWN_MODELS:
         return True
@@ -257,8 +257,8 @@ def _check_pre_gen_gates_for_track(
         max_mode_val = (_extract_table_value(settings_section, "Max Mode") or "").strip()
         problems: list[str] = []
         if not _is_known_model(model_val):
-            problems.append(f"Model '{model_val or '—'}' not recognized — use v6, v6-wild, "
-                            "v6-mini or Custom: <name>")
+            problems.append(f"Model '{model_val or '—'}' not recognized — use v6.1, "
+                            "v6.1-wild, v6, v6-wild, v6-mini or Custom: <name>")
         if not _is_variety_off(variety_val):
             problems.append(f"Variety is '{variety_val or '—'}' — Suno rewrites the Style Box "
                             "at any setting above Off; set Off to use it verbatim")

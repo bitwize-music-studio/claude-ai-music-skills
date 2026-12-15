@@ -6,6 +6,7 @@ Usage:
     python -m pytest tools/shared/tests/test_config.py -v
 """
 
+import importlib.util
 import sys
 from pathlib import Path
 from unittest import mock
@@ -85,9 +86,18 @@ class TestLoadConfig:
                 load_config(required=True)
 
     def test_config_path_is_in_home_dir(self):
-        """CONFIG_PATH points to ~/.bitwize-music/config.yaml."""
+        """CONFIG_PATH points to ~/.bitwize-music/config.yaml.
+
+        conftest's _isolate_real_config points the loaded module's CONFIG_PATH
+        at a missing file for every test, so check a freshly loaded copy.
+        """
+        spec = importlib.util.spec_from_file_location(
+            "_fresh_shared_config", config_module.__file__,
+        )
+        fresh = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(fresh)
         expected = Path.home() / ".bitwize-music" / "config.yaml"
-        assert config_module.CONFIG_PATH == expected
+        assert fresh.CONFIG_PATH == expected
 
 
 class TestLoadConfigNonMapping:

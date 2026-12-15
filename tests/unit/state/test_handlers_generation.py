@@ -333,8 +333,16 @@ class TestGetGenerationRequest:
         assert "custom_model_unsupported" in _codes(result, "blocking")
         assert "model" not in result["request"]
 
-    def test_unrecognized_model_blocks(self, album):
-        album(settings={"Model": "V5"})
+    @pytest.mark.parametrize("model", ["v6.1", "V6.1-Wild", "v6", "v6-wild", "v6-mini"])
+    def test_every_catalog_model_goes_out_as_set(self, album, model):
+        album(settings={"Model": model})
+        result = _request()
+        assert result["supported"] is True
+        assert result["request"]["model"] == model.lower()
+
+    @pytest.mark.parametrize("model", ["V5", "v6.2"])
+    def test_unrecognized_model_blocks(self, album, model):
+        album(settings={"Model": model})
         result = _request()
         assert result["supported"] is False
         assert "model_unrecognized" in _codes(result, "blocking")
@@ -1506,7 +1514,7 @@ class TestMidiScore:
             "midi_upload_id": MIDI_UPLOAD,
             "description": "An instrumental that plays my melody, in this style: " + DEFAULT_STYLE,
             "instrumental": True,
-            "model": "v6-wild",
+            "model": "v6.1-wild",
         }
         assert result["needs_grant"] == []
         assert result["problems"] == []
@@ -1527,8 +1535,8 @@ class TestMidiScore:
         album(lyrics=None)
         assert _midi_request()["supported"] is True
 
-    def test_a_track_already_on_v6_wild_has_no_model_to_ignore(self, album):
-        album(settings={"Model": "v6-wild", "Max Mode": "Off", "Duration": "2:30"})
+    def test_a_track_already_on_v6_1_wild_has_no_model_to_ignore(self, album):
+        album(settings={"Model": "v6.1-wild", "Max Mode": "Off", "Duration": "2:30"})
         settings = [i["setting"] for i in _midi_request()["ignored"]]
         assert "Model" not in settings and "Max Mode" not in settings
         assert "Duration" in settings
