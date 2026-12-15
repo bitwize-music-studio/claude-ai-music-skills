@@ -714,6 +714,7 @@ from handlers.maintenance import (  # noqa: F401
 # Take-check tools
 from handlers.music_video import (  # noqa: F401
     get_music_video_plan,
+    get_sung_words,
     plan_music_video_shots,
     save_music_video,
 )

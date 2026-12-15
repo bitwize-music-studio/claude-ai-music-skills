@@ -120,6 +120,20 @@ class TestPlan:
         assert _plan(prompt=PROMPT, start_s=10, non_turbo=True)["request"]["speed"] == "standard"
         assert "speed" not in _plan(prompt=PROMPT, start_s=10)["request"]
 
+    def test_reference_images_reach_the_request(self, track):
+        request = _plan(prompt=PROMPT, start_s=10, model="video-8", reference_asset_ids=[ASSET])["request"]
+        assert request["reference_asset_ids"] == [ASSET] and request["model"] == "video-8"
+        refused = _plan(prompt=PROMPT, start_s=10, reference_asset_ids=[ASSET])
+        assert _codes(refused, "blocking") == ["request_invalid"]
+        (invalid,) = [p for p in refused["problems"] if p["code"] == "request_invalid"]
+        assert "reference_to_video" in invalid["detail"]
+
+    def test_the_album_art_on_suno_is_offered_as_a_reference(self, track):
+        assert _plan()["suno_cover"] is None
+        cover = {"id": "ast_3c9e1a52-6d0b-4f7e-9a41-2b8d5c7e0f13", "name": "album-art.png"}
+        track.state["albums"]["test-album"]["suno_cover"] = cover
+        assert _plan()["suno_cover"] == cover
+
     def test_an_instrumental_track_can_have_a_clip(self, track):
         track(suno_link=KEEPER, log_rows=(_row(1, CLIP_A, "✓"),), instrumental_fm="true",
               instrumental_table="Yes")

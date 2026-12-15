@@ -346,3 +346,97 @@ class TestBuildSequenceRequest:
     def test_a_style_that_is_not_an_object(self):
         with pytest.raises(ValueError, match="style"):
             mv.build_sequence_request(SONG, "T", _shots(), style="watercolour")
+
+
+# ===========================================================================
+# sung_words — the words sung in each shot, from audio-lyrics-alignment
+# ===========================================================================
+
+
+def _w(word, start, end, success=True):
+    return {"word": word, "start_s": start, "end_s": end, "success": success, "p_align": 1}
+
+
+# Suno's audio-lyrics-alignment for the plugin's test song, as Suno answered
+# it (its first two sung lines are missing: Suno's own alignment gap).
+# Words come in pieces: "ya" "w" "ning" is one word, and so is ", there" "'" "s".
+ALIGNED = [
+    _w("Every", 6.736, 6.989), _w(" little", 6.989, 7.68), _w(" plan", 7.698, 10.96),
+    _w(" I made", 21.983, 22.383), _w(" is", 22.393, 22.714), _w(" ya", 22.714, 22.878),
+    _w("w", 22.878, 23.664), _w("ning", 23.664, 24.015), _w("\nWaiting", 25.178, 25.697),
+    _w(" for", 25.697, 25.937), _w(" the", 26.063, 26.291), _w(" day", 26.291, 26.738),
+    _w(" to", 26.906, 27.116), _w(" hold", 27.198, 27.548), _w(" still", 27.564, 27.964),
+    _w("\n\nSlow", 29.474, 30.232), _w(" down", 30.27, 30.59), _w(", slow", 30.83, 31.351),
+    _w(" down", 31.407, 31.727), _w(", let", 32.154, 32.453), _w(" the", 32.454, 32.694),
+    _w(" hour", 32.704, 33.949), _w(" unfold", 33.949, 34.429), _w("\nSlow", 34.671, 35.271),
+    _w(" down", 35.321, 35.641), _w(", slow", 35.873, 36.397), _w(" down", 36.449, 36.769),
+    _w(", there", 38.832, 38.832), _w("'", 38.832, 38.933), _w("s", 38.949, 38.998),
+    _w(" a", 38.998, 39.133), _w(" light", 39.133, 39.751), _w(" to", 39.771, 40.114),
+    _w(" hold", 40.318, 40.836), _w("\n\nSlow", 44.756, 45.439), _w(" down\n\n", 45.484, 45.804),
+]
+
+
+def _shot(start, end, **extra):
+    return {"start_s": start, "duration_s": round(end - start, 2), **extra}
+
+
+class TestSungWords:
+    def test_the_words_sung_in_each_shot(self):
+        got = mv.sung_words([_shot(5, 12), _shot(21, 29), _shot(38, 41)], ALIGNED)
+        assert [shot["sung"] for shot in got] == [
+            "Every little plan",
+            "I made is yawning Waiting for the day to hold still",
+            "there's a light to hold",
+        ]
+        assert all(shot["singing"] for shot in got)
+
+    def test_a_shot_with_no_words_in_it_or_just_before_sings_nothing(self):
+        """Suno: lip_sync false where no words are sung in the shot or the 4 seconds before it."""
+        quiet, after_the_hold, too_soon = mv.sung_words(
+            [_shot(0, 5), _shot(15, 21), _shot(12, 21)], ALIGNED,
+        )
+        assert (quiet["sung"], quiet["singing"]) == ("", False)
+        assert (after_the_hold["sung"], after_the_hold["singing"]) == ("", False)
+        # "plan" is held until 10.96 s, within the 4 seconds before 12.
+        assert (too_soon["sung"], too_soon["singing"]) == ("", True)
+
+    def test_a_word_held_across_a_cut_is_sung_in_both_shots(self):
+        before, after = mv.sung_words([_shot(5, 9), _shot(9, 15)], ALIGNED)
+        assert before["sung"] == "Every little plan"
+        assert after["sung"] == "plan"
+
+    def test_a_shot_keeps_its_id_and_may_give_its_place_as_song_start(self):
+        (shot,) = mv.sung_words(
+            [{"shot_id": "shot_3", "song_start_s": 29.0, "duration_s": 6.0}], ALIGNED,
+        )
+        assert shot["shot_id"] == "shot_3"
+        assert (shot["start_s"], shot["duration_s"]) == (29.0, 6.0)
+        assert shot["sung"] == "Slow down, slow down, let the hour unfold Slow"
+
+    def test_quote_marks_are_left_out(self):
+        """Quoted words in a video prompt get drawn as text."""
+        words = [_w('"Hold', 1.0, 1.5), _w(" on”", 1.5, 2.0), _w(" “now\"", 2.0, 2.5)]
+        (shot,) = mv.sung_words([_shot(0, 5)], words)
+        assert shot["sung"] == "Hold on now"
+
+    def test_words_suno_could_not_place_are_counted(self):
+        words = [_w("Here", 1.0, 1.5), _w(" we", 1.5, 2.0, success=False), _w(" go", 2.0, 2.5)]
+        (shot,) = mv.sung_words([_shot(0, 5)], words)
+        assert (shot["sung"], shot["unplaced"]) == ("Here we go", 1)
+
+    def test_an_instrumental_has_no_words(self):
+        (shot,) = mv.sung_words([_shot(0, 5)], [])
+        assert (shot["sung"], shot["singing"], shot["unplaced"]) == ("", False, 0)
+
+    @pytest.mark.parametrize(("shots", "words"), [
+        ([{"duration_s": 5}], ALIGNED),
+        ([{"start_s": 0, "duration_s": 0}], ALIGNED),
+        ([{"start_s": -1, "duration_s": 5}], ALIGNED),
+        ("shots", ALIGNED),
+        ([_shot(0, 5)], [{"word": "x"}]),
+        ([_shot(0, 5)], [{"word": "x", "start_s": "1", "end_s": 2}]),
+        ([_shot(0, 5)], "words"),
+    ])
+    def test_what_is_not_a_shot_or_a_word_is_refused(self, shots, words):
+        with pytest.raises(ValueError):
+            mv.sung_words(shots, words)

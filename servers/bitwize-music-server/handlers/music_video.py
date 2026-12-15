@@ -358,8 +358,51 @@ async def save_music_video(
     })
 
 
+async def get_sung_words(shots: list[dict[str, Any]], words: list[dict[str, Any]]) -> str:
+    """The words sung in each shot of a video, from Suno's audio-lyrics-alignment. Free.
+
+    For a clip where someone sings on screen, Suno asks for the words sung in
+    it in the prompt (without quote marks), and for lip_sync false where no
+    word is sung in the shot or the 4 seconds before it. This works both out.
+    A word held across a cut belongs to both shots. Suno's alignment can miss
+    whole lines, so show the user the words before they go into a prompt.
+    Nothing is sent anywhere.
+
+    Args:
+        shots: Where each shot plays in the song: [{shot_id?, song_start_s
+            (or start_s), duration_s}], from sequence-get or
+            plan_music_video_shots; a promo clip is one shot
+        words: The `words` of a `complete` audio-lyrics-alignment answer,
+            each {word, start_s, end_s, success?} as Suno gives them
+
+    Returns:
+        JSON with shots ([{shot_id?, start_s, duration_s, sung, singing,
+        unplaced}] in order: sung is the words as text, singing false means
+        send lip_sync false, unplaced counts words Suno could not place),
+        no_singing (the shot_ids, or the shot numbers, to send lip_sync false
+        for) and note; or {error}
+    """
+    try:
+        found = mv.sung_words(shots, words)
+    except ValueError as exc:
+        return _safe_json({"error": str(exc)})
+    return _safe_json({
+        "shots": found,
+        "no_singing": [
+            shot.get("shot_id", number)
+            for number, shot in enumerate(found, start=1) if not shot["singing"]
+        ],
+        "note": (
+            "Suno's alignment can leave lines out or misplace them: check each shot's words "
+            "against the lyrics before they go into a prompt, and leave out any famous name, "
+            "brand, or explicit, violent or drug word."
+        ),
+    })
+
+
 def register(mcp: Any) -> None:
     """Register the music-video tools with the MCP server."""
     mcp.tool()(get_music_video_plan)
     mcp.tool()(plan_music_video_shots)
     mcp.tool()(save_music_video)
+    mcp.tool()(get_sung_words)

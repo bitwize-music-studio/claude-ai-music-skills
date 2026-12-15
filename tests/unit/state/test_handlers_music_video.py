@@ -339,9 +339,39 @@ class TestSave:
         assert suno.calls["download"] == []
 
 
+class TestGetSungWords:
+    WORDS = [
+        {"word": "Every", "start_s": 6.736, "end_s": 6.989, "success": True, "p_align": 1},
+        {"word": " little", "start_s": 6.989, "end_s": 7.68, "success": True, "p_align": 1},
+        {"word": " plan", "start_s": 7.698, "end_s": 10.96, "success": True, "p_align": 1},
+    ]
+
+    def _sung(self, shots, words=None):
+        return json.loads(_run(handler.get_sung_words(shots, self.WORDS if words is None else words)))
+
+    def test_each_shot_gets_its_words_and_whether_anyone_sings(self):
+        result = self._sung([
+            {"shot_id": "shot_1", "song_start_s": 0, "duration_s": 2.5},
+            {"shot_id": "shot_2", "song_start_s": 5, "duration_s": 7},
+        ])
+        first, second = result["shots"]
+        assert (first["shot_id"], first["sung"], first["singing"]) == ("shot_1", "", False)
+        assert (second["shot_id"], second["sung"], second["singing"]) == ("shot_2", "Every little plan", True)
+        assert result["no_singing"] == ["shot_1"]
+        assert "check" in result["note"]
+
+    def test_shots_without_ids_are_named_by_number(self):
+        result = self._sung([{"start_s": 0, "duration_s": 2.5}, {"start_s": 5, "duration_s": 7}])
+        assert result["no_singing"] == [1]
+
+    def test_what_cannot_be_read_is_an_error(self):
+        assert "error" in self._sung([{"duration_s": 5}])
+        assert "error" in self._sung([{"start_s": 0, "duration_s": 5}], words="nope")
+
+
 class TestTheyAreRegisteredTools:
     @pytest.mark.parametrize("name", [
-        "get_music_video_plan", "plan_music_video_shots", "save_music_video",
+        "get_music_video_plan", "plan_music_video_shots", "save_music_video", "get_sung_words",
     ])
     def test_the_server_exposes_it(self, name):
         assert callable(getattr(server, name, None))

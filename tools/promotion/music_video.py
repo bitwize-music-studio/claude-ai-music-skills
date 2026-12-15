@@ -227,6 +227,110 @@ def billed_seconds(shots: list[dict[str, Any]], shortest_clip_s: int = MIN_CLIP_
     )
 
 
+# Suno: send lip_sync false where no words are sung in the shot or the 4 seconds before it.
+SINGING_LEAD_S = 4.0
+# A word that reaches into a shot by less than this is a timing edge, not singing.
+_OVERLAP_S = 0.05
+_QUOTES_RE = re.compile(r'["\u201c\u201d\u201e\u00ab\u00bb]')
+
+
+def _aligned_words(words: Any) -> list[tuple[str, float, float, bool]]:
+    """Suno's word pieces as whole words: ``(text, start_s, end_s, placed)``.
+
+    audio-lyrics-alignment answers in pieces that carry their own spaces and
+    line breaks, and a word can come in several ("ya", "w", "ning"). The pieces
+    are joined into the sung text, which is split on whitespace. A word starts
+    when its first letter or digit is sung and ends when its last one is, so
+    punctuation leaning on a word does not stretch it.
+    """
+    if not isinstance(words, list):
+        raise ValueError("The words have to be the `words` list from audio-lyrics-alignment")
+    text: list[str] = []
+    owner: list[int] = []
+    for index, piece in enumerate(words):
+        if (
+            not isinstance(piece, dict) or not isinstance(piece.get("word"), str)
+            or not _number(piece.get("start_s")) or not _number(piece.get("end_s"))
+        ):
+            raise ValueError(
+                f"Word {index + 1} is not {{word, start_s, end_s}} as audio-lyrics-alignment "
+                f"gives it: {piece!r}",
+            )
+        text.append(piece["word"])
+        owner.extend([index] * len(piece["word"]))
+    joined = "".join(text)
+    found: list[tuple[str, float, float, bool]] = []
+    for match in re.finditer(r"\S+", joined):
+        span = range(match.start(), match.end())
+        letters = [at for at in span if joined[at].isalnum()]
+        word = _QUOTES_RE.sub("", match.group())
+        if not letters or not word:
+            continue
+        first, last = words[owner[letters[0]]], words[owner[letters[-1]]]
+        placed = all(words[owner[at]].get("success") is not False for at in span)
+        found.append((word, float(first["start_s"]), float(last["end_s"]), placed))
+    return found
+
+
+def sung_words(shots: Any, words: Any) -> list[dict[str, Any]]:
+    """The words sung in each shot, from Suno's audio-lyrics-alignment.
+
+    Suno asks for them in a clip's prompt where someone sings on screen (mouths
+    follow the vocal more closely), and for ``lip_sync: false`` where no word is
+    sung in the shot or the 4 seconds before it. A word belongs to every shot
+    it is sung in, so one held across a cut is in both. Suno's alignment can
+    miss whole lines (measured), so the result is a suggestion for the user to
+    check, not a transcript.
+
+    Args:
+        shots: ``[{start_s or song_start_s, duration_s, shot_id?}]``: where in
+            the song each shot plays.
+        words: The ``words`` of a ``complete`` audio-lyrics-alignment answer.
+
+    Returns:
+        One ``{"shot_id"?, "start_s", "duration_s", "sung", "singing",
+        "unplaced"}`` per shot, in order. ``sung`` is the words as text with
+        quote marks left out; ``singing`` is false where no word is sung in
+        the shot or the 4 seconds before it; ``unplaced`` counts the words
+        Suno could not place, whose times are guessed from their neighbours.
+
+    Raises:
+        ValueError: a shot or a word that is not one.
+    """
+    if not isinstance(shots, list):
+        raise ValueError("The shots have to be a list of {start_s, duration_s}")
+    aligned = _aligned_words(words)
+    result: list[dict[str, Any]] = []
+    for number, shot in enumerate(shots, start=1):
+        start = shot.get("start_s", shot.get("song_start_s")) if isinstance(shot, dict) else None
+        length = shot.get("duration_s") if isinstance(shot, dict) else None
+        if not _number(start) or start < 0 or not _number(length) or length <= 0:
+            raise ValueError(
+                f"Shot {number} needs where it starts in the song (start_s or song_start_s) "
+                f"and a duration_s, not {shot!r}",
+            )
+        end = float(start) + float(length)
+        inside = [
+            (word, placed) for word, w_start, w_end, placed in aligned
+            if start <= w_start < end or min(w_end, end) - max(w_start, start) > _OVERLAP_S
+        ]
+        singing = bool(inside) or any(
+            w_end > start - SINGING_LEAD_S and w_start < end for _, w_start, w_end, _ in aligned
+        )
+        entry: dict[str, Any] = {}
+        if isinstance(shot, dict) and shot.get("shot_id"):
+            entry["shot_id"] = shot["shot_id"]
+        entry.update({
+            "start_s": float(start),
+            "duration_s": float(length),
+            "sung": " ".join(word for word, _ in inside),
+            "singing": singing,
+            "unplaced": sum(1 for _, placed in inside if not placed),
+        })
+        result.append(entry)
+    return result
+
+
 def _named(entries: Any, kind: str) -> list[dict[str, Any]]:
     """Characters or sets as sequence-create takes them: a name and 1 to 3 images each."""
     if not isinstance(entries, list):

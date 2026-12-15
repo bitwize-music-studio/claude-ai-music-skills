@@ -40,6 +40,14 @@ def _output(audio_dir: Path, track_slug: str) -> Path:
     return audio_dir / CLIPS_DIR / f"{track_slug}_suno.mp4"
 
 
+def _suno_cover(album: dict[str, Any]) -> dict[str, str] | None:
+    """The album art as an image on Suno (suno_cover), ``{"id", "name"}``, or None."""
+    cover = album.get("suno_cover")
+    if not isinstance(cover, dict) or not cover.get("id"):
+        return None
+    return {"id": str(cover["id"]), "name": str(cover.get("name") or "")}
+
+
 async def get_promo_clip_plan(
     album_slug: str,
     track_slug: str,
@@ -52,6 +60,7 @@ async def get_promo_clip_plan(
     song_duration_s: float = 0.0,
     singing: bool = True,
     non_turbo: bool = False,
+    reference_asset_ids: list[str] | None = None,
 ) -> str:
     """Say how a generated promo clip for a track will be made, and build the request. Free.
 
@@ -81,11 +90,17 @@ async def get_promo_clip_plan(
         singing: False asks that no one on screen sing or mouth the words
         non_turbo: True asks for Non Turbo (speed: standard): 50% cheaper on
             video-1 and video-2 and slower. Only when the user asks for it
+        reference_asset_ids: Up to 9 images on Suno (ast_ ids) for the clip to
+            be made from, cited in the prompt as "Image 1", "Image 2"; such as
+            the album art's (suno_cover below). Needs `model` named, one whose
+            tasks in visuals-models include reference_to_video (video-8), and
+            no first frame
 
     Returns:
         JSON with {found, album_slug, track_slug, title, song: {clip_id,
         source} | null, aspect, model, duration_s, cover (the album's cover
-        file, or null), master: {path} | null, output: {path, exists}, request
+        file, or null), suno_cover ({id, name}: the album art as an image on
+        Suno, usable as a reference image, or null), master: {path} | null, output: {path, exists}, request
         (the arguments for video-create, once the prompt and the passage are
         given, else null), ffmpeg, ready, problems: [{code, severity:
         blocking|warning, detail}]}. `ready` is false while any problem is
@@ -143,10 +158,10 @@ async def get_promo_clip_plan(
             clip_id or _NO_SONG,
             prompt if have_prompt else "-",
             start_s if have_start else 0.0,
-            duration_s, shape, named_model,
+            duration_s, shape, model,
             song_duration_s=song_duration_s if song_duration_s > 0 else None,
             first_frame_asset_id=first_frame_asset_id, singing=singing,
-            non_turbo=non_turbo,
+            non_turbo=non_turbo, reference_asset_ids=reference_asset_ids,
         )
         if clip_id and have_prompt and have_start:
             request = built
@@ -164,6 +179,7 @@ async def get_promo_clip_plan(
         "model": named_model,
         "duration_s": duration_s,
         "cover": str(cover) if cover else None,
+        "suno_cover": _suno_cover(ctx["album"]),
         "master": {"path": master} if master else None,
         "output": {"path": str(output), "exists": output.is_file()},
         "request": request,

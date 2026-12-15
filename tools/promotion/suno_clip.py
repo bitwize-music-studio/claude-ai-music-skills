@@ -34,6 +34,9 @@ DEFAULT_ASPECT = "9:16"
 # Suno's Fast model, the cheapest a second. Never left for Suno to choose.
 DEFAULT_MODEL = "video-1"
 
+# video-create's reference_asset_ids: at most 9 images, cited as Image 1, Image 2, ...
+MAX_REFERENCES = 9
+
 # How far the master's length may be from the take's and still share its timeline.
 MASTER_TOLERANCE_S = lv.MASTER_TOLERANCE_S
 
@@ -104,6 +107,7 @@ def build_request(
     first_frame_asset_id: str = "",
     singing: bool = True,
     non_turbo: bool = False,
+    reference_asset_ids: list[str] | None = None,
 ) -> dict[str, Any]:
     """The arguments for Suno's ``video-create``: a clip for a passage of a song.
 
@@ -124,6 +128,11 @@ def build_request(
             with ``standard_discount_percent`` in visuals-models (50% on video-1
             and video-2) and slower, as it renders on spare capacity. Only when
             the user asks for it.
+        reference_asset_ids: Up to 9 images on Suno for the clip to be made
+            from, keeping their people, objects or style; the prompt cites
+            them as "Image 1", "Image 2" in this order. Needs *model* named, one
+            whose ``tasks`` in visuals-models include ``reference_to_video``
+            (such as video-8), and no first frame.
 
     Raises:
         ValueError: an argument Suno would refuse, or a passage that runs past
@@ -161,7 +170,36 @@ def build_request(
         request["lip_sync"] = False
     if non_turbo:
         request["speed"] = "standard"
+    references = _references(reference_asset_ids)
+    if references:
+        if not (isinstance(model, str) and model.strip()):
+            raise ValueError(
+                "Reference images need a video model whose tasks include reference_to_video "
+                "in visuals-models, such as video-8: name it",
+            )
+        if frame:
+            raise ValueError("Reference images and a first frame don't go together: choose one")
+        request["reference_asset_ids"] = references
     return request
+
+
+def _references(value: Any) -> list[str]:
+    """``reference_asset_ids`` as video-create takes them; empty when none are given."""
+    if value is None:
+        return []
+    if not isinstance(value, list):
+        raise ValueError("The reference images have to be a list of asset ids")
+    if len(value) > MAX_REFERENCES:
+        raise ValueError(f"A clip takes at most {MAX_REFERENCES} reference images, not {len(value)}")
+    ids: list[str] = []
+    for item in value:
+        asset = item.strip() if isinstance(item, str) else ""
+        if not _ASSET_ID_RE.fullmatch(asset):
+            raise ValueError(f"'{item}' is not an asset id from Suno")
+        if asset in ids:
+            raise ValueError(f"'{asset}' is in the reference images twice")
+        ids.append(asset)
+    return ids
 
 
 def finish_clip(

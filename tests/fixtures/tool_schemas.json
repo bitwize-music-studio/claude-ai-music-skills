@@ -2448,6 +2448,21 @@
           "title": "Prompt",
           "type": "string"
         },
+        "reference_asset_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reference Asset Ids"
+        },
         "singing": {
           "default": true,
           "title": "Singing",
@@ -2733,6 +2748,48 @@
         "result"
       ],
       "title": "get_streaming_urlsOutput",
+      "type": "object"
+    }
+  },
+  {
+    "inputSchema": {
+      "properties": {
+        "shots": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Shots",
+          "type": "array"
+        },
+        "words": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Words",
+          "type": "array"
+        }
+      },
+      "required": [
+        "shots",
+        "words"
+      ],
+      "title": "get_sung_wordsArguments",
+      "type": "object"
+    },
+    "name": "get_sung_words",
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "title": "get_sung_wordsOutput",
       "type": "object"
     }
   },
