@@ -44,6 +44,8 @@ MASTER_TOLERANCE_S = lv.MASTER_TOLERANCE_S
 _END_SLACK_S = 0.05
 
 _MODEL_RE = re.compile(r"video-[a-z0-9][a-z0-9.-]{0,30}")
+# A model's `resolutions` in visuals-models read 480p, 720p, 1080p.
+_RESOLUTION_RE = re.compile(r"\d{3,4}p")
 _SONG_ID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 _ASSET_ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_:-]{3,79}")
 
@@ -108,6 +110,7 @@ def build_request(
     singing: bool = True,
     non_turbo: bool = False,
     reference_asset_ids: list[str] | None = None,
+    resolution: str = "",
 ) -> dict[str, Any]:
     """The arguments for Suno's ``video-create``: a clip for a passage of a song.
 
@@ -133,6 +136,10 @@ def build_request(
             them as "Image 1", "Image 2" in this order. Needs *model* named, one
             whose ``tasks`` in visuals-models include ``reference_to_video``
             (such as video-8), and no first frame.
+        resolution: One of the model's ``resolutions`` in visuals-models, such
+            as 480p, for a model that makes several. Sent only when given:
+            left out, the model's own default applies, which can be dearer
+            (720p on video-8, twice the price of its 480p).
 
     Raises:
         ValueError: an argument Suno would refuse, or a passage that runs past
@@ -170,6 +177,14 @@ def build_request(
         request["lip_sync"] = False
     if non_turbo:
         request["speed"] = "standard"
+    if resolution != "":
+        chosen = resolution.strip().lower() if isinstance(resolution, str) else ""
+        if not _RESOLUTION_RE.fullmatch(chosen):
+            raise ValueError(
+                f"'{resolution}' is not a resolution such as 480p, 720p or 1080p; use one of "
+                "the model's resolutions in visuals-models",
+            )
+        request["resolution"] = chosen
     references = _references(reference_asset_ids)
     if references:
         if not (isinstance(model, str) and model.strip()):

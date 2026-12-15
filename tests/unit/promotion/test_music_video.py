@@ -450,6 +450,15 @@ class TestSungWords:
         assert (shot["start_s"], shot["duration_s"]) == (29.0, 6.0)
         assert shot["sung"] == "Slow down, slow down, let the hour unfold Slow"
 
+    def test_where_a_shot_plays_in_the_song_wins_over_where_it_sits_in_the_cut(self):
+        """A Sequence shot carries both: start_s is its place in the cut, song_start_s its place
+        in the song. They part once a shot is moved or trimmed, and the words are timed to the song."""
+        (shot,) = mv.sung_words(
+            [{"shot_id": "shot_2", "start_s": 0.0, "song_start_s": 29.0, "duration_s": 6.0}], ALIGNED,
+        )
+        assert shot["start_s"] == 29.0
+        assert shot["sung"] == "Slow down, slow down, let the hour unfold Slow"
+
     def test_quote_marks_are_left_out(self):
         """Quoted words in a video prompt get drawn as text."""
         words = [_w('"Hold', 1.0, 1.5), _w(" on”", 1.5, 2.0), _w(" “now\"", 2.0, 2.5)]

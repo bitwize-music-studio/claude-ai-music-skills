@@ -128,6 +128,19 @@ class TestBuildRequest:
         with pytest.raises(ValueError):
             _request(reference_asset_ids=refs, model="video-8")
 
+    def test_a_resolution_is_sent_only_when_one_is_chosen(self):
+        """The models added in 2026-12 make several resolutions each; left out, the model's own
+        default applies (720p on video-8, twice the price of its 480p)."""
+        request = _request(model="video-8", resolution="480p")
+        assert request["resolution"] == "480p"
+        assert "resolution" not in _request()
+        assert _request(model="video-8", resolution=" 1080P ")["resolution"] == "1080p"
+
+    @pytest.mark.parametrize("bad", ["480", "hd", "4k", "480p; rm", 720, True])
+    def test_a_resolution_that_is_not_one_is_refused(self, bad):
+        with pytest.raises(ValueError, match="resolution"):
+            _request(model="video-8", resolution=bad)
+
     def test_non_turbo_is_sent_only_when_asked_for(self):
         """speed: standard is Non Turbo: half price on video-1 and video-2, rendered on spare capacity."""
         assert _request(non_turbo=True)["speed"] == "standard"

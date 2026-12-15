@@ -31,7 +31,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from handlers import _shared
+from handlers import _shared, suno_release
 from handlers._shared import (
     _album_dir,
     _extract_code_block,
@@ -524,6 +524,10 @@ async def import_album_art(album_slug: str, source_path: str, replace: bool = Fa
     Only import the image the user picked. An existing cover is kept unless
     replace is true.
 
+    A Suno image recorded as the album's cover (suno_cover) is forgotten, since
+    it belonged to the cover this one replaces: when the new art came from
+    Suno too, record it again with set_album_suno_cover.
+
     Args:
         album_slug: Album slug (e.g., "my-album")
         source_path: The image to use: a path, or the bare file name of a
@@ -532,7 +536,7 @@ async def import_album_art(album_slug: str, source_path: str, replace: bool = Fa
 
     Returns:
         JSON with {found, imported, album_png, content_art, size, source_size,
-        enlarged} or {found, imported: false, error}
+        enlarged, suno_cover_cleared} or {found, imported: false, error}
     """
     normalized, album, error = _find_album_or_error(album_slug)
     if error:
@@ -575,6 +579,8 @@ async def import_album_art(album_slug: str, source_path: str, replace: bool = Fa
         return refused(f"Could not write the cover: {exc}")
 
     logger.info("Imported album art for '%s' from %s", normalized, source)
+    # The cover changed, so the Suno image recorded for the old one no longer holds.
+    cleared = suno_release.clear_album_suno_cover(normalized)
     return _safe_json({
         "found": True,
         "album_slug": normalized,
@@ -582,6 +588,7 @@ async def import_album_art(album_slug: str, source_path: str, replace: bool = Fa
         "album_png": str(paths["album_png"]),
         "content_art": str(paths["content_art"]),
         **info,
+        "suno_cover_cleared": cleared,
     })
 
 

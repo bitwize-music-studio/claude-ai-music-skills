@@ -61,6 +61,7 @@ async def get_promo_clip_plan(
     singing: bool = True,
     non_turbo: bool = False,
     reference_asset_ids: list[str] | None = None,
+    resolution: str = "",
 ) -> str:
     """Say how a generated promo clip for a track will be made, and build the request. Free.
 
@@ -95,6 +96,9 @@ async def get_promo_clip_plan(
             the album art's (suno_cover below). Needs `model` named, one whose
             tasks in visuals-models include reference_to_video (video-8), and
             no first frame
+        resolution: One of the model's resolutions in visuals-models, such as
+            480p, for a model that makes several (video-8, video-9, video-11).
+            Left out, the model's own default applies, which can be dearer
 
     Returns:
         JSON with {found, album_slug, track_slug, title, song: {clip_id,
@@ -162,6 +166,7 @@ async def get_promo_clip_plan(
             song_duration_s=song_duration_s if song_duration_s > 0 else None,
             first_frame_asset_id=first_frame_asset_id, singing=singing,
             non_turbo=non_turbo, reference_asset_ids=reference_asset_ids,
+            resolution=resolution,
         )
         if clip_id and have_prompt and have_start:
             request = built

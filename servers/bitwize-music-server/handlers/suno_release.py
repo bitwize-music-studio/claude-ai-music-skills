@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from handlers._shared import _find_album_or_error, _safe_json
-from handlers.generation import keeper_clip, record_album_ref
+from handlers.generation import clear_album_ref, keeper_clip, record_album_ref
 
 logger = logging.getLogger(__name__)
 
@@ -62,8 +62,9 @@ async def get_suno_release_plan(album_slug: str) -> str:
     Returns:
         JSON with found, album_slug, album_title, album_status,
         playlist ({id, name, url} when one is recorded, else null),
-        cover ({id, name}: the album art as an image on Suno, the ast_ id
-        audio-edit takes as cover_image_id, when one is recorded, else null),
+        cover ({id, name, url}: the album art as an image on Suno, the ast_
+        id audio-edit takes as cover_image_id, with its page on suno.com for
+        the user to look at, when one is recorded, else null),
         suggested_name (the album title, or the slug while the title is the
         template's placeholder), keepers ([{track_slug, title, clip_id, url}]
         in track order), clip_ids (the same ids, in order), batches (those ids
@@ -154,12 +155,28 @@ async def set_album_playlist(album_slug: str, playlist_id: str, name: str) -> st
     })
 
 
+def _cover_url(asset_id: str) -> str:
+    """An image's page on suno.com (the `suno_url` Suno's Visuals tools give it)."""
+    return f"https://suno.com/visual/{asset_id}"
+
+
 def _album_cover(album: dict[str, Any]) -> dict[str, str] | None:
-    """The album art's recorded Suno image, ``{"id", "name"}``, or None."""
+    """The album art's recorded Suno image, ``{"id", "name", "url"}``, or None."""
     cover = album.get(_COVER_KEY)
     if not isinstance(cover, dict) or not cover.get("id"):
         return None
-    return {"id": str(cover["id"]), "name": str(cover.get("name") or "")}
+    asset_id = str(cover["id"])
+    return {"id": asset_id, "name": str(cover.get("name") or ""), "url": _cover_url(asset_id)}
+
+
+def clear_album_suno_cover(album_slug: str) -> bool:
+    """Forget the Suno image recorded as an album's cover. For when the cover is replaced.
+
+    import_album_art calls it: the recorded image belonged to the cover that was
+    there before, and set as the songs' cover on suno.com it would be the wrong
+    picture. True when there was one to forget.
+    """
+    return clear_album_ref(album_slug, key=_COVER_KEY, comment=_COVER_COMMENT)
 
 
 async def set_album_suno_cover(album_slug: str, asset_id: str, name: str) -> str:
@@ -169,7 +186,8 @@ async def set_album_suno_cover(album_slug: str, asset_id: str, name: str) -> str
     comments) and refreshes the state cache. get_suno_release_plan then reports
     it as `cover`, and /bitwize-music:release-director can set it as each
     keeper's cover on suno.com with audio-edit, when the user asks. Nothing is
-    sent to Suno here.
+    sent to Suno here. Call it after import_album_art, which forgets the image
+    recorded for the cover it replaces.
 
     Args:
         album_slug: Album slug
@@ -179,7 +197,7 @@ async def set_album_suno_cover(album_slug: str, asset_id: str, name: str) -> str
             it was saved as)
 
     Returns:
-        JSON with updated, path and cover ({id, name}), or an error
+        JSON with updated, path and cover ({id, name, url}), or an error
     """
     recorded, error = record_album_ref(
         album_slug, asset_id, name,
@@ -188,7 +206,11 @@ async def set_album_suno_cover(album_slug: str, asset_id: str, name: str) -> str
     if error:
         return error
     assert recorded is not None
-    return _safe_json({"updated": True, "path": recorded["path"], "cover": recorded["ref"]})
+    ref = recorded["ref"]
+    return _safe_json({
+        "updated": True, "path": recorded["path"],
+        "cover": {**ref, "url": _cover_url(ref["id"])},
+    })
 
 
 def register(mcp: Any) -> None:

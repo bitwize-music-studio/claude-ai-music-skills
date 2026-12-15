@@ -9,6 +9,7 @@ allowed-tools:
   - bitwize-music-mcp
   - mcp__suno__account-usage
   - mcp__suno__audio-download
+  - mcp__suno__audio-lyrics-alignment
   - mcp__suno__audio-retrieve
   - mcp__suno__video-assemble
   - mcp__suno__visuals-download
@@ -65,7 +66,7 @@ Call `get_lyric_video_plan(album_slug, track_slug, shape)`, with `asset_id` as w
 
 ## Step 2: Check the Suno Server
 
-Find `video-assemble`, `visuals-wait`, `visuals-download`, `audio-retrieve`, `audio-download` and `account-usage` on a connected MCP server, and load their definitions. Without `--asset`, find `visuals-upload-create` and `visuals-upload-complete` too.
+Find `video-assemble`, `visuals-wait`, `visuals-download`, `audio-retrieve`, `audio-download`, `audio-lyrics-alignment` and `account-usage` on a connected MCP server, and load their definitions. Without `--asset`, find `visuals-upload-create` and `visuals-upload-complete` too.
 
 Not there → say so and stop. Either Suno's server is not connected (the setup command is in the reference doc), or this session started before Suno added the tools and needs a restart.
 
@@ -85,6 +86,14 @@ Call `account-usage` and keep the three balances: `credits_remaining`, `download
    | Any other refusal (`quota_exhausted`, `daily_limit_exceeded`, `no_permission`, …) | Report it and stop. Do not retry |
 
    A keeper whose WAV was downloaded from Suno for a download credit is already unlocked. One exported through Suno Studio is not.
+3. Make sure Suno has timed the words, which is what the video burns in: `audio-lyrics-alignment(id: <song.clip_id>)`. Free. Suno's own guide says a video asked for lyrics can come out with none when the song's lyrics were never timed, and that reading the timings starts that work, as opening the lyrics on suno.com does. Not measured here.
+
+   | Answer | Do |
+   |--------|-----|
+   | `status: "complete"` | Go on |
+   | `status: "processing"` | Suno is timing the words now: a take made in the last ten minutes, or an older song timed on this first read, which can take ten minutes. Say so, and ask: wait and run this skill again in a few minutes, or render now knowing the words may be missing |
+   | `status: "unavailable"` | Suno has no timings for this take, so the video may show no words. Say so and ask whether to render anyway |
+   | The tool is not there, or the call fails | Carry on: this check is a courtesy, not a gate |
 
 ## Step 4: The Picture
 
@@ -150,7 +159,7 @@ LYRIC VIDEO — [NN] [Title]
 - **Spent**: if a balance moved, say which one and by how much. Never say "nothing" without having compared.
 - **Editor** is the `editor_url` from Step 5, where the user can open the cut on suno.com.
 
-Tell the user once: watch it through before publishing. The words and their timing are Suno's reading of the take, not the track file's Lyrics Box. Every sung line was shown on the takes tested, but nothing here checks the picture.
+Tell the user once: watch it through before publishing. The words and their timing are Suno's reading of the take, not the track file's Lyrics Box. Every sung line was shown on the takes tested, but nothing here checks the picture. If the video shows no words at all, Suno had not timed the take's lyrics when it rendered: once `audio-lyrics-alignment` reads `complete` (Step 3), run this skill again with `replace`. The new render needs a new idempotency key, and it leaves a second Sequence in the Suno library.
 
 ## Remember
 

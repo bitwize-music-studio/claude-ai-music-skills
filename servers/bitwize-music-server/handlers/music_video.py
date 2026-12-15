@@ -228,8 +228,10 @@ async def plan_music_video_shots(
 
     Returns:
         JSON with {shots: [{number, start_s, duration_s, section, billed_s}],
-        shot_count, total_s, billed_seconds, and with credits_per_second also
-        estimate_credits and estimate_note} or {error}
+        shot_count, total_s, billed_seconds, last_shot_note (only when the
+        last shot could not be made whole seconds, so it can't hold a clip),
+        and with credits_per_second also estimate_credits and estimate_note}
+        or {error}
     """
     try:
         shots = mv.plan_shots(
@@ -257,6 +259,13 @@ async def plan_music_video_shots(
         "total_s": round(sum(shot["duration_s"] for shot in shots), 2),
         "billed_seconds": mv.billed_seconds(shots, shortest),
     }
+    last_s = float(shots[-1]["duration_s"])
+    if not last_s.is_integer():
+        result["last_shot_note"] = (
+            f"The last shot is {last_s:g} s and could not be made a whole number of seconds. A "
+            "clip runs whole seconds and can't run past the song's end, so this shot can't "
+            "hold a clip as it is: keep it a still, or plan again allowing longer shots."
+        )
     if (
         isinstance(credits_per_second, (int, float)) and not isinstance(credits_per_second, bool)
         and math.isfinite(credits_per_second) and credits_per_second > 0
@@ -371,7 +380,9 @@ async def get_sung_words(shots: list[dict[str, Any]], words: list[dict[str, Any]
     Args:
         shots: Where each shot plays in the song: [{shot_id?, song_start_s
             (or start_s), duration_s}], from sequence-get or
-            plan_music_video_shots; a promo clip is one shot
+            plan_music_video_shots; a promo clip is one shot. A Sequence
+            shot's song_start_s is used when both are there: start_s is its
+            place in the cut, which differs once a shot is moved or trimmed
         words: The `words` of a `complete` audio-lyrics-alignment answer,
             each {word, start_s, end_s, success?} as Suno gives them
 
@@ -394,7 +405,8 @@ async def get_sung_words(shots: list[dict[str, Any]], words: list[dict[str, Any]
         ],
         "note": (
             "Suno's alignment can leave lines out or misplace them: check each shot's words "
-            "against the lyrics before they go into a prompt, and leave out any famous name, "
+            "against the lyrics before they go into a prompt, tell the user which shots are in "
+            "no_singing before sending lip_sync false for them, and leave out any famous name, "
             "brand, or explicit, violent or drug word."
         ),
     })

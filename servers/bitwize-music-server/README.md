@@ -133,7 +133,7 @@ After installing, **restart Claude Code** to reload the plugin.
 ### Promo Clip
 | Tool | Description |
 |------|-------------|
-| `get_promo_clip_plan(album_slug, track_slug, prompt?, start_s?, duration_s?, aspect?, model?, first_frame_asset_id?, song_duration_s?, singing?, non_turbo?, reference_asset_ids?)` | The keeper, the master and where the clip goes; with the prompt and the passage, the request for Suno's `video-create`, which always names its model. Free |
+| `get_promo_clip_plan(album_slug, track_slug, prompt?, start_s?, duration_s?, aspect?, model?, first_frame_asset_id?, song_duration_s?, singing?, non_turbo?, reference_asset_ids?, resolution?)` | The keeper, the master and where the clip goes; with the prompt and the passage, the request for Suno's `video-create`, which always names its model. Free |
 | `save_promo_clip(album_slug, track_slug, link, start_s, song_duration_s?, master_audio?, replace?)` | Save the take the user chose (the link from Suno's `visuals-download`) as `promo_videos/<track>_suno.mp4`, with the master's passage under it. Free |
 
 ### Session & Config

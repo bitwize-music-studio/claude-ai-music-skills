@@ -116,6 +116,11 @@ class TestPlan:
         assert (request["duration_s"], request["aspect"], request["model"]) == (5, "1:1", "video-2")
         assert request["first_frame_asset_id"] == ASSET and request["lip_sync"] is False
 
+    def test_a_resolution_reaches_the_request(self, track):
+        plan = _plan(prompt=PROMPT, start_s=10, model="video-8", resolution="480p")
+        assert plan["request"]["resolution"] == "480p"
+        assert "resolution" not in _plan(prompt=PROMPT, start_s=10)["request"]
+
     def test_non_turbo_reaches_the_request(self, track):
         assert _plan(prompt=PROMPT, start_s=10, non_turbo=True)["request"]["speed"] == "standard"
         assert "speed" not in _plan(prompt=PROMPT, start_s=10)["request"]

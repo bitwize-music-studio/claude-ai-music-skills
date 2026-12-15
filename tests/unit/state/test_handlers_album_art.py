@@ -684,6 +684,35 @@ class TestImport:
         assert result["album_png"] == str(studio.audio_dir / "album.png")
         assert result["content_art"] == str(studio.album_dir / "album-art.png")
 
+    def test_a_new_cover_clears_the_suno_image_recorded_for_the_old_one(self, studio, monkeypatch):
+        """suno_cover names the Suno image the cover came from. A replaced cover would leave it
+        naming the old image, which release-director could then put on the album's songs."""
+        from unittest.mock import MagicMock
+
+        from handlers import generation as gen_mod
+        from tools.state.parsers import parse_album_readme
+
+        monkeypatch.setattr(gen_mod, "write_state", MagicMock())
+        cover_id = "ast_3c9e1a52-6d0b-4f7e-9a41-2b8d5c7e0f13"
+        readme = studio.album_dir / "README.md"
+        readme.write_text(
+            '---\ntitle: "Paper Boats"\nsuno_cover:  # The album art as an image on Suno\n'
+            f'  id: "{cover_id}"\n  name: "cover-1.jpg"\n---\n\n# Paper Boats\n',
+            encoding="utf-8",
+        )
+        album = _shared_mod.cache.get_state()["albums"]["paper-boats"]
+        album["suno_cover"] = {"id": cover_id, "name": "cover-1.jpg"}
+        source = _png(studio.candidates_dir / "new.png")
+        result = _run(album_art.import_album_art("paper-boats", str(source)))
+        assert result["imported"] is True and result["suno_cover_cleared"] is True
+        assert album["suno_cover"] is None
+        assert parse_album_readme(readme)["suno_cover"] is None
+
+    def test_an_album_with_no_suno_image_recorded_has_nothing_cleared(self, studio):
+        source = _png(studio.candidates_dir / "c.png")
+        result = _run(album_art.import_album_art("paper-boats", str(source)))
+        assert result["imported"] is True and result["suno_cover_cleared"] is False
+
     def test_it_says_the_cover_was_enlarged(self, studio):
         source = _png(studio.candidates_dir / "c.png")
         result = _run(album_art.import_album_art("paper-boats", str(source)))

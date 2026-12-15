@@ -201,7 +201,7 @@ Call `get_suno_release_plan(album_slug)`.
 
 **Song covers on suno.com** — only when the user asks to put the album art on the songs there. Free.
 
-1. `cover` is set → list the keepers by title and get a yes: "Make the album art the cover of these N songs on suno.com? It replaces each song's current cover."
+1. `cover` is set → show which image it is, with `cover.url` (its page on suno.com) and `cover.name`, list the keepers by title, and get a yes: "Make this image the cover of these N songs on suno.com? It replaces each song's current cover." It is the image recorded when the art was made through Suno; a cover imported since then clears the record, so a set `cover` belongs to the album's current art. The user still looks first.
 2. `cover` is null → the art was not made through Suno, or was made before the plugin recorded it. Offer to look: `visuals-library(media_type: "image")`, paged with `cursor`; show the user each image's prompt and `suno_url`, newest first, and let them name one. Never pick it. Then `set_album_suno_cover(album_slug, <its asset_id>, <a short name>)` and go to 1. Art made elsewhere is not on Suno, and putting it there needs an upload and Suno's one-time upload notice accepted on suno.com: say so and stop.
 3. On a yes, for each keeper: `audio-edit(id: <clip_id>, cover_image_id: <cover.id>)`, and nothing else in the call. It changes the cover only: not the audio, the title or who can see the song.
    - `404` → the image is not the user's own or is gone: stop and say so.

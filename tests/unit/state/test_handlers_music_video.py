@@ -213,6 +213,14 @@ class TestPlanShots:
         result = _shots(shortest_clip_s=shortest)
         assert "shortest clip" in result["error"]
 
+    def test_a_last_shot_that_cannot_be_whole_seconds_is_said(self):
+        """A clip can't run past the song's end. When the last shot can't be made whole seconds
+        (a song of one shot here), the plan says so instead of leaving it to fail at Suno."""
+        assert "last_shot_note" not in _shots()
+        result = _shots(duration_s=7.4, sections=[])
+        assert [shot["duration_s"] for shot in result["shots"]] == [7.4]
+        assert "7.4" in result["last_shot_note"] and "still" in result["last_shot_note"]
+
     def test_a_song_with_no_sections(self):
         result = _shots(sections=[])
         assert result["total_s"] == 55.16 and result["shot_count"] == 6

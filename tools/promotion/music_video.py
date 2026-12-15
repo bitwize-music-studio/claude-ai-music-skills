@@ -311,8 +311,9 @@ def sung_words(shots: Any, words: Any) -> list[dict[str, Any]]:
     check, not a transcript.
 
     Args:
-        shots: ``[{start_s or song_start_s, duration_s, shot_id?}]``: where in
-            the song each shot plays.
+        shots: ``[{song_start_s or start_s, duration_s, shot_id?}]``: where in
+            the song each shot plays. A Sequence shot's ``song_start_s`` wins
+            over its ``start_s``, which is its place in the cut.
         words: The ``words`` of a ``complete`` audio-lyrics-alignment answer.
 
     Returns:
@@ -330,11 +331,13 @@ def sung_words(shots: Any, words: Any) -> list[dict[str, Any]]:
     aligned = _aligned_words(words)
     result: list[dict[str, Any]] = []
     for number, shot in enumerate(shots, start=1):
-        start = shot.get("start_s", shot.get("song_start_s")) if isinstance(shot, dict) else None
+        # song_start_s first: a Sequence shot carries start_s too, its place in the cut,
+        # and the two part once a shot is moved or trimmed. The words are timed to the song.
+        start = shot.get("song_start_s", shot.get("start_s")) if isinstance(shot, dict) else None
         length = shot.get("duration_s") if isinstance(shot, dict) else None
         if not _number(start) or start < 0 or not _number(length) or length <= 0:
             raise ValueError(
-                f"Shot {number} needs where it starts in the song (start_s or song_start_s) "
+                f"Shot {number} needs where it starts in the song (song_start_s or start_s) "
                 f"and a duration_s, not {shot!r}",
             )
         end = float(start) + float(length)

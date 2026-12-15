@@ -2463,6 +2463,11 @@
           "default": null,
           "title": "Reference Asset Ids"
         },
+        "resolution": {
+          "default": "",
+          "title": "Resolution",
+          "type": "string"
+        },
         "singing": {
           "default": true,
           "title": "Singing",

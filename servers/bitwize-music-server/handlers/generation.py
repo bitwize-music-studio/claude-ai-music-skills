@@ -1470,6 +1470,43 @@ def record_album_ref(
     return {"path": str(readme), "ref": ref}, None
 
 
+def clear_album_ref(album_slug: str, *, key: str, comment: str) -> bool:
+    """Empty a Suno ``{id, name}`` reference in an album README's frontmatter.
+
+    For a reference that no longer holds, such as the Suno image of a cover that
+    was replaced. The block stays, with an empty id and name, which reads as
+    unset (as in templates/album.md). Never raises: True when a reference was
+    cleared, in the README or in the cache, and False when there was none.
+    """
+    _, album, error = _find_album_or_error(album_slug)
+    if error or album is None:
+        return False
+    cleared = bool(album.get(key))
+    readme = Path(album.get("path") or "") / "README.md"
+    on_disk = bool(album.get("path")) and readme.is_file()
+    if on_disk:
+        try:
+            text = readme.read_text(encoding="utf-8")
+            current = parse_frontmatter(text)
+            recorded = current.get(key) if isinstance(current, dict) else None
+            if isinstance(recorded, dict) and str(recorded.get("id") or "").strip():
+                updated = _write_frontmatter_block(text, key, comment, {"id": "", "name": ""})
+                if updated is not None and "_error" not in parse_frontmatter(updated):
+                    atomic_write_text(readme, updated)
+                    cleared = True
+        except (OSError, UnicodeDecodeError) as e:
+            logger.warning("Could not clear %s in %s: %s", key, readme, e)
+    if cleared:
+        try:
+            album[key] = None
+            if on_disk:
+                album["readme_mtime"] = readme.stat().st_mtime
+            write_state(_shared.cache.get_state())
+        except Exception as e:
+            logger.warning("%s cleared for %s but cache update failed: %s", key, album_slug, e)
+    return cleared
+
+
 async def set_album_workspace(album_slug: str, workspace_id: str, name: str) -> str:
     """Record the Suno workspace that holds an album's takes.
 

@@ -75,7 +75,7 @@ Record the choice in the track file's `### Generation Settings` table; the Gener
 
 ## Custom Models
 
-- **What it is**: a private model fine-tuned on your own catalog. Upload **at least 6** original tracks ("Upload 24+ songs for best results"); **100 credits** to create; 2–5 minutes to build; up to **3 per account**; private, not shareable. Appears in the model picker as `Custom: <name>`.
+- **What it is**: a private model fine-tuned on your own catalog. Upload **at least 6** original tracks ("Upload 24+ songs for best results"); **100 credits** to create; 2–5 minutes to build; up to **3 per account**; private to your account unless you share it: since 2026-10-15 a Premier user can share a Custom Model with collaborators ([release notes](https://suno.com/release-notes), "Collaboration on Suno"; Suno's [Custom Models page](https://suno.com/custom-models) still says they can't be shared), and Suno's MCP server lists the ones shared with you. Appears in the model picker as `Custom: <name>`.
 - **Created before v6?** Upgraded automatically — nothing to rebuild. Suno hasn't said whether Custom Models move to v6.1.
 - **Variety default**: Normal (treated as a v6 model) — set Off.
 - **When to use**: album-wide consistency of voice and aesthetic; also the reported workaround for the rock "southern voice" drift. Can be stacked with a Voice.
