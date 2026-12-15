@@ -121,10 +121,17 @@ class TestOpenInStudio:
         assert before - timedelta(seconds=1) <= opened_at <= datetime.now(UTC)
         assert "Download .WAV" in result["next"]
 
+    def test_platinum_comes_with_studio_too(self, album):
+        # suno.com/pricing: Platinum includes Studio, like Premier.
+        result = _open(plan="Platinum Plan")
+        assert "error" not in result
+        assert album["launched"] == [("default", STUDIO_URL)]
+
     @pytest.mark.parametrize("plan", ["Pro Plan", "Free Plan", ""])
-    def test_studio_needs_premier(self, album, plan):
+    def test_studio_needs_premier_or_platinum(self, album, plan):
         result = _open(plan=plan)
         assert "Premier" in result["error"]
+        assert "Platinum" in result["error"]
         assert album["launched"] == []
 
     def test_the_configured_browser_is_opened_by_name(self, album):

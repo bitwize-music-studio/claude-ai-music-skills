@@ -45,7 +45,7 @@ Record the choice in the track file's `### Generation Settings` table; the Gener
 ## v6
 
 - **Suno's positioning**: "our flagship model … reliable, precise and consistently delivers polished music across every genre and style. When you know what you want, v6 helps you get there."
-- **Tier**: Pro, Premier. Picker label "v6 · Pro" ("Powerful. Versatile. Refined. Our best model yet."). Selected by default at launch; still in the picker after v6.1.
+- **Tier**: Pro, Premier, Platinum. Picker label "v6 · Pro" ("Powerful. Versatile. Refined. Our best model yet."). Selected by default at launch; still in the picker after v6.1.
 - **Variety default**: Normal — set **Off** for an engineered Style Box.
 - **Credits**: 10 per generation (two songs); 20 with Max Mode.
 - **Max Mode**: supported; recommended over ~2:00, for covers, Voices and style transfer.
@@ -56,7 +56,7 @@ Record the choice in the track file's `### Generation Settings` table; the Gener
 ## v6-wild
 
 - **Suno's positioning**: "built for exploration … less predictable and more varied, producing unexpected, textured and ambitious results. It gives you new ideas to riff on, build from or bring back into v6 for further refinement." CEO: "maybe a verse, maybe even 5 seconds, V6 Wild makes incredible stuff … it's not going to be perfect for the whole song."
-- **Tier**: Pro, Premier. Picker label "v6-wild · Pro" ("Best for experimental ideas.").
+- **Tier**: Pro, Premier, Platinum. Picker label "v6-wild · Pro" ("Best for experimental ideas.").
 - **Variety default**: **Off** (the only model whose default is Off).
 - **Credits**: 10 per generation; Max Mode supported.
 - **When to use**: superseded by v6.1-wild for first passes; keep it for an album already started on it. Workflow: generate on v6-wild, pick the take with the character you want, **Cover it on v6** to polish. Two Generation Log rows. Reported: one attempt at the Cover step did not clearly preserve wild's character, and nobody has published Cover settings that do — treat the second step as experimental.

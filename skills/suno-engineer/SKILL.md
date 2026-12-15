@@ -183,7 +183,7 @@ driving bass, tight drums. Modern production.
 Exclusions **shift the odds** against an element — probabilistic, not a hard filter, and can't override a prompt that strongly implies the thing you're excluding.
 
 **Where they go:**
-- **Pro/Premier** → Suno's dedicated **Exclude Styles** field (Custom Mode → Advanced Options). The reliable path.
+- **Pro, Premier or Platinum** → Suno's dedicated **Exclude Styles** field (Custom Mode → Advanced Options). The reliable path.
 - **Inline `no [element]` in the Style Box does not work on v6** — a launch-week test saw "no drums" ignored (The Verge). Use the Exclude Styles field; on a plan without it, restructure the prompt to not imply the element instead.
 
 **Rules:**

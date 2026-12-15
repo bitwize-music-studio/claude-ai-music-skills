@@ -212,7 +212,7 @@ What to have ready before using each skill:
 | `/sound-effects` | An album; Suno MCP server connected; song credits (Suno's Pro plan or higher) |
 | `/lyric-video` | A track with an approved take made through the Suno MCP server; an album cover, or an image already on Suno; Suno MCP server connected on a sign-in that includes Visuals |
 | `/music-video` | A track with an approved take made through the Suno MCP server; Suno MCP server connected on a sign-in that includes Visuals; Visuals credits for keyframes and clips |
-| `/suno-voice` | Suno MCP server connected; Voices on the plan (Pro or Premier). Taking a Voice off needs neither |
+| `/suno-voice` | Suno MCP server connected; Voices on the plan (Pro, Premier or Platinum). Taking a Voice off needs neither |
 | `/mix-engineer` | WAV files (stems preferred) imported from Suno |
 | `/mastering-engineer` | WAV files downloaded from Suno (or polished output) |
 | `/promo-director` | Mastered audio + album artwork. For a generated clip: a take approved through the Suno MCP server, and Visuals credits |

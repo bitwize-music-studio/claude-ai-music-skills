@@ -41,7 +41,7 @@ Operational techniques and troubleshooting for Suno. For prompting guidance, see
 1. **Inline lyrical metatags** — place a vocal descriptor directly in the Lyrics Box before each section, not just in the Style Box: `[Verse 1: Raspy older female vocal, husky contralto]`, `[Chorus: Raspy older female vocal, husky contralto]`, etc. This is a different mechanism from the Style Box and Suno may weight it independently — repeat the tag on every section, not just the first.
 2. **Check whether the genre tag itself is fighting you.** "Pop" as a genre descriptor can carry a bright/youthful bias that no amount of vocal adjectives fully cancels. Swap genre-of-record words that skew young/bright (`pop`, `bright`, `modern electronic`) for genre words that are inherently mature-vocal-coded: `torch song`, `vintage soul`, `cabaret`, `1940s jazz`, `vintage country`. Keep other identity-defining tags (mode, instrumentation) unchanged.
 
-If all of the above still fails, the underlying genre/instrumentation combo may carry a strong young-vocalist bias in Suno's training data that text prompting can't fully overcome. At that point, a saved [Voice](#voices-for-vocal-consistency) (Pro/Premier, a vocal identity captured from a generation you liked) or [voice cloning](#voices--custom-models) (Pro/Premier, your own real vocal sample) is more reliable than any further style-box iteration.
+If all of the above still fails, the underlying genre/instrumentation combo may carry a strong young-vocalist bias in Suno's training data that text prompting can't fully overcome. At that point, a saved [Voice](#voices-for-vocal-consistency) (Pro/Premier/Platinum, a vocal identity captured from a generation you liked) or [voice cloning](#voices--custom-models) (Pro/Premier/Platinum, your own real vocal sample) is more reliable than any further style-box iteration.
 
 ---
 
@@ -101,7 +101,7 @@ When Suno sings random words, repeats sections, or generates gibberish:
 
 ---
 
-## Replace Section Feature (Pro/Premier)
+## Replace Section Feature (Pro/Premier/Platinum)
 
 Edit lyrics or insert instrumental sections within a 10-30 second segment:
 
@@ -172,19 +172,19 @@ As part of the Warner Music Group partnership, download policies changed:
 |------|----------------|
 | **Free** | No downloads |
 | **Pro** | Monthly download limit (varies by plan) |
-| **Premier** | Unlimited downloads in Suno Studio |
+| **Premier, Platinum** | Unlimited downloads in Suno Studio |
 
 **Key Points**:
 - All generations remain accessible in your library (for now — see Catalog Protection Warning above)
 - Paid accounts have monthly download quotas
-- Premier users maintain unlimited downloads via Suno Studio
+- Premier and Platinum users maintain unlimited downloads via Suno Studio
 - New models trained on licensed WMG catalog planned for 2026
 - Ownership revised: subscribers get "commercial use rights" but are "generally not considered the owner"
 - Suno will not take a revenue share from monetization
 
 **Workaround for Pro users**:
 - Prioritize which tracks to download within your monthly quota
-- Use Suno Studio for unlimited downloads (upgrade to Premier)
+- Use Suno Studio for unlimited downloads (upgrade to Premier or Platinum)
 - Stream from library without downloading
 
 ---
@@ -195,14 +195,14 @@ Suno retired every pre-v6 model on 2026-09-09. To bring a song made before v6 fo
 
 ## Download Budget
 
-Since 2026-09-03 downloads are capped per plan (Free 7 lifetime and personal-use only, Pro 20/month, Premier 60/month). One song is one download whatever the format, and its stems are included — so download the WAV once and pull stems later at no extra cost; re-downloads are free. Studio exports (Premier) do not count. Some recent older-model users received 500 non-expiring transition credits; it was not a universal grant.
+Since 2026-09-03 downloads are capped per plan (Free 7 lifetime and personal-use only, Pro 20/month, Premier 60/month, Platinum 120/month). One song is one download whatever the format, and its stems are included — so download the WAV once and pull stems later at no extra cost; re-downloads are free. Studio exports (Premier) do not count. Some recent older-model users received 500 non-expiring transition credits; it was not a universal grant.
 
 ## Voices & Custom Models
 
 All three carried over to v6 (the models were auto-upgraded; Voices offer a one-click "Upgrade Voice to v6"). None change prompt syntax.
 
-- **Voices** (Pro/Premier; free trial): 15 s–4 min of your own singing plus a spoken-phrase consent check. 18+. Not usable on instrumentals. When prompting with a Voice, drop gender/register descriptors from the style box and turn **Max Mode On**.
-- **Custom Models** (Pro/Premier, up to 3/account, 100 credits): fine-tune on ≥6 of your own tracks ("24+ for best results"). Build takes 2–5 minutes. Drop generic production language when prompting.
+- **Voices** (Pro/Premier/Platinum; free trial): 15 s–4 min of your own singing plus a spoken-phrase consent check. 18+. Not usable on instrumentals. When prompting with a Voice, drop gender/register descriptors from the style box and turn **Max Mode On**.
+- **Custom Models** (Pro/Premier/Platinum, up to 3/account, 100 credits): fine-tune on ≥6 of your own tracks ("24+ for best results"). Build takes 2–5 minutes. Drop generic production language when prompting.
 - **My Taste** (all tiers): feeds the Personalize toggle next to Variety; inert while Variety is Off.
 
 See [best-practices.md](best-practices.md#voices-custom-models--my-taste) for the full breakdown.
@@ -211,7 +211,7 @@ See [best-practices.md](best-practices.md#voices-custom-models--my-taste) for th
 
 ## Voices for Vocal Consistency
 
-Voices (Pro/Premier; Suno's former name for them was Personas) save a song's vocal identity for reuse across tracks — the most reliable way to keep one voice across an album.
+Voices (Pro/Premier/Platinum; Suno's former name for them was Personas) save a song's vocal identity for reuse across tracks — the most reliable way to keep one voice across an album.
 
 ### Creating and Using Voices
 
@@ -272,7 +272,7 @@ Start with defaults, adjust after hearing the first generation.
 
 **Action items**:
 - Download WAV files for all tracks you want to keep
-- Premier users: use Suno Studio for unlimited downloads
+- Premier and Platinum users: use Suno Studio for unlimited downloads
 - Pro users: prioritize downloads within your monthly quota
 - Keep local backups of all generated content
 

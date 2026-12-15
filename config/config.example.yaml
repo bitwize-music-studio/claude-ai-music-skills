@@ -491,7 +491,7 @@ generation:
   # studio_browser [optional]
   # ---------------------------
   # The browser /bitwize-music:import-audio --from-suno opens Suno Studio in
-  # once your download credits run out (Studio comes with Premier). You select
+  # once your download credits run out (Studio comes with Premier and Platinum). You select
   # the song's whole waveform there and click Download .WAV; the skill picks
   # the file up from your Downloads folder.
   #
