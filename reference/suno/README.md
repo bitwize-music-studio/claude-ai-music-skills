@@ -66,10 +66,12 @@ Suno's official MCP server (a beta from October 2026, now available on every Sun
 | `instrumental` | No vocals | true/false |
 | `vocal_gender` | Vocal type | `male` or `female` |
 | `model` | Model label | `v6.1`, `v6.1-wild`, `v6`, `v6-wild`, `v6-mini` |
+| `custom_model_id` | A Custom Model, in place of `model` (never both) | an id from Suno's `custom-models-list` |
 | `max_mode` | Max Mode | true/false |
 | `duration` | Target length, a hard cap | 15-360 seconds |
 | `controls.style_influence` | Style Influence | 0.00-1.00 |
 | `controls.weirdness` | Weirdness | 0.00-1.00 |
 | `controls.variety` | Variety | 0 Off, 1 Normal, 2 High, 3 Extra, 4 Max |
+| `idempotency_key` | Required on every call that makes something: a key made up for the call, reused only to retry it | 1-255 bytes |
 
 Names such as `prompt`, `vocalGender`, `negativeTags`, `styleWeight` and `weirdnessConstraint`, and model identifiers such as `V6` / `V6_WILD` / `V6_MINI`, come from third-party resellers, not Suno — do not use them.
