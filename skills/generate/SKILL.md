@@ -17,6 +17,7 @@ allowed-tools:
   - mcp__suno__audio-like
   - mcp__suno__audio-unlike
   - mcp__suno__audio-wait
+  - mcp__suno__custom-models-list
   - mcp__suno__midi-upload-complete
   - mcp__suno__midi-upload-create
   - mcp__suno__speech-create
@@ -88,9 +89,10 @@ Call `get_generation_request(album_slug, track_slug)`. It reads what kind of req
 | Result | Do |
 |--------|-----|
 | `found: false` | Report the error and stop |
-| `supported: false` | List the blocking problems and stop. For `custom_model_unsupported` or `cover_source_not_on_suno`, show the **Fallback** |
+| `supported: false` | List the blocking problems and stop. For `cover_source_not_on_suno`, show the **Fallback** |
 | `tool` is not `audio-create` | Find that tool and load its definition as in Step 3. `features` lacks `generate.cover` (a cover) or `speech` (spoken word) → say the plan does not include it and stop |
 | `voice` is set | `voices-list(query: <voice.name>)`; nothing found → once more with `collection: "loved"`. One match, or one whose name is exactly the Voice's → add its `id` to the request as `voice_id`. Several otherwise → ask which. None, or `features` lacks `voices` → name the Voice, say it was not found on the Suno account, point to `/bitwize-music:suno-voice` (it lists their Voices, and gives Suno's link to make a new one when they ask), and stop |
+| `custom_model` is set | `custom-models-list(query: <custom_model.name>)`; nothing found → once more with `collection: "shared"`, following `next_cursor` to the last page (a shared search can return a short or empty page that still has one). One match, or one whose name is exactly the model's → if its `can_use` is false, say the plan does not include that Custom Model and stop; otherwise add its `id` to the request as `custom_model_id`. Several otherwise → ask which. None → name the model, say it was not found on the Suno account (own or shared), and stop. The request carries no `model`: Suno refuses both together |
 | `track_status` is `Final` | Say the track already has an approved take and ask whether to regenerate. Stop unless the answer is yes |
 | `request.model` is not in `allowed_models` | Say the plan does not include that model and stop |
 | A key in `needs_grant` while `features` lacks `controls.advanced` | Remove that key from the request and remember to say so in the summary. A dotted name such as `controls.weirdness` is a key inside `controls`; `controls.variety` is never listed and stays |
@@ -135,6 +137,7 @@ Rules for the summary:
 - Leave out any line that does not apply (no Max Mode, nothing excluded, nothing dropped).
 - **Variety** is shown whenever the request holds `controls`, from `request.controls.variety`: 0 Off, 1 Normal, 2 High, 3 Extra, 4 Max. Above Off, say "Suno rewrites the Style Box before generating" instead.
 - Anything in `ignored` goes on a **Not sent** line with its setting, value and reason — a cover, a spoken track and a score each leave some settings behind.
+- A Custom Model replaces the **Model** line: `Model      Custom: <name> (your Custom Model)`.
 - Name what kind it is when it is not a plain song: a `Cover of` line with `cover.source_url`, a `Voice` line with the Voice's name, `Audio influence` among the sliders, or `Spoken word` with the script's length and `Backing music On/Off` in place of the model lines.
 - **Max Mode** appears only when the request holds `max_mode: true`. Suno asks that Max Mode be turned on only at the user's request, so the user's yes to a summary that names it *is* that request. If they answer "without Max Mode", remove `max_mode` and proceed.
 - **Then** follows the listen plan:
@@ -153,7 +156,7 @@ Rules for the summary:
 
 1. Fix an idempotency key **before** the first attempt: `{album_slug}/{track_slug}/{UTC timestamp}`, for example `sample-album/03-t-day-beach/2026-06-15T12:00:00Z`.
    If Step 4b planned a workspace, make it first: `workspaces-create(name: <suggested_name>)`, then `set_album_workspace(album_slug, <its id>, <its name>)`, then one `workspaces-update-clips(id: <its id>, add: <list>)` per list in `batches` for the earlier takes (check `skipped`). Put `workspace_id: <its id>` into the request. If `workspaces-create` fails, say so and generate without one; the takes can be filed later.
-2. Call the tool named in `tool` with the keys of `request`, the `voice_id` from Step 4 when the track names a Voice, and the `idempotency_key`. Add nothing else.
+2. Call the tool named in `tool` with the keys of `request`, the `voice_id` from Step 4 when the track names a Voice, the `custom_model_id` from Step 4 when it names a Custom Model, and the `idempotency_key`. Add nothing else.
 3. The answer carries two ids in `clip_ids`. Tell the user the takes are generating.
 4. Call `audio-wait` with every id in `ids` and `until: "complete"`. It returns after about 50 seconds whether or not the songs are finished; call it again while any is still pending. A song usually takes one to three minutes.
 5. Call `account-usage` again. Credits spent = balance before − balance after.
@@ -163,7 +166,7 @@ Rules for the summary:
 | No response or a timeout from the create call | Retry **once** with the **same** idempotency key |
 | The call is rejected for an unknown argument | Remove that argument, tell the user, and retry once with a **new** key (the arguments changed) |
 | `402` — out of credits | Call `account-upgrade`, show its link, and stop. Log nothing |
-| `403` — model or feature not on the plan | Name what is missing. Offer to retry without it when it is `max_mode`, `controls`, `negative_style` or `vocal_gender`; otherwise show the **Fallback** |
+| `403` — model or feature not on the plan | Name what is missing. For a Custom Model: the plan doesn't include Custom Models or the model's base — stop, and keep the track's Model as it is. A `400` that the Custom Model isn't ready, has too few training songs or was built on a retired model: show Suno's message and stop. Offer to retry without it when it is `max_mode`, `controls`, `negative_style` or `vocal_gender`; otherwise show the **Fallback** |
 | `400` — Suno's content check rejected the title, lyrics or style | Show Suno's message word for word and stop. The track's status does not change |
 | One take ends with `status: error` | Log it as failed in Step 7 and carry on with the other |
 
@@ -236,7 +239,7 @@ When they reject both takes, add the reason to the Notes of those rows, then fol
    Go ahead?   yes · cancel
    ```
 
-   Name Max Mode on each track that asks for it: Suno wants Max Mode only at the user's request, and a yes to a list that names it is that request. Name each track's `kind` when it is a cover or spoken word. Wait for an explicit yes.
+   Name the Custom Model on each track whose `custom_model` is set. Name Max Mode on each track that asks for it: Suno wants Max Mode only at the user's request, and a yes to a list that names it is that request. Name each track's `kind` when it is a cover or spoken word. Wait for an explicit yes.
 5. On a yes, take the tracks in `generate` one after another: Step 4 (`get_generation_request`, with its Voice lookup), Step 6 (one call to the track's `tool` with the track's own idempotency key, then `audio-wait`) and Step 7 (`log_generation`, status `Generated`). A MIDI score is never part of Album Mode. Start a track only when the one before is logged. At a `402` stop the batch and report what was done; any other failure on one track is reported and the batch carries on.
 6. Report every track's takes and the credits spent (balance before − balance after). Then run `/bitwize-music:check-take` for each generated track unless `--no-check`, and offer `/bitwize-music:listen <album> <track>` track by track.
 

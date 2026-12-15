@@ -6,6 +6,15 @@ This project uses [Conventional Commits](https://conventionalcommits.org/) and [
 
 ## [Unreleased]
 
+### Added
+- **Generate on your Suno Custom Models** — a track whose Generation Settings Model reads `Custom: <name>` is now generated through Suno's MCP server on that model instead of being sent to the clipboard. `/bitwize-music:generate` and `/bitwize-music:extend-take` find the model by name with Suno's `custom-models-list` (your own, then the ones shared with you), check that your plan can use it, and send its id; the album plan names it on each track.
+
+### Fixed
+- **Suno's Platinum plan can use Suno Studio** — `/bitwize-music:import-audio --from-suno` offered the Studio WAV route to Premier only and `open_in_studio` refused any other plan. Platinum, Suno's new top plan, includes Studio, so both now accept it, and the skills and docs name Platinum wherever they list plans, downloads (120 a month) or Studio.
+
+### Changed
+- **Suno MCP reference brought up to date** — every Suno call that makes something now needs an idempotency key (a dry run still needs none, measured); Suno's default image and video models are now its cheapest (`image-1`, `video-1`); one download credit unlocks a song with all its stems; the three new video models, Non Turbo and the Custom Models and album tools are recorded in `reference/suno/mcp-api-mapping.md`.
+
 ## [0.108.0] - 2026-12-14
 
 ### Added

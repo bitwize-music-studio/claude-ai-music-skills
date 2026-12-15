@@ -93,7 +93,7 @@ Suno retired every earlier model on **2026-09-09**; nothing you generate today r
 - **Custom Models** were upgraded automatically — nothing to rebuild.
 - **Generation Logs** that name a model other than those above refer to a retired model.
 
-Through Suno's official MCP server the model labels are the lowercase names used here — `v6.1`, `v6.1-wild`, `v6`, `v6-wild`, `v6-mini` — and Custom Models are not offered (see [mcp-api-mapping.md](mcp-api-mapping.md)). `account-usage` lists the labels a plan may send as `allowed_models`; a Premier plan listed all five on 2026-12-14. Upper-case `V6` / `V6_WILD` / `V6_MINI` identifiers come from third-party resellers; they do not exist, so do not write them anywhere.
+Through Suno's official MCP server the model labels are the lowercase names used here — `v6.1`, `v6.1-wild`, `v6`, `v6-wild`, `v6-mini` — and Custom Models are offered since 2026-11-30: `custom-models-list` lists them and `custom_model_id` generates on one in place of `model`. A track whose Model reads `Custom: <name>` is generated on that model by `/bitwize-music:generate` (see [mcp-api-mapping.md](mcp-api-mapping.md)). `account-usage` lists the labels a plan may send as `allowed_models`; a Premier plan listed all five on 2026-12-14. Upper-case `V6` / `V6_WILD` / `V6_MINI` identifiers come from third-party resellers; they do not exist, so do not write them anywhere.
 
 ---
 

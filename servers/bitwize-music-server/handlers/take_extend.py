@@ -200,7 +200,9 @@ async def get_extension_request(
         repeats), request (id, continue_at, and lyrics, style, negative_style,
         model, max_mode, controls and workspace_id when the track has them),
         voice ({name} when the track names a saved Voice — add its id as
-        voice_id — else null), needs_grant (request keys that need the
+        voice_id — else null), custom_model ({name} when the track's Model is
+        "Custom: <name>" — add its id from custom-models-list as
+        custom_model_id — else null), needs_grant (request keys that need the
         account's controls.advanced feature), join ({tool: "audio-full-song",
         credits: 0}), credits (the estimated cost of the call), log_notes (the
         words to put in the Generation Log notes of the joined songs) and
@@ -398,6 +400,7 @@ async def get_extension_request(
         "sections": [section["label"] for section in sections],
         "request": request,
         "voice": built.get("voice") if request else None,
+        "custom_model": built.get("custom_model") if request else None,
         "needs_grant": [
             key for key in built.get("needs_grant", [])
             if key in request or (

@@ -96,7 +96,8 @@ Anything the track file sets that the kind's tool cannot carry comes back under 
 | Style Box | `style` | ≤ 1000. Used as written when Variety is Off. `metadata.style` always echoes what was sent, so it cannot show whether Variety rewrote it; `metadata.controls.variety` says which Variety the take was made at (§ Take Check) |
 | Exclude Styles | `negative_style` | ≤ 1000. `(none)` or an untouched placeholder sends nothing. Old-style `no drums` items are sent bare (`drums`), with a warning to fix the file |
 | `instrumental: true` | `instrumental` | Frontmatter and the Track Details row must agree |
-| Model `v6.1` / `v6.1-wild` / `v6` / `v6-wild` / `v6-mini` | `model` | `Custom: <name>` is not offered — use suno.com |
+| Model `v6.1` / `v6.1-wild` / `v6` / `v6-wild` / `v6-mini` | `model` | |
+| Model `Custom: <name>` | `custom_model_id` | In place of `model`: Suno refuses both. `get_generation_request` returns `custom_model: {name}`, and the skill finds the id with `custom-models-list` (`own`, then `shared`), checks `can_use`, and adds it. Covers and extensions take it too; spoken word and a MIDI score don't. A `403` means the plan lacks Custom Models or the model's base; a `400`, that the model isn't ready, has too few training songs or sits on a retired model |
 | Max Mode `On` | `max_mode: true` | `Off` sends nothing. Suno asks that Max Mode be turned on only at the user's request, so `/generate` names it and its cost before asking for the go-ahead |
 | Vocal Gender | `vocal_gender` | `male` / `female`; `—` sends nothing; never sent for an instrumental |
 | Duration `m:ss` | `duration` | Seconds, 15–360, a hard cap. `Auto` sends nothing |
@@ -159,13 +160,15 @@ A score is sent in Suno's simple mode, which takes a description and nothing els
 **Generation**
 - `audio-create` answers `{"clip_ids": [a, b], "id": a, "status": "submitted"}`. There is no way to ask for one song.
 - Wait with `audio-wait`, passing every id in `ids` and `until: "complete"`. It returns after about 50 seconds whether or not the songs are done; call it again while any is pending.
-- Pass an `idempotency_key` and reuse it on a retry, so a timeout cannot charge twice.
+- Every call that makes something requires an `idempotency_key` (since 2026-12): a new key for each new creation, the same key only to retry a call whose answer never came, so a timeout cannot charge twice. Suno remembers a key for 24 hours and refuses one reused with different arguments. A `dry_run` needs no key and keeps none: two dry runs with one key and different prompts were both priced *(measured)*.
 - Clip data (`audio-wait`, `audio-retrieve`, the library tools) carries `song_url` — the suno.com page — and no audio link.
 - Clip data also carries the settings a song was made with: `metadata.model`, `negative_style`, `max_mode` and `controls`. *Measured:* two takes of a track that asks for v6, Variety Off, Max Mode on, two exclusions and three sliders came back with all four, holding exactly those values; four takes made as edits came back with `model` alone. `/bitwize-music:check-take` holds them against the track file.
+- Since 2026-12 clip data also carries `vocal_gender` when one was set, `play_count`, `like_count` and `comment_count`, and, for the user's own song, what it was made from: `cover_audio_id`, `extend_audio_id`, `mashup_clip_ids` or `reference_audio_ids`.
 
 **Downloads**
 - `audio-download` without `confirm` answers `requires_credit` when the download would spend a download credit. Ask the user, then call again with `confirm: true`.
 - `processing` means the file is being prepared: call `audio-download` again.
+- One download credit unlocks the whole song and every stem split from it. A stem can answer `requires_credit` for a moment after its song is unlocked: call again without `confirm` a second later.
 - Leave a second or two between calls. A burst is refused with `rate_limited` and a `retry_after_seconds`.
 - Links last one hour. WAV is 16-bit / 48 kHz stereo; MP3 is about 184 kbps.
 
@@ -190,13 +193,13 @@ A score is sent in Suno's simple mode, which takes a description and nothing els
 
 **Whole albums** — `/bitwize-music:generate <album>` reads `get_album_generation_plan`: the tracks that pass the gates and map to a request, the blocked ones with the reason, the ones that already have takes, and an estimate (10 credits a call, 20 with Max Mode). One go-ahead covers the listed calls; they run one after another.
 
-**MIDI** — `audio-midi(id)` transcribes a song to a multi-track `.mid`: 10 song credits, none for a stem made with Get Stems or a song transcribed before; it needs a plan with Studio. `get_suno_midi_plan` names the keeper and the target file under `sheet-music/source/`.
+**MIDI** — `audio-midi(id)` transcribes a song to a multi-track `.mid`: 10 song credits, none for a stem made with Get Stems or a song transcribed before; it needs a plan with Studio. Downloading the `.mid` never uses a download credit. `get_suno_midi_plan` names the keeper and the target file under `sheet-music/source/`.
 
 **Promo passage** — the promo generator starts its passage on the nearest beat on its own; `generate_promo_videos(..., start_s)` takes a chosen start, and Suno's listening agent can name the hook's first downbeat for free (see `/bitwize-music:promo-director`).
 
-**Not used by the plugin yet**: saving a character (`characters-save`) and looking through the Visuals library (`visuals-library`), mashups, uploading audio to cover a file that is not on Suno (`audio-upload-create`), changing a song's title, lyrics or caption on suno.com (`audio-edit`), the library lists (`library-list`, `library-search`, `library-liked`), `audio-lyrics-alignment`, and the other uses of `reference_audio_ids` (sampling, remastering).
+**Not used by the plugin yet**: saving a character (`characters-save`) and looking through the Visuals library (`visuals-library`), mashups, uploading audio to cover a file that is not on Suno (`audio-upload-create`), changing a song's title, lyrics, caption or cover on suno.com (`audio-edit`, whose `cover_image_id` takes a Visuals image since 2026-12), the library lists (`library-list`, `library-search`, `library-liked`), `audio-lyrics-alignment`, the other uses of `reference_audio_ids` (sampling, remastering), the user's suno.com albums (`albums-list`, `albums-list-clips`, read only, since 2026-12), and Suno's holiday collection, a playlist of public-domain holiday songs anyone may cover (`playlists-list-clips` with id `b5adcaec-2cb5-4c26-93f3-adb91037bc95`).
 
-**Not offered by the server**: deleting a song; Custom Models.
+**Not offered by the server**: deleting a song; making, filling or publishing a suno.com album.
 
 ---
 
@@ -295,7 +298,7 @@ The agent is not infallible: asked twice about one take, it agreed with itself o
 
 ## Visuals
 
-Suno's Visuals makes images and video for a song: cover art, clips of up to 15 seconds, and longer videos cut from clips and stills. The server has 18 tools for it. The plugin uses them for four things: **album art**, a **lyric video**, a **music video** and, on request, a **promo clip**. `/bitwize-music:album-art-director`, `/bitwize-music:lyric-video`, `/bitwize-music:music-video` and `/bitwize-music:promo-director` pre-approve the tools those take, and Claude Code asks before any other Visuals call. The rest of this section records what the tools are and what they cost, so that nobody spends credits by surprise.
+Suno's Visuals makes images and video for a song: cover art, clips of up to 15 seconds on the first models and up to 45 on some added in 2026-12, and longer videos cut from clips and stills. The server has 18 tools for it. The plugin uses them for four things: **album art**, a **lyric video**, a **music video** and, on request, a **promo clip**. `/bitwize-music:album-art-director`, `/bitwize-music:lyric-video`, `/bitwize-music:music-video` and `/bitwize-music:promo-director` pre-approve the tools those take, and Claude Code asks before any other Visuals call. The rest of this section records what the tools are and what they cost, so that nobody spends credits by surprise.
 
 **Album art** (`artwork.generator: suno`)
 
@@ -333,7 +336,7 @@ The words are Suno's own reading of the take. A third take, whose `audio-lyrics-
 
 `video-create` makes a clip of 5 to 15 seconds from a prompt. Given `song_id` and `song_start_s`, the video model hears that passage of the song, and it becomes the clip's soundtrack.
 
-1. **Plan.** `get_promo_clip_plan` names the keeper, the master and where the clip goes. Given the prompt and the passage, it returns the request. The request always names its model: left out, Suno uses `video-2`, at twice the price a second.
+1. **Plan.** `get_promo_clip_plan` names the keeper, the master and where the clip goes. Given the prompt and the passage, it returns the request. The request always names its model, so that a change to Suno's default cannot change the price: the default was `video-2`, at twice the price a second, until 2026-12, and is `video-1` since.
 2. **The song.** Its length and its lock, as for a lyric video.
 3. **Price.** The request with `dry_run: true`. Then the cost is stated and the user gives a go-ahead.
 4. **Generate.** The same request without `dry_run`, with an idempotency key, then `visuals-wait`.
@@ -355,7 +358,7 @@ A Sequence is a timeline of shots over a song. Each shot holds a still, its keyf
 1. **The song.** `audio-analysis` gives the sections, the tempo and every beat. `plan_music_video_shots` turns the sections into shots: a new section starts a new shot, a long one is cut on bar lines, and none is longer than a clip can be.
 2. **The cost, said first.** The plan counts the seconds clips would be charged for. The user chooses between an animatic, clips for a few shots, or clips throughout.
 3. **Lay it out.** `get_music_video_plan` builds the request and `sequence-create` makes the Sequence. Free.
-4. **Keyframes.** `sequence-generate` with `step: keyframes`, up to 8 shots a call, priced with `dry_run`, then approved. The request names `image-1`: Suno's own default is `image-4`, at 50 credits a shot.
+4. **Keyframes.** `sequence-generate` with `step: keyframes`, up to 8 shots a call, priced with `dry_run`, then approved. The request names `image-1`, so that a change to Suno's default cannot change the price: the default was `image-4`, at 50 credits a shot, until 2026-12, and is `image-1` since.
 5. **The animatic.** `sequence-export`, `visuals-wait`, `visuals-download`, then `save_music_video` with `kind: animatic`. Free. The user judges the pacing, and the cut is changed with `sequence-update` or in Suno's editor.
 6. **Clips.** `sequence-generate` with `step: clips` for the shots the user picked, priced and approved the same way.
 7. **Export and save.** As for the animatic, with `kind: video`: the master goes under the picture when it is as long as the video.
@@ -380,12 +383,24 @@ The Sequence stays on Suno with everything made for it. Run again, the skill loo
 
 | Tool | Makes | Price |
 |---|---|---|
-| `image-create` | Images from a prompt, two takes, at 1:1, 9:16 or 16:9 | Per generation: 1 (`image-1`, Fast), 25 (`image-2`, Standard) or 50 (`image-4`, Max, the default) |
-| `video-create` | A clip of 5 to 15 seconds. With `song_id` it is made for a chosen part of that song, which becomes its soundtrack | Per second: 15 (`video-1`, Fast, 480p) or 30 (`video-2`, Standard, 720p) |
+| `image-create` | Images from a prompt, two takes, at 1:1, 9:16 or 16:9 | Per generation: 1 (`image-1`, Fast, 1K), 25 (`image-2`, Standard, 1K) or 50 (`image-4`, Max, 2K) |
+| `video-create` | A clip. With `song_id` it is made for a chosen part of that song, which becomes its soundtrack | Per second, by model and resolution: the table below |
 | `sequence-generate` | Keyframes or clips for up to 8 shots of a Sequence in one call | The same prices, per shot |
 
-- A generation is charged once however many takes it makes, so a 15-second clip at 720p is 450 credits.
-- The models and prices are the ones `visuals-models` listed when this was written, with `video-2` as the default for each kind of clip it named. Read it for today's: a default belongs to a task, and the tool descriptions also name a `video-5` that it did not list.
+The video models `visuals-models` listed when this was written:
+
+| Model | Label | Credits a second | Lengths | Takes | The song |
+|---|---|---|---|---|---|
+| `video-1` | MiniMax H3 Turbo (480p) | 15 | 5–15 s | 2 | Hears it |
+| `video-2` | MiniMax H3 Turbo (720p) | 30 | 5–15 s | 2 | Hears it |
+| `video-8` | HappyWan | 20 at 480p, 40 at 720p, 80 at 1080p | 2–45 s; 15 at most at 720p and 1080p | 1 | Hears it; singers mouth along a touch behind. Slow: about 8 minutes for 15 s at 720p. Up to 9 reference images |
+| `video-9` | Seedance 2.5 | 50 at 480p, 115 at 720p, 275 at 1080p | 4–30 s | 1 | Cuts to it, but singers keep their own timing: not for singing shots. Up to 9 reference images |
+| `video-11` | Kling 4.5 | 15 at 480p, 65 at 1080p | 3–45 s | 1 | Doesn't take a song: not for singing shots. Keyframes fix its exact first and last frames |
+
+- A generation is charged once however many takes it makes, so a 15-second clip on `video-2` is 450 credits.
+- Each task has its own default (`defaults` in `visuals-models`). When this was written they were `image-1` for images, `video-1` for clips and `video-8` for clips made from reference images. On 2026-11-18 they were `image-4` and `video-2`, so every request the plugin builds names its model.
+- **Non Turbo**: on a model with `standard_discount_percent` (`video-1` and `video-2`: 50%), `speed: "standard"` on `video-create` and `sequence-generate` renders on spare capacity, cheaper and slower. Suno says to send it only when the user asks for it.
+- Since 2026-12 `video-create` can also carry a ready clip on from its last frame (`continues_asset_id`) and make a clip from up to 9 reference images (`reference_asset_ids`, on a model whose `tasks` include `reference_to_video`). Shapes are each model's `aspects`: 21:9, 16:9, 4:3, 1:1, 3:4 and 9:16 between them; a Sequence shot stays 1:1, 9:16 or 16:9.
 - `dry_run: true` on any of the three answers with the exact price and spends nothing. Use it to state the cost before the go-ahead.
 
 **What does not**
@@ -402,7 +417,7 @@ The Sequence stays on Suno with everything made for it. Run again, the skill loo
 - Uploading an image or a video needs Suno's upload notice accepted once (`403 upload_consent_required` until then).
 - Give the user each image's or video's `suno_url`. Claude.ai and ChatGPT show the takes on a board of their own. In Claude Code, `visuals-show` hands each picture to the model as an image *(measured)*; the user needs the link, or the saved file, to see one.
 
-*Not measured:* `image-create` with any model but `image-1`, lettering on a cover, uploading an image or a video, `video-create` and `sequence-generate` beyond one five-second `video-1` clip each, and keyframes on any model but `image-1`.
+*Not measured:* `image-create` with any model but `image-1`, any of the video models added in 2026-12, Non Turbo, continuing a clip, reference images, lettering on a cover, uploading an image or a video, `video-create` and `sequence-generate` beyond one five-second `video-1` clip each, and keyframes on any model but `image-1`.
 
 ---
 
@@ -421,7 +436,7 @@ Suno Studio is Suno's editor in the browser. Suno's pricing page lists it under 
 
 ## Fallback
 
-When the server is missing, not signed in, lacks a feature, or the track uses a Custom Model:
+When the server is missing, not signed in, or lacks a feature:
 
 1. `/bitwize-music:clipboard suno <album> <track>` copies the title, Style Box, Exclude Styles and lyrics.
 2. Paste into suno.com (the [auto-fill userscript](../../tools/userscripts/README.md) fills the form).

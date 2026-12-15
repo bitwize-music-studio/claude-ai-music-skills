@@ -50,7 +50,8 @@ def normal_model(value: Any) -> str:
 
     Raises:
         ValueError: *value* is not a video model id. It is refused, not
-            dropped, because a request without a model is Suno's Standard one.
+            dropped, because a request without a model takes whatever Suno's
+            default is that day (video-2, twice the price, until 2026-12).
     """
     if value is None or value == "":
         return DEFAULT_MODEL

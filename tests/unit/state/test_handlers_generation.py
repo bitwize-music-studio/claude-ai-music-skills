@@ -326,12 +326,26 @@ class TestGetGenerationRequest:
         assert result["supported"] is False
         assert "instrumental_mismatch" in _codes(result, "blocking")
 
-    def test_custom_model_is_unsupported(self, album):
+    def test_a_custom_model_goes_out_by_name_for_the_skill_to_find(self, album):
+        # Suno's MCP takes custom_model_id in place of model (2026-11-30); the skill finds
+        # the id with custom-models-list, as it finds a Voice's with voices-list.
         album(settings={"Model": "Custom: bitwize-house"})
         result = _request()
-        assert result["supported"] is False
-        assert "custom_model_unsupported" in _codes(result, "blocking")
+        assert result["supported"] is True
+        assert result["custom_model"] == {"name": "bitwize-house"}
         assert "model" not in result["request"]
+        assert "custom_model_id" not in result["request"]
+        assert not _codes(result, "blocking")
+
+    def test_a_catalog_model_has_no_custom_model(self, album):
+        album(settings={"Model": "v6.1"})
+        assert _request()["custom_model"] is None
+
+    def test_custom_with_no_name_is_not_a_model(self, album):
+        album(settings={"Model": "Custom:"})
+        result = _request()
+        assert result["custom_model"] is None
+        assert "model_unrecognized" in _codes(result, "blocking")
 
     @pytest.mark.parametrize("model", ["v6.1", "V6.1-Wild", "v6", "v6-wild", "v6-mini"])
     def test_every_catalog_model_goes_out_as_set(self, album, model):
@@ -500,6 +514,14 @@ class TestGetGenerationRequest:
         assert result["request"]["lyrics"] == lyrics
         assert ("lyrics_too_long" in _codes(result, "blocking")) is blocked
         assert result["supported"] is not blocked
+
+    def test_spoken_word_leaves_a_custom_model_out(self, album):
+        _write_with(album, spoken=True, lyrics="[Intro]\nWords.\n[End]",
+                    settings={"Model": "Custom: bitwize-house"})
+        result = _request()
+        assert result["kind"] == "speech"
+        assert result["custom_model"] is None
+        assert any(i["setting"] == "Model" for i in result["ignored"])
 
     @pytest.mark.parametrize("extra, blocked", [(-1, False), (0, False), (1, True)])
     def test_the_spoken_script_limit_is_exact(self, album, extra, blocked):

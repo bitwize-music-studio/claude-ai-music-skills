@@ -321,7 +321,7 @@ Only when `get_album_art_plan` reports `generator: suno`. Suno's image tool make
 | A take ends `failed` | Save the other one and say which failed |
 
 Three things to tell the user once:
-- **The model decides the price and the size.** Measured with `image-1` (Fast): two 1024x1024 JPEGs for 1 Visuals credit. Without `artwork.suno_model` in config, Suno uses its own default, `image-4` (Max), which its price list puts at 50 credits a pair and whose size was not measured. The import enlarges the chosen image to 3000x3000, which meets a distributor's size rule but adds no detail.
+- **The model decides the price and the size.** Measured with `image-1` (Fast): two 1024x1024 JPEGs for 1 Visuals credit. Without `artwork.suno_model` in config, Suno uses its own default: `image-1` since 2026-12, `image-4` (Max, 50 credits a pair, 2K, size not measured) before. Set `suno_model` to fix the model and its price. The import enlarges the chosen image to 3000x3000, which meets a distributor's size rule but adds no detail.
 - **You can look at a take** with `visuals-show(ids: <asset_id>)`, or with the Read tool on a saved candidate, to describe it or check it for stray marks. Which cover to use is the user's call.
 - **Lettering was not measured.** Ask for a cover with no text and add the title in an image editor, unless the user wants to try it.
 

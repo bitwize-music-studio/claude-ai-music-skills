@@ -49,7 +49,7 @@ Suno's Sequences lay a music video out as a timeline of shots over a song. Each 
 | Stage | Cost |
 |-------|------|
 | Laying the shots out, changing the cut, exporting, downloading | Free *(measured)* |
-| A keyframe | Per shot: 1 on `image-1` (Fast). Suno's own default, `image-4`, is 50 |
+| A keyframe | Per shot: 1 on `image-1` (Fast), 25 on `image-2`, 50 on `image-4` |
 | A clip | Per second: 15 on `video-1` (480p), 30 on `video-2` (720p). Charged by the whole second, rounded up: a 9.44-second shot is charged as 10 |
 
 A whole song as clips costs thousands: three minutes at 480p is about 2,700. That is why the animatic comes first, and why most videos keep stills for most shots. Say so before any work, in Step 3.
@@ -156,7 +156,7 @@ Tell the user the `editor_url`: they can rearrange, trim and retime the shots on
 
 One image a shot, made from a prompt: the look, then the shot's line from the storyboard. Name the characters and the set in the prompt as the Sequence names them.
 
-1. **The model.** `image-1` unless the user asks for another. Always name it: left out, Suno uses `image-4` at 50 credits a shot.
+1. **The model.** `image-1` unless the user asks for another. Always name it: Suno's default has changed before (it was `image-4`, at 50 credits a shot, until 2026-12), and a request that names its model keeps its price.
 2. **Price it. This spends nothing.** `sequence-generate` takes up to 8 shots a call, so split the shots into batches of 8 and write each batch down: the real call sends it unchanged. For each batch call `sequence-generate(id: <sequence_id>, step: "keyframes", model, shots: [{shot_id, prompt}], dry_run: true)`. Each answer carries `dry_run: true`, its price as `credits`, and for every shot the `model` it priced: check that it is the one you named. Add the batches up. If the model differs, the tool no longer lists `dry_run`, refuses it, or answers without `dry_run: true`, stop and tell the user. Never drop `dry_run` to get a call through.
 3. **State the cost and wait.** "Keyframes for 22 shots on image-1: 22 Visuals credits. You have 1,000." The balance is the dry run's `visuals_credits_remaining`, which is today's, not the one read in Step 2. More than the balance → say so and stop. Do not generate until the user says go.
 4. **Generate, once a batch.** Fix each batch's key before its first attempt and write it down: `"{album_slug}/{track_slug}/music-video/keyframes/{batch number}/{UTC timestamp}"`, the time filled in. Then send each batch exactly as it was priced, without `dry_run` and with its key. Add nothing the price did not cover.
@@ -191,7 +191,7 @@ If the user chose the animatic alone, go to Step 9.
 Only for the shots the user picked, and only once they are happy with the animatic.
 
 1. **A prompt for each shot**: what happens in it and how the camera moves. It opens on the shot's keyframe. Add `lip_sync: false` to a shot where no one should sing or mouth the words.
-2. **The model.** `video-1` unless the user asks for another. Always name it: left out, Suno uses the dearer one.
+2. **The model.** `video-1` unless the user asks for another. Always name it: Suno's default has changed before (it was `video-2`, at twice the price, until 2026-12), and a request that names its model keeps its price.
 3. **Price it. This spends nothing.** In batches of 8, each written down: `sequence-generate(id, step: "clips", model, shots: [{shot_id, prompt, lip_sync?}], dry_run: true)`. Add up `credits`, and check that every shot was priced on the `model` you named. The answer's `notes` say what each shot is charged as: 9.44 seconds as 10. Say what that rounding comes to, but do not trim shots to save it: a trim shortens the video, moves every later shot off the music, and leaves the master too long to go under the picture.
 4. **State the cost and wait.** "Clips for shots 1, 8 and 15 on video-1 (480p): 27 billed seconds, 405 Visuals credits. You have 978." The balance is the dry run's `visuals_credits_remaining`. More than the balance → say so, and offer fewer shots. Do not generate until the user says go. Any change to the shots, the prompts or the model is a new price and a new go-ahead.
 5. **Generate, once a batch.** Fix each batch's key first: `"{album_slug}/{track_slug}/music-video/clips/{batch number}/{UTC timestamp}"`. Send each batch exactly as it was priced, with its key and without `dry_run`. Suno starts about ten generations a minute, so a second batch may come back `rate_limited`. Handle each shot's `status`, a timeout and a refusal as Step 6's table says.

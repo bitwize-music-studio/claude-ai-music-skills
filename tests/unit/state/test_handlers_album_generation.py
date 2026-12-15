@@ -59,7 +59,7 @@ def batch(album, monkeypatch):  # noqa: F811
     del tracks["02-no-path"]
     _add(album, "02-second", "Second", settings={"Max Mode": "Off"})
     _add(album, "03-blocked", "Blocked")
-    _add(album, "04-custom", "Custom", settings={"Model": "Custom: my-model"})
+    _add(album, "04-unknown", "Unknown", settings={"Model": "V5"})
     _add(album, "05-done", "Done", status="Generated", log_rows=(_row(1, CLIP_A), _row(2, CLIP_B)))
 
     def fake_gates(track, text, blocklist, max_lyric_words=800):
@@ -81,12 +81,13 @@ class TestGetAlbumGenerationPlan:
         plan = _plan()
         assert plan["found"] is True
         assert plan["generate"] == ["01-first-track", "02-second"]
-        assert plan["blocked"] == ["03-blocked", "04-custom"]
+        assert plan["blocked"] == ["03-blocked", "04-unknown"]
         assert plan["skipped"] == ["05-done"]
         by_slug = {t["track_slug"]: t for t in plan["tracks"]}
         assert by_slug["01-first-track"] == {
             "track_slug": "01-first-track", "title": "First Track", "status": "In Progress",
-            "action": "generate", "reason": "", "kind": "song", "max_mode": True, "credits": 20,
+            "action": "generate", "reason": "", "kind": "song", "custom_model": None,
+            "max_mode": True, "credits": 20,
         }
         assert by_slug["03-blocked"]["kind"] == "" and by_slug["05-done"]["kind"] == ""
 
@@ -119,10 +120,17 @@ class TestGetAlbumGenerationPlan:
         assert by_slug["02-second"]["credits"] == 10
         assert by_slug["03-blocked"]["action"] == "blocked"
         assert by_slug["03-blocked"]["reason"] == "gates: Sources Verified, Homograph Check"
-        assert by_slug["04-custom"]["action"] == "blocked"
-        assert "Custom Model" in by_slug["04-custom"]["reason"]
+        assert by_slug["04-unknown"]["action"] == "blocked"
+        assert "not recognized" in by_slug["04-unknown"]["reason"]
+        assert by_slug["02-second"]["custom_model"] is None
         assert by_slug["05-done"]["action"] == "skip"
         assert by_slug["05-done"]["reason"] == "already has takes"
+
+    def test_a_custom_model_track_is_generated_and_names_its_model(self, batch):
+        _add(batch, "06-custom", "Custom", settings={"Model": "Custom: my-model"})
+        entry = next(t for t in _plan()["tracks"] if t["track_slug"] == "06-custom")
+        assert entry["action"] == "generate"
+        assert entry["custom_model"] == "my-model"
 
     def test_totals(self, batch):
         plan = _plan()
@@ -144,7 +152,7 @@ class TestGetAlbumGenerationPlan:
 
     def test_nothing_to_generate(self, batch):
         tracks = batch.state["albums"]["test-album"]["tracks"]
-        for slug in ("01-first-track", "02-second", "03-blocked", "04-custom"):
+        for slug in ("01-first-track", "02-second", "03-blocked", "04-unknown"):
             del tracks[slug]
         plan = _plan()
         assert plan["generate"] == [] and plan["calls"] == 0 and plan["estimated_credits"] == 0

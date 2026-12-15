@@ -457,6 +457,9 @@ async def get_generation_request(
                 audio_influence when a Voice or a cover source gives it meaning
             voice: {name} when the track names a saved Voice — find its id with
                 voices-list and add it to request as voice_id — else null
+            custom_model: {name} when the Model cell reads "Custom: <name>" —
+                find its id with custom-models-list and add it to request as
+                custom_model_id (request then carries no model) — else null
             cover: {source_clip_id, source_url} for a cover, else null
             needs_grant: request keys that need the account's `controls.advanced`
                 feature — drop them when account-usage does not list it. A dotted
@@ -635,6 +638,7 @@ async def get_generation_request(
     # Variety Off unless the track asks for more: omitted, Suno applies the model's own
     # default, which is Normal on v6 and v6-mini and rewrites an engineered Style Box.
     controls: dict[str, float] = {"variety": 0}
+    custom_model: dict[str, str] | None = None
 
     settings = _extract_markdown_section(text, "Generation Settings")
     if settings is None:
@@ -653,12 +657,9 @@ async def get_generation_request(
                 leave_out("Model", model_raw, why["model"])
         elif model in _KNOWN_MODELS:
             request["model"] = model
-        elif model.startswith("custom:"):
-            problems.append(_problem(
-                "custom_model_unsupported", "blocking",
-                f"Model '{model_raw}' is a Custom Model, which the Suno MCP does not offer — "
-                "generate this track on suno.com (use /bitwize-music:clipboard)",
-            ))
+        elif model.startswith("custom:") and model_raw.split(":", 1)[1].strip():
+            # Suno takes custom_model_id in place of model; the skill finds the id by name.
+            custom_model = {"name": model_raw.split(":", 1)[1].strip()}
         elif model in _UNSET:
             problems.append(_problem(
                 "model_unset", "warning", "No model set — Suno's default model is used",
@@ -666,8 +667,8 @@ async def get_generation_request(
         else:
             problems.append(_problem(
                 "model_unrecognized", "blocking",
-                f"Model '{model_raw}' not recognized — use v6.1, v6.1-wild, v6, v6-wild "
-                "or v6-mini",
+                f"Model '{model_raw}' not recognized — use v6.1, v6.1-wild, v6, v6-wild, "
+                "v6-mini or Custom: <name>",
             ))
 
         if (_extract_table_value(settings, "Max Mode") or "").strip().lower() == "on":
@@ -800,6 +801,7 @@ async def get_generation_request(
         "tool": _KIND_TOOL[kind],
         "request": request,
         "voice": voice,
+        "custom_model": custom_model,
         "cover": cover,
         "needs_grant": [
             f"controls.{key}" for key in request.get("controls", {})

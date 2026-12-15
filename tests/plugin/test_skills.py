@@ -534,13 +534,14 @@ SUNO_TOOL_PREFIX = 'mcp__suno__'
 # to spot a tool's name in a skill's text, so a tool Suno adds later is not
 # looked for until it is added here.
 SUNO_TOOLS = frozenset({
-    'account-me', 'account-upgrade', 'account-usage', 'audio-analysis', 'audio-covers-create',
+    'account-me', 'account-upgrade', 'account-usage', 'albums-list', 'albums-list-clips',
+    'audio-analysis', 'audio-covers-create',
     'audio-create', 'audio-download', 'audio-edit', 'audio-extensions-create',
     'audio-full-song', 'audio-like', 'audio-listen', 'audio-listen-wait',
     'audio-lyrics-alignment', 'audio-mashups-create', 'audio-midi', 'audio-retrieve',
     'audio-settings', 'audio-stems-create', 'audio-stems-retrieve', 'audio-unlike',
     'audio-upload-complete', 'audio-upload-create', 'audio-wait', 'characters-list',
-    'characters-save', 'image-create', 'library-liked', 'library-list', 'library-search',
+    'characters-save', 'custom-models-list', 'image-create', 'library-liked', 'library-list', 'library-search',
     'midi-upload-complete', 'midi-upload-create', 'playlists-add-clips', 'playlists-create',
     'playlists-list', 'playlists-list-clips', 'playlists-remove-clips', 'sequence-create',
     'sequence-export', 'sequence-generate', 'sequence-get', 'sequence-list', 'sequence-update',

@@ -4,6 +4,38 @@ This file tracks all updates to the Suno reference documentation, including new 
 
 ---
 
+## 2026-12-15 - MCP server: Custom Models, albums, new video models, Platinum
+
+A fresh connection to Suno's MCP server listed 62 tools, three more than in the 2026-11-18 entry, and changed arguments on many of the others. Suno's pricing page added a fourth plan.
+
+### New in the server
+- `custom-models-list`, and `custom_model_id` on `audio-create`, `audio-covers-create`, `audio-mashups-create` and `audio-extensions-create`: generate on one of the user's Custom Models in place of `model` (added on 2026-11-30, according to a third-party write-up).
+- `albums-list` and `albums-list-clips`: the user's suno.com albums, read only. No tool makes, fills or publishes an album.
+- `audio-edit` takes `cover_image_id`, a Visuals image to make the song's cover.
+- `video-create` takes `continues_asset_id` (carry a ready clip on from its last frame), `reference_asset_ids` (up to 9 images) and `speed: "standard"` (Non Turbo, 50% off on `video-1` and `video-2`, slower); `sequence-generate` takes `speed` too. Shapes 21:9, 4:3 and 3:4 join 16:9, 1:1 and 9:16.
+- Three video models: `video-8` HappyWan, `video-9` Seedance 2.5 and `video-11` Kling 4.5, with takes of up to 30 or 45 seconds and 1080p. See [mcp-api-mapping.md](mcp-api-mapping.md) § Visuals.
+- Suno's holiday collection, public-domain holiday songs anyone may cover, is a playlist `playlists-list-clips` reads.
+
+### Changed in the server
+- `idempotency_key` is required on every call that makes something. A dry run still needs none.
+- Suno's defaults moved to its cheapest models: `image-1` for images (was `image-4`) and `video-1` for clips (was `video-2`).
+- One download credit unlocks a song and every stem split from it; a `.mid` from `audio-midi` never uses one.
+- Clip data carries `vocal_gender`, play, like and comment counts, and what a song was made from.
+
+### Plans
+- **Platinum**: $120 a month ($100 billed yearly), 15,000 song credits, 20,000 Visuals credits and 120 downloads a month, with Studio, the three stem modes and Custom Models. Everything Premier has, plus Visuals credits.
+
+### Measured
+- `image-create` with `dry_run: true` and no `idempotency_key` was priced. Two dry runs with the same key and different prompts were both priced, so a dry run does not keep its key. Nothing was spent.
+
+### Changed in these docs
+- Platinum is named beside Premier wherever the docs list plans, downloads or Studio, and `open_in_studio` accepts it.
+- [mcp-api-mapping.md](mcp-api-mapping.md): the key rule, the download unlock, the new clip fields, the video model table and Non Turbo; Custom Models moved from "not offered" to "not used by the plugin yet".
+- [models.md](models.md): Custom Models are offered through the MCP.
+- A track whose Model reads `Custom: <name>` is generated through the MCP: `get_generation_request` returns `custom_model: {name}` and the generate and extend-take skills find its id with `custom-models-list`. It was blocked as `custom_model_unsupported` before.
+
+---
+
 ## 2026-12-14 - v6.1 and v6.1-wild
 
 Suno released [v6.1](https://suno.com/v6.1) and v6.1-wild, "an update to v6, shaped by community feedback", for Pro, Premier and Platinum. A generation costs 10 credits for two songs, the same as v6. The [v6.1 FAQ](https://help.suno.com/en/articles/15140993) says v6 models "are still available in the model picker"; nothing was retired.
