@@ -2250,6 +2250,11 @@
           "default": null,
           "title": "Characters"
         },
+        "longest_clip_s": {
+          "default": 15,
+          "title": "Longest Clip S",
+          "type": "number"
+        },
         "lyrics": {
           "default": false,
           "title": "Lyrics",
@@ -2432,6 +2437,11 @@
           "default": "",
           "title": "Model",
           "type": "string"
+        },
+        "non_turbo": {
+          "default": false,
+          "title": "Non Turbo",
+          "type": "boolean"
         },
         "prompt": {
           "default": "",
@@ -3643,6 +3653,11 @@
           "title": "First Downbeat S",
           "type": "number"
         },
+        "longest_clip_s": {
+          "default": 15,
+          "title": "Longest Clip S",
+          "type": "number"
+        },
         "max_shot_s": {
           "default": 10,
           "title": "Max Shot S",
@@ -3655,6 +3670,11 @@
           },
           "title": "Sections",
           "type": "array"
+        },
+        "shortest_clip_s": {
+          "default": 5,
+          "title": "Shortest Clip S",
+          "type": "number"
         },
         "time_signature": {
           "default": 4,

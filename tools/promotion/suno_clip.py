@@ -103,6 +103,7 @@ def build_request(
     song_duration_s: float | None = None,
     first_frame_asset_id: str = "",
     singing: bool = True,
+    non_turbo: bool = False,
 ) -> dict[str, Any]:
     """The arguments for Suno's ``video-create``: a clip for a passage of a song.
 
@@ -119,6 +120,10 @@ def build_request(
         song_duration_s: The song's length, to check the passage fits in it.
         first_frame_asset_id: An image on Suno for the clip to open on.
         singing: False asks that no one on screen sing or mouth the words.
+        non_turbo: Ask for Non Turbo (``speed: standard``): cheaper on a model
+            with ``standard_discount_percent`` in visuals-models (50% on video-1
+            and video-2) and slower, as it renders on spare capacity. Only when
+            the user asks for it.
 
     Raises:
         ValueError: an argument Suno would refuse, or a passage that runs past
@@ -154,6 +159,8 @@ def build_request(
         request["first_frame_asset_id"] = frame
     if not singing:
         request["lip_sync"] = False
+    if non_turbo:
+        request["speed"] = "standard"
     return request
 
 

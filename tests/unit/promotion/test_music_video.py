@@ -77,6 +77,23 @@ class TestPlanShots:
             with pytest.raises(ValueError, match="5 to 15"):
                 mv.plan_shots(55.16, SECTIONS, max_shot_s=bad)
 
+    def test_a_model_with_longer_clips_allows_longer_shots(self):
+        """Suno's newer video models make clips of up to 30 or 45 seconds (visuals-models, 2026-12)."""
+        whole = [{"start_s": 0, "end_s": 200.0, "label": "A"}]
+        shots = mv.plan_shots(200.0, whole, max_shot_s=30, longest_clip_s=45)
+        assert max(shot["duration_s"] for shot in shots) > 15
+        assert all(shot["duration_s"] <= 30 for shot in shots)
+        assert _total(shots) == 200.0
+
+    def test_the_longest_shot_is_held_to_the_models_longest_clip(self):
+        with pytest.raises(ValueError, match="5 to 30"):
+            mv.plan_shots(55.16, SECTIONS, max_shot_s=31, longest_clip_s=30)
+
+    def test_a_models_longest_clip_has_to_be_a_clip_length(self):
+        for bad in (4, 0, -1, float("nan"), "30", None, True, 121):
+            with pytest.raises(ValueError, match="longest clip"):
+                mv.plan_shots(55.16, SECTIONS, longest_clip_s=bad)
+
     def test_a_section_too_short_for_a_clip_joins_its_neighbour(self):
         """A clip is at least five seconds, so a two-second shot would be charged for five."""
         sections = [
@@ -191,6 +208,12 @@ class TestBilledSeconds:
         """A clip is at least five seconds long. What Suno charges a shorter shot was not measured."""
         assert mv.billed_seconds([{"duration_s": 2.0}]) == 5
 
+    def test_a_model_with_shorter_clips_charges_less_for_a_short_shot(self):
+        """A shot's clip is made at the shortest of the model's lengths that covers it."""
+        assert mv.billed_seconds([{"duration_s": 2.4}], shortest_clip_s=2) == 3
+        assert mv.billed_seconds([{"duration_s": 1.5}], shortest_clip_s=2) == 2
+        assert mv.billed_seconds([{"duration_s": 2.4}], shortest_clip_s=4) == 4
+
 
 # ===========================================================================
 # build_sequence_request
@@ -299,6 +322,12 @@ class TestBuildSequenceRequest:
     def test_shots_suno_would_refuse(self, shots):
         with pytest.raises(ValueError, match="[Ss]hot"):
             mv.build_sequence_request(SONG, "T", shots)
+
+    def test_a_shot_can_be_as_long_as_the_models_longest_clip(self):
+        (shot,) = mv.build_sequence_request(SONG, "T", [{"duration_s": 30}], longest_clip_s=45)["shots"]
+        assert shot == {"duration_s": 30}
+        with pytest.raises(ValueError, match="up to 45"):
+            mv.build_sequence_request(SONG, "T", [{"duration_s": 46}], longest_clip_s=45)
 
     def test_more_shots_than_suno_plans(self):
         with pytest.raises(ValueError, match="40"):

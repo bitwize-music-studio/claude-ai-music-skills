@@ -66,6 +66,7 @@ async def get_music_video_plan(
     lyrics: bool = False,
     characters: list[dict[str, Any]] | None = None,
     sets: list[dict[str, Any]] | None = None,
+    longest_clip_s: float = mv.MAX_CLIP_S,
 ) -> str:
     """Say how a track's music video will be made, and build the request for the Sequence. Free.
 
@@ -86,6 +87,10 @@ async def get_music_video_plan(
         characters: The cast, each {name, asset_ids (1 to 3 images on Suno),
             description?}, for shots to cite by name
         sets: The places, in the same form
+        longest_clip_s: The longest clip the video model chosen for the clips
+            makes, from visuals-models (15 for video-1 and video-2): a shot
+            may be no longer. Pass the same value given to
+            plan_music_video_shots
 
     Returns:
         JSON with {found, album_slug, track_slug, title, shape, song:
@@ -154,6 +159,7 @@ async def get_music_video_plan(
             built = mv.build_sequence_request(
                 clip_id or _NO_SONG, sequence_title, shots, aspect=normal, style=style,
                 lyrics=lyrics, characters=characters, sets=sets,
+                longest_clip_s=longest_clip_s,
             )
             if clip_id and not any(p["severity"] == "blocking" for p in problems):
                 request = built
@@ -190,6 +196,8 @@ async def plan_music_video_shots(
     time_signature: int = 4,
     first_downbeat_s: float = 0.0,
     credits_per_second: float = 0.0,
+    shortest_clip_s: float = mv.MIN_CLIP_S,
+    longest_clip_s: float = mv.MAX_CLIP_S,
 ) -> str:
     """Lay a song out as shots for a music video, and say what clips would be charged for. Free.
 
@@ -206,12 +214,17 @@ async def plan_music_video_shots(
         duration_s: The song's length in seconds, from audio-retrieve
         sections: [{start_s, end_s, label}] from Suno's audio-analysis; an
             empty list cuts the song evenly
-        max_shot_s: The longest a shot may be, 5 to 15 seconds
+        max_shot_s: The longest a shot may be, from 5 seconds to longest_clip_s
         bpm: The tempo from audio-analysis, to cut long sections on bar lines
         time_signature: Beats in a bar, from audio-analysis
         first_downbeat_s: The time of the first beat whose bar_position is 1
         credits_per_second: A video model's price from visuals-models, for an
             estimate. The dry run of sequence-generate gives the real price
+        shortest_clip_s, longest_clip_s: The shortest and longest clip that
+            model makes at the chosen resolution: the ends of its `durations`
+            in visuals-models, the longest capped by its
+            `max_duration_by_resolution`. 5 and 15 (video-1, video-2) when left
+            out. A shot shorter than the shortest is charged as the shortest
 
     Returns:
         JSON with {shots: [{number, start_s, duration_s, section, billed_s}],
@@ -222,17 +235,27 @@ async def plan_music_video_shots(
         shots = mv.plan_shots(
             duration_s, sections, max_shot_s=max_shot_s, bpm=bpm,
             time_signature=time_signature, first_downbeat_s=first_downbeat_s,
+            longest_clip_s=longest_clip_s,
         )
     except ValueError as exc:
         return _safe_json({"error": str(exc)})
+    if (
+        not isinstance(shortest_clip_s, (int, float)) or isinstance(shortest_clip_s, bool)
+        or not math.isfinite(shortest_clip_s) or not 1 <= shortest_clip_s <= longest_clip_s
+    ):
+        return _safe_json({"error": (
+            f"The model's shortest clip has to be 1 to {longest_clip_s:g} seconds, "
+            f"not {shortest_clip_s!r}"
+        )})
+    shortest = math.ceil(shortest_clip_s)
     result: dict[str, Any] = {
         "shots": [
-            {"number": number, **shot, "billed_s": mv.billed_seconds([shot])}
+            {"number": number, **shot, "billed_s": mv.billed_seconds([shot], shortest)}
             for number, shot in enumerate(shots, start=1)
         ],
         "shot_count": len(shots),
         "total_s": round(sum(shot["duration_s"] for shot in shots), 2),
-        "billed_seconds": mv.billed_seconds(shots),
+        "billed_seconds": mv.billed_seconds(shots, shortest),
     }
     if (
         isinstance(credits_per_second, (int, float)) and not isinstance(credits_per_second, bool)

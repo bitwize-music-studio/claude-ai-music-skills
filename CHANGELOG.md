@@ -8,6 +8,8 @@ This project uses [Conventional Commits](https://conventionalcommits.org/) and [
 
 ### Added
 - **Generate on your Suno Custom Models** — a track whose Generation Settings Model reads `Custom: <name>` is now generated through Suno's MCP server on that model instead of being sent to the clipboard. `/bitwize-music:generate` and `/bitwize-music:extend-take` find the model by name with Suno's `custom-models-list` (your own, then the ones shared with you), check that your plan can use it, and send its id; the album plan names it on each track.
+- **Non Turbo for Suno clips** — ask `/bitwize-music:promo-director` or `/bitwize-music:music-video` for Non Turbo (or a cheaper, slower clip) and the request carries `speed: "standard"`: half price on `video-1` and `video-2`, rendered on Suno's spare capacity. `get_promo_clip_plan` takes `non_turbo`.
+- **Music videos on Suno's newer video models** — `plan_music_video_shots` takes the clip model's `shortest_clip_s` and `longest_clip_s`, and `get_music_video_plan` its `longest_clip_s`, so shots can run up to 30 or 45 seconds on the models added in 2026-12 and short shots are billed at that model's shortest clip. Left out, both stay 5 and 15 (`video-1`, `video-2`).
 
 ### Fixed
 - **Suno's Platinum plan can use Suno Studio** — `/bitwize-music:import-audio --from-suno` offered the Studio WAV route to Premier only and `open_in_studio` refused any other plan. Platinum, Suno's new top plan, includes Studio, so both now accept it, and the skills and docs name Platinum wherever they list plans, downloads (120 a month) or Studio.

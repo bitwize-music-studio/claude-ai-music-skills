@@ -1,7 +1,9 @@
 """Laying a music video out as shots, for Suno's Sequences.
 
 A Sequence is a timeline of shots over a song. Each shot holds a still (its
-keyframe) or a generated clip of 5 to 15 seconds. The plugin's server never
+keyframe) or a generated clip: 5 to 15 seconds on Suno's first video models,
+up to 30 or 45 on some added in 2026-12 (each model's ``durations`` in
+visuals-models). The plugin's server never
 talks to Suno: the music-video skill calls ``sequence-create`` and the tools
 after it. This module plans the shots on the song's sections and builds the
 request.
@@ -22,10 +24,14 @@ from typing import Any, TypeGuard
 
 from tools.promotion import lyric_video as lv
 
-# A clip is 5 to 15 seconds long, so a shot is at most 15.
+# video-1 and video-2, the cheapest models, make clips of 5 to 15 seconds: the
+# defaults. A model with longer clips is given by its longest (longest_clip_s),
+# one with shorter ones by its shortest (shortest_clip_s, for billing).
 MIN_CLIP_S = 5
 MAX_CLIP_S = 15
 DEFAULT_MAX_SHOT_S = 10
+# No model in visuals-models goes past 45 seconds; this only catches a slip.
+LONGEST_ANY_CLIP_S = 120
 
 # sequence-create: "Plan at most 40 shots".
 MAX_SHOTS = 40
@@ -139,6 +145,7 @@ def plan_shots(
     bpm: float = 0.0,
     time_signature: int = 4,
     first_downbeat_s: float = 0.0,
+    longest_clip_s: float = MAX_CLIP_S,
 ) -> list[dict[str, Any]]:
     """Shots that follow a song's sections, each short enough to be one clip.
 
@@ -151,10 +158,14 @@ def plan_shots(
         duration_s: The song's length in seconds.
         sections: ``[{start_s, end_s, label}]`` from Suno's audio-analysis; an
             empty list cuts the song evenly.
-        max_shot_s: The longest a shot may be, 5 to 15 seconds.
+        max_shot_s: The longest a shot may be, from 5 seconds to the clip
+            model's longest.
         bpm, time_signature, first_downbeat_s: The tempo, the beats in a bar
             and the time of the first downbeat, to cut long sections on bar
             lines. Left at 0, they are cut evenly.
+        longest_clip_s: The longest clip the chosen video model makes at the
+            chosen resolution (its ``durations`` and
+            ``max_duration_by_resolution`` in visuals-models); 15 by default.
 
     Returns:
         ``[{"start_s", "duration_s", "section"}]`` in order.
@@ -167,9 +178,15 @@ def plan_shots(
         raise ValueError(f"The song's length has to be a number of seconds, not {duration_s!r}")
     if duration_s < MIN_CLIP_S:
         raise ValueError(f"A music video needs a song of at least {MIN_CLIP_S} seconds")
-    if not _number(max_shot_s) or not MIN_CLIP_S <= max_shot_s <= MAX_CLIP_S:
+    if not _number(longest_clip_s) or not MIN_CLIP_S <= longest_clip_s <= LONGEST_ANY_CLIP_S:
         raise ValueError(
-            f"The longest shot has to be {MIN_CLIP_S} to {MAX_CLIP_S} seconds, not {max_shot_s!r}",
+            f"The model's longest clip has to be {MIN_CLIP_S} to {LONGEST_ANY_CLIP_S} seconds, "
+            f"not {longest_clip_s!r}",
+        )
+    if not _number(max_shot_s) or not MIN_CLIP_S <= max_shot_s <= longest_clip_s:
+        raise ValueError(
+            f"The longest shot has to be {MIN_CLIP_S} to {longest_clip_s:g} seconds, "
+            f"not {max_shot_s!r}",
         )
     total = _cs(duration_s)
     longest = int(float(max_shot_s) * 100)
@@ -196,14 +213,18 @@ def plan_shots(
     return shots
 
 
-def billed_seconds(shots: list[dict[str, Any]]) -> int:
+def billed_seconds(shots: list[dict[str, Any]], shortest_clip_s: int = MIN_CLIP_S) -> int:
     """The seconds Suno would charge for if every shot were a clip.
 
     A clip is charged by the whole second, rounded up (measured with a dry
-    run). A clip is at least five seconds long, so a shorter shot is counted
-    as five here; what Suno charges for one was not measured.
+    run). Suno makes a shot's clip at the shortest of the model's lengths that
+    covers it, so a shot shorter than the model's shortest clip
+    (*shortest_clip_s*, five on video-1 and video-2) is counted as that; what
+    Suno charges for one was not measured.
     """
-    return sum(max(MIN_CLIP_S, math.ceil(float(shot["duration_s"]) - 1e-9)) for shot in shots)
+    return sum(
+        max(shortest_clip_s, math.ceil(float(shot["duration_s"]) - 1e-9)) for shot in shots
+    )
 
 
 def _named(entries: Any, kind: str) -> list[dict[str, Any]]:
@@ -249,6 +270,7 @@ def build_sequence_request(
     lyrics: bool = False,
     characters: Any = None,
     sets: Any = None,
+    longest_clip_s: float = MAX_CLIP_S,
 ) -> dict[str, Any]:
     """The arguments for Suno's ``sequence-create``.
 
@@ -262,6 +284,8 @@ def build_sequence_request(
         lyrics: Burn the words in as they are sung.
         characters, sets: ``[{name, asset_ids, description?}]``; a shot may
             cite them by name.
+        longest_clip_s: The longest clip the chosen video model makes, which
+            caps a shot's length; 15 by default.
 
     Raises:
         ValueError: an argument Suno would refuse.
@@ -288,9 +312,10 @@ def build_sequence_request(
     cleaned: list[dict[str, Any]] = []
     for number, shot in enumerate(shots, start=1):
         length = shot.get("duration_s") if isinstance(shot, dict) else None
-        if not _number(length) or not 0 < length <= MAX_CLIP_S:
+        if not _number(length) or not 0 < length <= longest_clip_s:
             raise ValueError(
-                f"Shot {number} needs a duration_s of up to {MAX_CLIP_S} seconds, not {length!r}",
+                f"Shot {number} needs a duration_s of up to {longest_clip_s:g} seconds, "
+                f"not {length!r}",
             )
         item: dict[str, Any] = {"duration_s": length}
         notes = str(shot.get("notes") or "").strip()

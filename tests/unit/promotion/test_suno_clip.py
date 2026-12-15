@@ -104,6 +104,11 @@ class TestBuildRequest:
         with pytest.raises(ValueError, match="asset"):
             _request(first_frame_asset_id="../../etc/passwd")
 
+    def test_non_turbo_is_sent_only_when_asked_for(self):
+        """speed: standard is Non Turbo: half price on video-1 and video-2, rendered on spare capacity."""
+        assert _request(non_turbo=True)["speed"] == "standard"
+        assert "speed" not in _request()
+
     def test_no_one_singing_on_screen(self):
         assert _request(singing=False)["lip_sync"] is False
         assert "lip_sync" not in _request(singing=True)

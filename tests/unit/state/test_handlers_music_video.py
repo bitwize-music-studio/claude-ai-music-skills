@@ -104,6 +104,12 @@ class TestPlan:
         )
         assert plan["request"]["song_id"] == CLIP_A and len(plan["request"]["shots"]) == 2
 
+    def test_a_model_with_longer_clips_allows_longer_shots_in_the_request(self, track):
+        long_shot = [{"duration_s": 30, "notes": "one long take"}]
+        assert _plan(shots=long_shot)["request"] is None
+        plan = _plan(shots=long_shot, longest_clip_s=45)
+        assert plan["request"]["shots"] == [{"duration_s": 30, "notes": "one long take"}]
+
     def test_the_cast_and_the_sets_reach_the_request(self, track):
         cast = [{"name": "Mara", "asset_ids": ["ast_1234"], "description": "red coat"}]
         places = [{"name": "Kitchen", "asset_ids": ["ast_5678"]}]
@@ -193,6 +199,19 @@ class TestPlanShots:
         assert _shots(max_shot_s=15)["shot_count"] < _shots(max_shot_s=6)["shot_count"]
         on_bars = _shots(bpm=189.4, time_signature=4, first_downbeat_s=0.149)
         assert on_bars["shot_count"] == 7
+
+    def test_a_model_with_other_clip_lengths(self):
+        """visuals-models gives each model's durations: video-8 makes 2 to 45 seconds at 480p."""
+        long_shots = _shots(sections=[], max_shot_s=30, longest_clip_s=45, shortest_clip_s=2)
+        assert "error" not in long_shots
+        assert max(shot["duration_s"] for shot in long_shots["shots"]) > 15
+        short = _shots(duration_s=7.0, sections=[], shortest_clip_s=2)
+        assert short["billed_seconds"] == 7
+
+    @pytest.mark.parametrize("shortest", [0, -1, 16, float("nan"), True])
+    def test_a_shortest_clip_that_cannot_be_is_an_error(self, shortest):
+        result = _shots(shortest_clip_s=shortest)
+        assert "shortest clip" in result["error"]
 
     def test_a_song_with_no_sections(self):
         result = _shots(sections=[])

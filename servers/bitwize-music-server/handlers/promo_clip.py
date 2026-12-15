@@ -51,6 +51,7 @@ async def get_promo_clip_plan(
     first_frame_asset_id: str = "",
     song_duration_s: float = 0.0,
     singing: bool = True,
+    non_turbo: bool = False,
 ) -> str:
     """Say how a generated promo clip for a track will be made, and build the request. Free.
 
@@ -78,6 +79,8 @@ async def get_promo_clip_plan(
         song_duration_s: The keeper's length in seconds, from audio-retrieve's
             metadata.duration, to check the passage fits in the song
         singing: False asks that no one on screen sing or mouth the words
+        non_turbo: True asks for Non Turbo (speed: standard): 50% cheaper on
+            video-1 and video-2 and slower. Only when the user asks for it
 
     Returns:
         JSON with {found, album_slug, track_slug, title, song: {clip_id,
@@ -143,6 +146,7 @@ async def get_promo_clip_plan(
             duration_s, shape, named_model,
             song_duration_s=song_duration_s if song_duration_s > 0 else None,
             first_frame_asset_id=first_frame_asset_id, singing=singing,
+            non_turbo=non_turbo,
         )
         if clip_id and have_prompt and have_start:
             request = built

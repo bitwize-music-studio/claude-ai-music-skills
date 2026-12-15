@@ -50,7 +50,7 @@ Suno's Sequences lay a music video out as a timeline of shots over a song. Each 
 |-------|------|
 | Laying the shots out, changing the cut, exporting, downloading | Free *(measured)* |
 | A keyframe | Per shot: 1 on `image-1` (Fast), 25 on `image-2`, 50 on `image-4` |
-| A clip | Per second: 15 on `video-1` (480p), 30 on `video-2` (720p). Charged by the whole second, rounded up: a 9.44-second shot is charged as 10 |
+| A clip | Per second: 15 on `video-1` (480p), 30 on `video-2` (720p); half that as Non Turbo (`speed: "standard"`, slower). The models added in 2026-12 (`video-8`, `video-9`, `video-11`) cost more a second and make takes of up to 30 or 45 seconds: read `visuals-models`. Charged by the whole second, rounded up: a 9.44-second shot is charged as 10 |
 
 A whole song as clips costs thousands: three minutes at 480p is about 2,700. That is why the animatic comes first, and why most videos keep stills for most shots. Say so before any work, in Step 3.
 
@@ -114,7 +114,7 @@ Go to the earliest step some shot still needs, and put **only the shots that nee
 1. `audio-retrieve(id: <song.clip_id>)`. Keep `metadata.duration`.
 2. Find out whether the song is locked: `audio-download(id: <song.clip_id>, format: "mp3")` **without** `confirm`. `status: "ok"` → unlocked. `status: "requires_credit"` → locked: keep that for Step 7, where the first download happens, and spend nothing now. `rate_limited` → wait the seconds it names and call again. Any other refusal → report it and stop.
 3. `audio-analysis(id: <song.clip_id>)`. While `status` is `processing`, call it again, six times at most; it usually takes about a minute. Keep `sections`, `bpm`, `time_signature`, and the `time_s` of the first beat whose `bar_position` is 1. The answer is long: do not repeat it to the user. If it ends `unavailable`, carry on with no sections.
-4. `plan_music_video_shots(duration_s, sections, bpm, time_signature, first_downbeat_s, credits_per_second: <video-1's price>)`.
+4. `plan_music_video_shots(duration_s, sections, bpm, time_signature, first_downbeat_s, credits_per_second: <video-1's price>)`. When the user wants the clips on another model, plan for that one instead: its `credits_per_second` at the resolution chosen, and `shortest_clip_s` and `longest_clip_s` from the ends of its `durations` (the longest capped by `max_duration_by_resolution` at that resolution). Pass the same `longest_clip_s` to `get_music_video_plan` in Step 5. A model whose `audio` is `not_supported` makes no one sing along, and one whose `guidance` says its singers keep their own timing misses the song: neither is for shots where someone sings.
 5. **Tell the user the scale before anything else.** For example:
 
    ```
@@ -147,7 +147,7 @@ Then draft the storyboard: one line a shot, saying what it shows, the framing an
 
 ## Step 5: Lay It Out (free)
 
-1. `get_music_video_plan(album_slug, track_slug, shape, shots: [{duration_s, notes, characters?, set?}], style, lyrics, characters, sets)`. A blocking `request_invalid` → show its `detail` and stop. Keep `request`. If `request` is null, stop and say what is missing; never put the arguments together yourself.
+1. `get_music_video_plan(album_slug, track_slug, shape, shots: [{duration_s, notes, characters?, set?}], style, lyrics, characters, sets, longest_clip_s?)` (`longest_clip_s` only when Step 3 planned for a model other than `video-1` or `video-2`). A blocking `request_invalid` → show its `detail` and stop. Keep `request`. If `request` is null, stop and say what is missing; never put the arguments together yourself.
 2. Call `sequence-create` with exactly the keys of `request` and `idempotency_key: "{album_slug}/{track_slug}/music-video/create/{UTC timestamp}"`, the time filled in once: a retry after an error sends the same string, so it cannot make a second Sequence. Keep the `sequence_id`, the `editor_url`, and every shot's `shot_id` with its number.
 
 Tell the user the `editor_url`: they can rearrange, trim and retime the shots on suno.com at any point, and `sequence-get` reads what they changed.
@@ -191,8 +191,8 @@ If the user chose the animatic alone, go to Step 9.
 Only for the shots the user picked, and only once they are happy with the animatic.
 
 1. **A prompt for each shot**: what happens in it and how the camera moves. It opens on the shot's keyframe. Add `lip_sync: false` to a shot where no one should sing or mouth the words.
-2. **The model.** `video-1` unless the user asks for another. Always name it: Suno's default has changed before (it was `video-2`, at twice the price, until 2026-12), and a request that names its model keeps its price.
-3. **Price it. This spends nothing.** In batches of 8, each written down: `sequence-generate(id, step: "clips", model, shots: [{shot_id, prompt, lip_sync?}], dry_run: true)`. Add up `credits`, and check that every shot was priced on the `model` you named. The answer's `notes` say what each shot is charged as: 9.44 seconds as 10. Say what that rounding comes to, but do not trim shots to save it: a trim shortens the video, moves every later shot off the music, and leaves the master too long to go under the picture.
+2. **The model.** `video-1` unless the user asks for another, and the one Step 3 planned for. Always name it: Suno's default has changed before (it was `video-2`, at twice the price, until 2026-12), and a request that names its model keeps its price. When the user asks for Non Turbo, or for cheaper, slower clips, add `speed: "standard"` to every batch, in the dry run and in the real call alike; only a model with `standard_discount_percent` in `visuals-models` offers it.
+3. **Price it. This spends nothing.** In batches of 8, each written down: `sequence-generate(id, step: "clips", model, speed?, shots: [{shot_id, prompt, lip_sync?}], dry_run: true)`. Add up `credits`, and check that every shot was priced on the `model` you named. The answer's `notes` say what each shot is charged as: 9.44 seconds as 10. Say what that rounding comes to, but do not trim shots to save it: a trim shortens the video, moves every later shot off the music, and leaves the master too long to go under the picture.
 4. **State the cost and wait.** "Clips for shots 1, 8 and 15 on video-1 (480p): 27 billed seconds, 405 Visuals credits. You have 978." The balance is the dry run's `visuals_credits_remaining`. More than the balance → say so, and offer fewer shots. Do not generate until the user says go. Any change to the shots, the prompts or the model is a new price and a new go-ahead.
 5. **Generate, once a batch.** Fix each batch's key first: `"{album_slug}/{track_slug}/music-video/clips/{batch number}/{UTC timestamp}"`. Send each batch exactly as it was priced, with its key and without `dry_run`. Suno starts about ten generations a minute, so a second batch may come back `rate_limited`. Handle each shot's `status`, a timeout and a refusal as Step 6's table says.
 6. **Wait.** Clips take minutes. `visuals-wait(ids, view: "summary")` again while `processing`, twenty times at most; then tell the user it is still running and how to carry on later: run this skill again, which finds the Sequence in Step 2 and waits for the shots still being made. It does not start them again.

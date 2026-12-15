@@ -116,6 +116,10 @@ class TestPlan:
         assert (request["duration_s"], request["aspect"], request["model"]) == (5, "1:1", "video-2")
         assert request["first_frame_asset_id"] == ASSET and request["lip_sync"] is False
 
+    def test_non_turbo_reaches_the_request(self, track):
+        assert _plan(prompt=PROMPT, start_s=10, non_turbo=True)["request"]["speed"] == "standard"
+        assert "speed" not in _plan(prompt=PROMPT, start_s=10)["request"]
+
     def test_an_instrumental_track_can_have_a_clip(self, track):
         track(suno_link=KEEPER, log_rows=(_row(1, CLIP_A, "✓"),), instrumental_fm="true",
               instrumental_table="Yes")

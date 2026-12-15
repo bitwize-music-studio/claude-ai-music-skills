@@ -399,7 +399,8 @@ The video models `visuals-models` listed when this was written:
 
 - A generation is charged once however many takes it makes, so a 15-second clip on `video-2` is 450 credits.
 - Each task has its own default (`defaults` in `visuals-models`). When this was written they were `image-1` for images, `video-1` for clips and `video-8` for clips made from reference images. On 2026-11-18 they were `image-4` and `video-2`, so every request the plugin builds names its model.
-- **Non Turbo**: on a model with `standard_discount_percent` (`video-1` and `video-2`: 50%), `speed: "standard"` on `video-create` and `sequence-generate` renders on spare capacity, cheaper and slower. Suno says to send it only when the user asks for it.
+- **Non Turbo**: on a model with `standard_discount_percent` (`video-1` and `video-2`: 50%), `speed: "standard"` on `video-create` and `sequence-generate` renders on spare capacity, cheaper and slower. Suno says to send it only when the user asks for it, and so do `/bitwize-music:promo-director` (`get_promo_clip_plan(..., non_turbo: true)`) and `/bitwize-music:music-video`.
+- A music video planned for clips on a model with other lengths passes that model's shortest and longest clip to `plan_music_video_shots` (`shortest_clip_s`, `longest_clip_s`) and the longest to `get_music_video_plan`; both default to 5 and 15, the lengths of `video-1` and `video-2`.
 - Since 2026-12 `video-create` can also carry a ready clip on from its last frame (`continues_asset_id`) and make a clip from up to 9 reference images (`reference_asset_ids`, on a model whose `tasks` include `reference_to_video`). Shapes are each model's `aspects`: 21:9, 16:9, 4:3, 1:1, 3:4 and 9:16 between them; a Sequence shot stays 1:1, 9:16 or 16:9.
 - `dry_run: true` on any of the three answers with the exact price and spends nothing. Use it to state the cost before the go-ahead.
 
