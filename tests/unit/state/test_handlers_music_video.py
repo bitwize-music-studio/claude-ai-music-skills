@@ -388,3 +388,17 @@ class TestTheyAreRegisteredTools:
     ])
     def test_the_server_exposes_it(self, name):
         assert callable(getattr(server, name, None))
+
+
+# ===========================================================================
+# Suno's own schema (#726)
+# ===========================================================================
+
+
+class TestSunosSchema:
+    """The suno_contract fixture (tests/conftest.py) checks every request built here
+    against Suno's input schemas. This is the proof that it sees them."""
+
+    def test_the_request_is_checked_against_sunos_schema(self, track, suno_contract):  # noqa: F811
+        assert _plan(shots=SHOTS, style={"look": "watercolour"}, lyrics=True)["ready"] is True
+        assert suno_contract.checked == ["sequence-create"]

@@ -14,6 +14,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from tests import sharding
+from tests.suno_contract import Watch as SunoWatch
 from tests.fixtures.audio import (
     make_bass,
     make_bright,
@@ -279,6 +280,29 @@ def _reset_warned_bad_values():
     """
     import tools.shared.config as shared_config
     shared_config._WARNED_BAD_VALUES.clear()
+
+
+@pytest.fixture(autouse=True)
+def suno_contract(monkeypatch):
+    """Fail a test whose handlers built a request Suno's schemas refuse (#726).
+
+    The plugin never calls Suno: a handler builds a request and a skill sends
+    it. So nothing in a test run would notice a request that Suno's server
+    refuses. This looks at every answer the Suno handlers give during the test
+    (``tests/suno_contract.py``) and, when the test ends, fails it for a
+    request the recorded schemas would not take, naming the tool and the
+    argument. A handler's own "don't send this" (``supported`` or ``ready``
+    false) is respected.
+
+    A test can ask for the fixture to see what was looked at:
+    ``suno_contract.checked`` lists the tool of each request.
+    """
+    watch = SunoWatch()
+    watch.install(monkeypatch)
+    yield watch
+    failure = watch.failure()
+    if failure:
+        pytest.fail(failure, pytrace=False)
 
 
 @pytest.fixture(scope="session")

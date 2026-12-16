@@ -1,0 +1,2051 @@
+{
+  "tools": {
+    "account-me": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    },
+    "account-upgrade": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    },
+    "account-usage": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    },
+    "albums-list": {
+      "additionalProperties": false,
+      "properties": {
+        "cursor": {
+          "type": "string"
+        },
+        "limit": {
+          "default": 25,
+          "maximum": 50,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "query": {
+          "maxLength": 200,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "albums-list-clips": {
+      "additionalProperties": false,
+      "properties": {
+        "cursor": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "limit": {
+          "default": 10,
+          "maximum": 50,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "audio-analysis": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "audio-covers-create": {
+      "additionalProperties": false,
+      "properties": {
+        "controls": {
+          "properties": {
+            "audio_influence": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "style_influence": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "variety": {
+              "maximum": 4,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "weirdness": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "type": "object"
+        },
+        "custom_model_id": {
+          "type": "string"
+        },
+        "duration": {
+          "maximum": 360,
+          "minimum": 15,
+          "type": "integer"
+        },
+        "id": {
+          "type": "string"
+        },
+        "idempotency_key": {
+          "maxLength": 255,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "lyrics": {
+          "maxLength": 5000,
+          "type": "string"
+        },
+        "max_mode": {
+          "type": "boolean"
+        },
+        "model": {
+          "type": "string"
+        },
+        "negative_style": {
+          "maxLength": 1000,
+          "type": "string"
+        },
+        "style": {
+          "maxLength": 1000,
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 256,
+          "type": "string"
+        },
+        "voice_id": {
+          "type": "string"
+        },
+        "workspace_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "idempotency_key"
+      ],
+      "type": "object"
+    },
+    "audio-create": {
+      "additionalProperties": false,
+      "properties": {
+        "controls": {
+          "properties": {
+            "audio_influence": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "style_influence": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "variety": {
+              "maximum": 4,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "weirdness": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "type": "object"
+        },
+        "custom_model_id": {
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 3000,
+          "type": "string"
+        },
+        "duration": {
+          "maximum": 360,
+          "minimum": 15,
+          "type": "integer"
+        },
+        "duration_guidance": {
+          "type": "boolean"
+        },
+        "duration_strict": {
+          "type": "boolean"
+        },
+        "idempotency_key": {
+          "maxLength": 255,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "instrumental": {
+          "default": false,
+          "type": "boolean"
+        },
+        "lyrics": {
+          "maxLength": 5000,
+          "type": "string"
+        },
+        "max_mode": {
+          "type": "boolean"
+        },
+        "midi_upload_id": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "negative_style": {
+          "maxLength": 1000,
+          "type": "string"
+        },
+        "reference_audio_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 10,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "style": {
+          "maxLength": 1000,
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 256,
+          "type": "string"
+        },
+        "vocal_gender": {
+          "enum": [
+            "male",
+            "female"
+          ],
+          "type": "string"
+        },
+        "voice_id": {
+          "type": "string"
+        },
+        "workspace_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "idempotency_key"
+      ],
+      "type": "object"
+    },
+    "audio-download": {
+      "additionalProperties": false,
+      "properties": {
+        "confirm": {
+          "default": false,
+          "type": "boolean"
+        },
+        "format": {
+          "default": "mp3",
+          "enum": [
+            "mp3",
+            "wav"
+          ],
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "audio-edit": {
+      "additionalProperties": false,
+      "properties": {
+        "caption": {
+          "maxLength": 500,
+          "type": "string"
+        },
+        "cover_image_id": {
+          "pattern": "^ast_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "lyrics": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "audio-extensions-create": {
+      "additionalProperties": false,
+      "properties": {
+        "continue_at": {
+          "minimum": 0.4,
+          "type": "number"
+        },
+        "controls": {
+          "properties": {
+            "audio_influence": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "style_influence": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "variety": {
+              "maximum": 4,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "weirdness": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "type": "object"
+        },
+        "custom_model_id": {
+          "type": "string"
+        },
+        "duration": {
+          "maximum": 360,
+          "minimum": 15,
+          "type": "integer"
+        },
+        "id": {
+          "type": "string"
+        },
+        "idempotency_key": {
+          "maxLength": 255,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "instrumental": {
+          "type": "boolean"
+        },
+        "lyrics": {
+          "maxLength": 5000,
+          "type": "string"
+        },
+        "max_mode": {
+          "type": "boolean"
+        },
+        "model": {
+          "type": "string"
+        },
+        "negative_style": {
+          "maxLength": 1000,
+          "type": "string"
+        },
+        "style": {
+          "maxLength": 1000,
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 256,
+          "type": "string"
+        },
+        "voice_id": {
+          "type": "string"
+        },
+        "workspace_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "idempotency_key",
+        "continue_at"
+      ],
+      "type": "object"
+    },
+    "audio-full-song": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "idempotency_key": {
+          "maxLength": 255,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "idempotency_key"
+      ],
+      "type": "object"
+    },
+    "audio-like": {
+      "additionalProperties": false,
+      "properties": {
+        "dislike": {
+          "default": false,
+          "type": "boolean"
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "audio-listen": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "question": {
+          "maxLength": 2000,
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "question"
+      ],
+      "type": "object"
+    },
+    "audio-listen-wait": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "audio-lyrics-alignment": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "audio-mashups-create": {
+      "additionalProperties": false,
+      "properties": {
+        "additional_audio_id": {
+          "type": "string"
+        },
+        "controls": {
+          "properties": {
+            "audio_influence": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "style_influence": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "variety": {
+              "maximum": 4,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "weirdness": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "type": "object"
+        },
+        "custom_model_id": {
+          "type": "string"
+        },
+        "duration": {
+          "maximum": 360,
+          "minimum": 15,
+          "type": "integer"
+        },
+        "id": {
+          "type": "string"
+        },
+        "idempotency_key": {
+          "maxLength": 255,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "lyrics": {
+          "maxLength": 5000,
+          "type": "string"
+        },
+        "max_mode": {
+          "type": "boolean"
+        },
+        "model": {
+          "type": "string"
+        },
+        "negative_style": {
+          "maxLength": 1000,
+          "type": "string"
+        },
+        "style": {
+          "maxLength": 1000,
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 256,
+          "type": "string"
+        },
+        "workspace_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "idempotency_key",
+        "additional_audio_id"
+      ],
+      "type": "object"
+    },
+    "audio-midi": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "audio-retrieve": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "audio-settings": {
+      "additionalProperties": false,
+      "properties": {
+        "can_remix": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "string"
+        },
+        "visibility": {
+          "enum": [
+            "public",
+            "private"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "audio-stems-create": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "idempotency_key": {
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "two",
+            "twelve"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "idempotency_key",
+        "mode"
+      ],
+      "type": "object"
+    },
+    "audio-stems-retrieve": {
+      "additionalProperties": false,
+      "properties": {
+        "group_id": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "group_id"
+      ],
+      "type": "object"
+    },
+    "audio-unlike": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "audio-upload-complete": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 256,
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "audio-upload-create": {
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "properties": {
+            "download_url": {
+              "type": "string"
+            },
+            "file_id": {
+              "type": "string"
+            },
+            "file_name": {
+              "type": "string"
+            },
+            "mime_type": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "download_url",
+            "file_id"
+          ],
+          "type": "object"
+        },
+        "files": {
+          "items": {
+            "properties": {
+              "download_url": {
+                "type": "string"
+              },
+              "file_id": {
+                "type": "string"
+              },
+              "file_name": {
+                "type": "string"
+              },
+              "mime_type": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "download_url",
+              "file_id"
+            ],
+            "type": "object"
+          },
+          "maxItems": 10,
+          "minItems": 1,
+          "type": "array"
+        },
+        "title": {
+          "maxLength": 256,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "audio-wait": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 12,
+          "type": "array"
+        },
+        "until": {
+          "default": "playable",
+          "enum": [
+            "playable",
+            "complete"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "characters-list": {
+      "additionalProperties": false,
+      "properties": {
+        "presets": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "characters-save": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "custom-models-list": {
+      "additionalProperties": false,
+      "properties": {
+        "collection": {
+          "default": "own",
+          "enum": [
+            "own",
+            "shared"
+          ],
+          "type": "string"
+        },
+        "cursor": {
+          "type": "string"
+        },
+        "limit": {
+          "default": 20,
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "query": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "image-create": {
+      "additionalProperties": false,
+      "properties": {
+        "aspect": {
+          "enum": [
+            "1:1",
+            "9:16",
+            "16:9"
+          ],
+          "type": "string"
+        },
+        "dry_run": {
+          "type": "boolean"
+        },
+        "idempotency_key": {
+          "maxLength": 255,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "prompt": {
+          "type": "string"
+        },
+        "sequence_id": {
+          "type": "string"
+        },
+        "shot_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "idempotency_key",
+        "prompt"
+      ],
+      "type": "object"
+    },
+    "library-liked": {
+      "additionalProperties": false,
+      "properties": {
+        "cursor": {
+          "type": "string"
+        },
+        "limit": {
+          "default": 10,
+          "maximum": 50,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "library-list": {
+      "additionalProperties": false,
+      "properties": {
+        "cursor": {
+          "type": "string"
+        },
+        "downloaded": {
+          "default": false,
+          "type": "boolean"
+        },
+        "liked": {
+          "default": false,
+          "type": "boolean"
+        },
+        "limit": {
+          "default": 10,
+          "maximum": 50,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "origin": {
+          "enum": [
+            "upload",
+            "cover",
+            "extension",
+            "remaster"
+          ],
+          "type": "string"
+        },
+        "visibility": {
+          "enum": [
+            "public",
+            "private"
+          ],
+          "type": "string"
+        },
+        "workspace_id": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "library-search": {
+      "additionalProperties": false,
+      "properties": {
+        "cursor": {
+          "type": "string"
+        },
+        "downloaded": {
+          "default": false,
+          "type": "boolean"
+        },
+        "liked": {
+          "default": false,
+          "type": "boolean"
+        },
+        "limit": {
+          "default": 10,
+          "maximum": 50,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "origin": {
+          "enum": [
+            "upload",
+            "cover",
+            "extension",
+            "remaster"
+          ],
+          "type": "string"
+        },
+        "query": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "visibility": {
+          "enum": [
+            "public",
+            "private"
+          ],
+          "type": "string"
+        },
+        "workspace_id": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "midi-upload-complete": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "midi-upload-create": {
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "properties": {
+            "download_url": {
+              "type": "string"
+            },
+            "file_id": {
+              "type": "string"
+            },
+            "file_name": {
+              "type": "string"
+            },
+            "mime_type": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "download_url",
+            "file_id"
+          ],
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "playlists-add-clips": {
+      "additionalProperties": false,
+      "properties": {
+        "clip_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 100,
+          "minItems": 1,
+          "type": "array"
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "clip_ids"
+      ],
+      "type": "object"
+    },
+    "playlists-create": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "maxLength": 2000,
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 100,
+          "minLength": 1,
+          "type": "string"
+        },
+        "visibility": {
+          "default": "private",
+          "enum": [
+            "public",
+            "private"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "playlists-list": {
+      "additionalProperties": false,
+      "properties": {
+        "cursor": {
+          "type": "string"
+        },
+        "limit": {
+          "default": 25,
+          "maximum": 50,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "query": {
+          "maxLength": 200,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "playlists-list-clips": {
+      "additionalProperties": false,
+      "properties": {
+        "cursor": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "limit": {
+          "default": 10,
+          "maximum": 50,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "playlists-remove-clips": {
+      "additionalProperties": false,
+      "properties": {
+        "clip_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 100,
+          "minItems": 1,
+          "type": "array"
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "clip_ids"
+      ],
+      "type": "object"
+    },
+    "sequence-create": {
+      "additionalProperties": false,
+      "properties": {
+        "aspect": {
+          "enum": [
+            "1:1",
+            "9:16",
+            "16:9"
+          ],
+          "type": "string"
+        },
+        "characters": {
+          "items": {
+            "properties": {
+              "asset_ids": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 3,
+                "minItems": 1,
+                "type": "array"
+              },
+              "description": {
+                "maxLength": 500,
+                "type": "string"
+              },
+              "name": {
+                "maxLength": 60,
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "asset_ids"
+            ],
+            "type": "object"
+          },
+          "maxItems": 12,
+          "type": "array"
+        },
+        "idempotency_key": {
+          "maxLength": 255,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "lyrics": {
+          "default": false,
+          "type": "boolean"
+        },
+        "sets": {
+          "items": {
+            "properties": {
+              "asset_ids": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 3,
+                "minItems": 1,
+                "type": "array"
+              },
+              "description": {
+                "maxLength": 500,
+                "type": "string"
+              },
+              "name": {
+                "maxLength": 60,
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "asset_ids"
+            ],
+            "type": "object"
+          },
+          "maxItems": 12,
+          "type": "array"
+        },
+        "shots": {
+          "items": {
+            "properties": {
+              "characters": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "duration_s": {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              "notes": {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              "set": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "duration_s"
+            ],
+            "type": "object"
+          },
+          "maxItems": 200,
+          "minItems": 1,
+          "type": "array"
+        },
+        "song_id": {
+          "type": "string"
+        },
+        "song_start_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "style": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "idempotency_key",
+        "shots"
+      ],
+      "type": "object"
+    },
+    "sequence-export": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "sequence-generate": {
+      "additionalProperties": false,
+      "properties": {
+        "aspect": {
+          "enum": [
+            "1:1",
+            "9:16",
+            "16:9"
+          ],
+          "type": "string"
+        },
+        "dry_run": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "string"
+        },
+        "idempotency_key": {
+          "maxLength": 255,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "resolution": {
+          "type": "string"
+        },
+        "shots": {
+          "items": {
+            "properties": {
+              "continues_shot_id": {
+                "type": "string"
+              },
+              "first_frame_asset_id": {
+                "type": "string"
+              },
+              "last_frame_asset_id": {
+                "type": "string"
+              },
+              "leads_into_shot_id": {
+                "type": "string"
+              },
+              "lip_sync": {
+                "type": "boolean"
+              },
+              "prompt": {
+                "type": "string"
+              },
+              "shot_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "shot_id",
+              "prompt"
+            ],
+            "type": "object"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "type": "array"
+        },
+        "speed": {
+          "enum": [
+            "turbo",
+            "standard"
+          ],
+          "type": "string"
+        },
+        "step": {
+          "enum": [
+            "keyframes",
+            "clips"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "idempotency_key",
+        "step",
+        "shots"
+      ],
+      "type": "object"
+    },
+    "sequence-get": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "view": {
+          "default": "full",
+          "enum": [
+            "full",
+            "summary"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "sequence-list": {
+      "additionalProperties": false,
+      "properties": {
+        "cursor": {
+          "type": "string"
+        },
+        "limit": {
+          "maximum": 20,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "query": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "sequence-update": {
+      "additionalProperties": false,
+      "properties": {
+        "characters": {
+          "items": {
+            "properties": {
+              "asset_ids": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 3,
+                "minItems": 1,
+                "type": "array"
+              },
+              "delete": {
+                "type": "boolean"
+              },
+              "description": {
+                "maxLength": 500,
+                "type": "string"
+              },
+              "name": {
+                "maxLength": 60,
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "id": {
+          "type": "string"
+        },
+        "idempotency_key": {
+          "maxLength": 255,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "ops": {
+          "items": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "move",
+                  "delete",
+                  "trim",
+                  "split",
+                  "add"
+                ],
+                "type": "string"
+              },
+              "after_shot_id": {
+                "type": "string"
+              },
+              "asset_id": {
+                "type": "string"
+              },
+              "at_s": {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              "duration_s": {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              "notes": {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              "shot_id": {
+                "type": "string"
+              },
+              "trim_end_s": {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              "trim_start_s": {
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "action"
+            ],
+            "type": "object"
+          },
+          "maxItems": 49,
+          "type": "array"
+        },
+        "sets": {
+          "items": {
+            "properties": {
+              "asset_ids": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 3,
+                "minItems": 1,
+                "type": "array"
+              },
+              "delete": {
+                "type": "boolean"
+              },
+              "description": {
+                "maxLength": 500,
+                "type": "string"
+              },
+              "name": {
+                "maxLength": 60,
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "shots": {
+          "items": {
+            "properties": {
+              "asset_id": {
+                "type": "string"
+              },
+              "characters": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "notes": {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              "set": {
+                "type": "string"
+              },
+              "shot_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "shot_id"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "style": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "view": {
+          "default": "full",
+          "enum": [
+            "full",
+            "changed"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "idempotency_key"
+      ],
+      "type": "object"
+    },
+    "sounds-create": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "maxLength": 500,
+          "minLength": 1,
+          "type": "string"
+        },
+        "idempotency_key": {
+          "maxLength": 255,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "key": {
+          "enum": [
+            "C",
+            "C#",
+            "D",
+            "D#",
+            "E",
+            "F",
+            "F#",
+            "G",
+            "G#",
+            "A",
+            "A#",
+            "B",
+            "Cm",
+            "C#m",
+            "Dm",
+            "D#m",
+            "Em",
+            "Fm",
+            "F#m",
+            "Gm",
+            "G#m",
+            "Am",
+            "A#m",
+            "Bm"
+          ],
+          "type": "string"
+        },
+        "loop": {
+          "default": false,
+          "type": "boolean"
+        },
+        "tempo": {
+          "maximum": 300,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "title": {
+          "maxLength": 256,
+          "type": "string"
+        }
+      },
+      "required": [
+        "idempotency_key",
+        "description"
+      ],
+      "type": "object"
+    },
+    "speech-create": {
+      "additionalProperties": false,
+      "properties": {
+        "backing_music": {
+          "default": false,
+          "type": "boolean"
+        },
+        "duration": {
+          "maximum": 360,
+          "minimum": 15,
+          "type": "integer"
+        },
+        "duration_guidance": {
+          "type": "boolean"
+        },
+        "duration_strict": {
+          "type": "boolean"
+        },
+        "idempotency_key": {
+          "maxLength": 255,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "negative_style": {
+          "maxLength": 1000,
+          "type": "string"
+        },
+        "prompt": {
+          "maxLength": 2947,
+          "type": "string"
+        },
+        "script": {
+          "maxLength": 5000,
+          "type": "string"
+        },
+        "style": {
+          "maxLength": 1000,
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 256,
+          "type": "string"
+        },
+        "vocal_gender": {
+          "enum": [
+            "male",
+            "female"
+          ],
+          "type": "string"
+        },
+        "voice_id": {
+          "type": "string"
+        },
+        "workspace_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "idempotency_key"
+      ],
+      "type": "object"
+    },
+    "video-assemble": {
+      "additionalProperties": false,
+      "properties": {
+        "aspect": {
+          "enum": [
+            "21:9",
+            "16:9",
+            "4:3",
+            "1:1",
+            "3:4",
+            "9:16"
+          ],
+          "type": "string"
+        },
+        "clips": {
+          "items": {
+            "properties": {
+              "asset_id": {
+                "type": "string"
+              },
+              "duration_s": {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              "trim_end_s": {
+                "type": "number"
+              },
+              "trim_start_s": {
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "asset_id"
+            ],
+            "type": "object"
+          },
+          "maxItems": 40,
+          "minItems": 1,
+          "type": "array"
+        },
+        "idempotency_key": {
+          "maxLength": 255,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "lyrics": {
+          "default": false,
+          "type": "boolean"
+        },
+        "song_id": {
+          "type": "string"
+        },
+        "song_start_s": {
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "idempotency_key",
+        "song_id",
+        "clips"
+      ],
+      "type": "object"
+    },
+    "video-create": {
+      "additionalProperties": false,
+      "properties": {
+        "aspect": {
+          "enum": [
+            "21:9",
+            "16:9",
+            "4:3",
+            "1:1",
+            "3:4",
+            "9:16"
+          ],
+          "type": "string"
+        },
+        "continues_asset_id": {
+          "type": "string"
+        },
+        "dry_run": {
+          "type": "boolean"
+        },
+        "duration_s": {
+          "type": "integer"
+        },
+        "first_frame_asset_id": {
+          "type": "string"
+        },
+        "idempotency_key": {
+          "maxLength": 255,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "last_frame_asset_id": {
+          "type": "string"
+        },
+        "lip_sync": {
+          "type": "boolean"
+        },
+        "model": {
+          "type": "string"
+        },
+        "prompt": {
+          "type": "string"
+        },
+        "reference_asset_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 9,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "resolution": {
+          "type": "string"
+        },
+        "sequence_id": {
+          "type": "string"
+        },
+        "shot_id": {
+          "type": "string"
+        },
+        "song_id": {
+          "type": "string"
+        },
+        "song_start_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "speed": {
+          "enum": [
+            "turbo",
+            "standard"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "idempotency_key",
+        "prompt"
+      ],
+      "type": "object"
+    },
+    "visuals-download": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "visuals-library": {
+      "additionalProperties": false,
+      "properties": {
+        "cursor": {
+          "type": "string"
+        },
+        "liked": {
+          "type": "boolean"
+        },
+        "limit": {
+          "maximum": 50,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "media_type": {
+          "enum": [
+            "image",
+            "video"
+          ],
+          "type": "string"
+        },
+        "sequence_id": {
+          "type": "string"
+        },
+        "song_id": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "visuals-models": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    },
+    "visuals-show": {
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "type": "string"
+        },
+        "ids": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "visuals-upload-complete": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "visuals-upload-create": {
+      "additionalProperties": false,
+      "properties": {
+        "bytes": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "content_type": {
+          "enum": [
+            "image/jpeg",
+            "image/png",
+            "image/webp",
+            "image/bmp",
+            "video/mp4",
+            "video/quicktime",
+            "video/webm",
+            "video/x-msvideo",
+            "video/x-matroska",
+            "video/x-ms-wmv"
+          ],
+          "type": "string"
+        },
+        "file": {
+          "properties": {
+            "download_url": {
+              "type": "string"
+            },
+            "file_id": {
+              "type": "string"
+            },
+            "file_name": {
+              "type": "string"
+            },
+            "mime_type": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "download_url",
+            "file_id"
+          ],
+          "type": "object"
+        },
+        "files": {
+          "items": {
+            "properties": {
+              "download_url": {
+                "type": "string"
+              },
+              "file_id": {
+                "type": "string"
+              },
+              "file_name": {
+                "type": "string"
+              },
+              "mime_type": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "download_url",
+              "file_id"
+            ],
+            "type": "object"
+          },
+          "maxItems": 10,
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "visuals-wait": {
+      "additionalProperties": false,
+      "properties": {
+        "ids": {
+          "type": "string"
+        },
+        "view": {
+          "default": "full",
+          "enum": [
+            "full",
+            "summary"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "voices-list": {
+      "additionalProperties": false,
+      "properties": {
+        "collection": {
+          "default": "own",
+          "enum": [
+            "own",
+            "loved"
+          ],
+          "type": "string"
+        },
+        "cursor": {
+          "type": "string"
+        },
+        "limit": {
+          "default": 20,
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "query": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "voices-start": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    },
+    "workspaces-create": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "maxLength": 2000,
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 100,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "workspaces-list": {
+      "additionalProperties": false,
+      "properties": {
+        "cursor": {
+          "type": "string"
+        },
+        "query": {
+          "maxLength": 200,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "workspaces-update-clips": {
+      "additionalProperties": false,
+      "properties": {
+        "add": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 50,
+          "type": "array"
+        },
+        "id": {
+          "type": "string"
+        },
+        "remove": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 50,
+          "type": "array"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    }
+  }
+}
