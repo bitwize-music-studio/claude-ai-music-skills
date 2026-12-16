@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import importlib.metadata
 import json
+import re
 import sys
 import types
 from pathlib import Path
@@ -291,6 +292,18 @@ class TestWatch:
             sc.Watch(modules={module.__name__: module}, known=SCHEMAS).install(patch)
             assert module._safe_json is not original
         assert module._safe_json is original
+
+
+class TestTheHandlersWatched:
+    def test_every_handler_that_answers_with_a_request_is_watched(self):
+        """A new handler module that builds a Suno request has to be named in HANDLER_TOOLS,
+        or its requests would go unchecked without anything failing."""
+        handlers = PROJECT_ROOT / "servers" / "bitwize-music-server" / "handlers"
+        answering = {
+            f"handlers.{path.stem}" for path in handlers.glob("*.py")
+            if re.search(r'"request"\s*:', path.read_text(encoding="utf-8"))
+        }
+        assert answering == set(sc.HANDLER_TOOLS)
 
 
 TOOLS = frozenset({
