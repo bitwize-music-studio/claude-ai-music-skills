@@ -343,3 +343,17 @@ class TestTheyAreRegisteredTools:
     @pytest.mark.parametrize("name", ["get_promo_clip_plan", "save_promo_clip"])
     def test_the_server_exposes_it(self, name):
         assert callable(getattr(server, name, None))
+
+
+# ===========================================================================
+# Suno's own schema (#726)
+# ===========================================================================
+
+
+class TestSunosSchema:
+    """The suno_contract fixture (tests/conftest.py) checks every request built here
+    against Suno's input schemas. This is the proof that it sees them."""
+
+    def test_the_request_is_checked_against_sunos_schema(self, track, suno_contract):  # noqa: F811
+        assert _plan(prompt=PROMPT, start_s=47.2, song_duration_s=205.8)["ready"] is True
+        assert suno_contract.checked == ["video-create"]

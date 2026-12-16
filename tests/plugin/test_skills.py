@@ -8,6 +8,8 @@ from pathlib import Path
 
 import pytest
 
+from tests import suno_contract
+
 pytestmark = pytest.mark.plugin
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -530,26 +532,9 @@ class TestSkillRegistrationIntegrity:
 
 SUNO_TOOL_PREFIX = 'mcp__suno__'
 
-# The tools on Suno's MCP server when this list was written. It is only used
-# to spot a tool's name in a skill's text, so a tool Suno adds later is not
-# looked for until it is added here.
-SUNO_TOOLS = frozenset({
-    'account-me', 'account-upgrade', 'account-usage', 'albums-list', 'albums-list-clips',
-    'audio-analysis', 'audio-covers-create',
-    'audio-create', 'audio-download', 'audio-edit', 'audio-extensions-create',
-    'audio-full-song', 'audio-like', 'audio-listen', 'audio-listen-wait',
-    'audio-lyrics-alignment', 'audio-mashups-create', 'audio-midi', 'audio-retrieve',
-    'audio-settings', 'audio-stems-create', 'audio-stems-retrieve', 'audio-unlike',
-    'audio-upload-complete', 'audio-upload-create', 'audio-wait', 'characters-list',
-    'characters-save', 'custom-models-list', 'image-create', 'library-liked', 'library-list', 'library-search',
-    'midi-upload-complete', 'midi-upload-create', 'playlists-add-clips', 'playlists-create',
-    'playlists-list', 'playlists-list-clips', 'playlists-remove-clips', 'sequence-create',
-    'sequence-export', 'sequence-generate', 'sequence-get', 'sequence-list', 'sequence-update',
-    'sounds-create', 'speech-create', 'video-assemble', 'video-create', 'visuals-download',
-    'visuals-library', 'visuals-models', 'visuals-show', 'visuals-upload-complete',
-    'visuals-upload-create', 'visuals-wait', 'voices-list', 'voices-start', 'workspaces-create',
-    'workspaces-list', 'workspaces-update-clips',
-})
+# The tools on Suno's MCP server, from the snapshot of its input schemas
+# (tests/suno_contract.py). Refreshing the snapshot brings in a tool Suno adds.
+SUNO_TOOLS = suno_contract.tool_names()
 
 # Suno tools a skill names but leaves to Claude Code's permission prompt on
 # purpose, as {skill: {tool, ...}}. A tool that spends credits and has no
@@ -655,3 +640,59 @@ class TestSunoToolPreApproval:
         assert 'mcp__suno__audio-wait' in generate
         check_take = _suno_pre_approvals(_skill_frontmatter(all_skill_frontmatter, 'check-take'))
         assert 'mcp__suno__audio-listen' in check_take
+
+    def test_a_pre_approved_suno_tool_is_on_sunos_server(self, all_skill_frontmatter):
+        unknown = {}
+        for name, fm in all_skill_frontmatter.items():
+            for entry in _suno_pre_approvals(fm):
+                tool = entry[len(SUNO_TOOL_PREFIX):]
+                if tool and '*' not in tool and tool not in SUNO_TOOLS:
+                    unknown.setdefault(name, []).append(entry)
+        assert not unknown, (
+            "Suno tools a skill pre-approves that are not on Suno's server, by the snapshot "
+            f"in {suno_contract.SNAPSHOT_NAME} — a misspelt name, or a tool Suno removed: {unknown}"
+        )
+
+
+class TestSunoCallsAsWritten:
+    """The Suno calls the skills and references spell out are calls Suno takes (#726).
+
+    A session sends what a skill's text says. Suno refuses an argument it does
+    not have, and its schemas change, so every call written as
+    ``tool(argument: ...)`` is read against the snapshot of Suno's input
+    schemas (tests/suno_contract.py).
+    """
+
+    FOLDERS = ('skills', 'reference')
+
+    def _written(self, project_root):
+        found = []
+        for folder in self.FOLDERS:
+            for path in sorted((project_root / folder).rglob('*.md')):
+                text = path.read_text(encoding='utf-8')
+                for tool, arguments in suno_contract.calls_in(text, SUNO_TOOLS):
+                    found.append((path.relative_to(project_root).as_posix(), tool, arguments))
+        return found
+
+    def test_every_argument_a_written_call_names_is_one_suno_has(self, project_root):
+        wrong = [
+            f"{path}: {problem}"
+            for path, tool, arguments in self._written(project_root)
+            for problem in suno_contract.call_problems(tool, arguments)
+        ]
+        assert not wrong, (
+            "Suno calls written with an argument Suno's tool does not have, by the snapshot in "
+            f"{suno_contract.SNAPSHOT_NAME}. Correct the text, or refresh the snapshot if Suno "
+            f"changed ({suno_contract.REFRESH}):\n  " + "\n  ".join(wrong)
+        )
+
+    def test_the_written_calls_are_found(self, project_root):
+        """Guards the test above against passing because nothing was read."""
+        written = self._written(project_root)
+        assert len(written) >= 60
+        clip_batches = [
+            arguments for path, tool, arguments in written
+            if path == 'skills/music-video/SKILL.md' and tool == 'sequence-generate'
+        ]
+        assert clip_batches, "music-video no longer writes its sequence-generate calls out"
+        assert any('shot_id' in (arguments.get('shots') or {}) for arguments in clip_batches)

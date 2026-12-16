@@ -366,3 +366,18 @@ class TestWhichTake:
 
     def test_unknown_track(self, song):
         assert _extend(track_slug="99-missing", continue_at="40")["found"] is False
+
+
+# ===========================================================================
+# Suno's own schema (#726)
+# ===========================================================================
+
+
+class TestSunosSchema:
+    """The suno_contract fixture (tests/conftest.py) checks every request built here
+    against Suno's input schemas. This is the proof that it sees them."""
+
+    def test_the_request_is_checked_against_sunos_schema(self, song, suno_contract):  # noqa: F811
+        assert _extend(take=2, continue_at="0:46", from_section="Verse 2")["supported"] is True
+        # The extension is built from the track's own generation request, which is checked too.
+        assert suno_contract.checked == ["audio-create", "audio-extensions-create"]

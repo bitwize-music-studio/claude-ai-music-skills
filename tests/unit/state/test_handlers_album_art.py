@@ -350,6 +350,11 @@ class TestPlanWithSuno:
         studio.set(generator="suno", **settings)
         return _run(album_art.get_album_art_plan("paper-boats"))
 
+    def test_the_request_is_checked_against_sunos_schema(self, studio, suno_contract):
+        """The suno_contract fixture (tests/conftest.py) sees this module's requests (#726)."""
+        assert self._plan(studio)["ready"] is True
+        assert suno_contract.checked == ["image-create"]
+
     def test_the_plan_carries_the_request_for_sunos_image_tool(self, studio):
         plan = self._plan(studio)
         assert plan["generator"] == "suno"

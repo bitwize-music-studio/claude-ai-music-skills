@@ -1597,3 +1597,17 @@ class TestMidiScore:
 
     def test_a_blank_upload_id_is_an_ordinary_song(self, album):
         assert _midi_request("  ")["kind"] == "song"
+
+
+# ===========================================================================
+# Suno's own schema (#726)
+# ===========================================================================
+
+
+class TestSunosSchema:
+    """The suno_contract fixture (tests/conftest.py) checks every request built here
+    against Suno's input schemas. This is the proof that it sees them."""
+
+    def test_the_request_is_checked_against_sunos_schema(self, album, suno_contract):
+        assert _request()["supported"] is True
+        assert suno_contract.checked == ["audio-create"]
