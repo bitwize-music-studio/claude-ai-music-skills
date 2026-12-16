@@ -5,7 +5,7 @@
 
 pytest>=9.2.0
 pytest-cov>=7.1.0
-pytest-xdist>=3.8.0
+pytest-xdist>=3.9.0
 pyyaml>=6.0.4
 
 # Linting
@@ -13,7 +13,7 @@ pyyaml>=6.0.4
 # verdict, and a new rule or widened check reddens a commit nobody touched while
 # an old green build stops reproducing. Dependabot still bumps these — the
 # difference is the upgrade arrives as a reviewable PR with CI attached (#532).
-ruff==0.17.6
+ruff==0.17.7
 mypy==2.4.1
 types-PyYAML>=6.0.12.20261206
 
