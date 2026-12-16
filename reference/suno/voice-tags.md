@@ -169,7 +169,7 @@ This lets you create an **emotional arc** across the song rather than a flat voc
 
 For best results with specific vocals:
 
-1. **Use Personas** (Pro/Premier) for the most consistent vocal identity across tracks
+1. **Use Personas** (Pro/Premier/Platinum) for the most consistent vocal identity across tracks
 2. **Upload a vocal sample** from Splice or record your own
 3. **Extend** the song with different lyrics
 4. Or use **Cover** to reimagine in different style

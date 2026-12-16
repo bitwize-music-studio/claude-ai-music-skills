@@ -67,7 +67,8 @@ def written_model(value: Any) -> str:
 
     Nothing is dropped here: a model id with a typing mistake has to reach
     the plan, which stops on it. Left to become ``""`` it would quietly pick
-    Suno's default, at fifty times the price of the Fast model.
+    whatever Suno's default is that day (image-4, fifty times the price of the
+    Fast model, until 2026-12; image-1 since).
     """
     if value is None:
         return ""
@@ -76,16 +77,56 @@ def written_model(value: Any) -> str:
     return str(value).strip().lower()
 
 
+# Suno's own music-video guide: naming text, letters or typography in an image
+# prompt, "not even to ban them", draws stray glyphs into the picture. The marks
+# people ban beside them (logos, watermarks, signatures) are named the same way;
+# a measured cover came back with a mark like a signature in a corner.
+_GLYPH_WORDS_RE = re.compile(
+    r"\b(?:texts?|letter(?:s|ed|ing)?|typograph\w*|typefaces?|fonts?|word(?:s|marks?)?|"
+    r"caption(?:s|ed)?|subtitle[sd]?|logos?|watermark(?:s|ed)?|"
+    # "signature style", "signature look": a manner, not a mark on the picture.
+    r"signatures?(?!\s+(?:style|look|sound|colou?rs?|outfit|instrument|aesthetic|move|pose|palette)\b)|"
+    r"(?:hand)?writ(?:ing|ten)|title cards?)\b",
+    re.IGNORECASE,
+)
+
+
+def glyph_words(text: str) -> list[str]:
+    """The words in *text* that name text or marks, in order, each once, lower-cased."""
+    found: list[str] = []
+    for match in _GLYPH_WORDS_RE.finditer(text):
+        word = match.group(0).lower()
+        if word not in found:
+            found.append(word)
+    return found
+
+
+def split_avoid(avoid: str) -> tuple[str, list[str]]:
+    """The Avoid line without the items that name text or marks, and those items.
+
+    Items are separated by commas, semicolons or line breaks.
+    """
+    kept: list[str] = []
+    dropped: list[str] = []
+    for item in re.split(r"[,;\n]", avoid):
+        item = item.strip()
+        if item:
+            (dropped if _GLYPH_WORDS_RE.search(item) else kept).append(item)
+    return ", ".join(kept), dropped
+
+
 def build_request(prompt: str, avoid: str = "", model: str = "") -> dict[str, str]:
     """The arguments for Suno's ``image-create`` that make a cover from *prompt*.
 
     ``image-create`` has one text field, so *avoid* (the album's negative
-    prompt) goes in as a last line of it. *model* is sent only when set;
-    without one Suno uses its own default.
+    prompt) goes in as a last line of it, without the items that name text or
+    marks (see ``split_avoid``): naming them draws them. *model* is sent only
+    when set; without one Suno uses its own default.
     """
     text = prompt.strip()
-    if avoid.strip():
-        text += f"\n\nAvoid: {avoid.strip()}"
+    kept, _ = split_avoid(avoid)
+    if kept:
+        text += f"\n\nAvoid: {kept}"
     request = {"prompt": text, "aspect": ASPECT}
     if model:
         request["model"] = model

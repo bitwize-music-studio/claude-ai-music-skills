@@ -8,8 +8,8 @@ the file Suno sends into the promo clip, with the same passage of the mastered
 audio under the picture.
 
 Unlike a lyric video, a clip is paid for by the second in Visuals credits, so
-the request always names its model: left out, Suno uses its Standard model at
-twice the price a second.
+the request always names its model: left out, Suno uses whatever its default is
+that day (video-2, twice the price a second, until 2026-12; video-1 since).
 """
 
 from __future__ import annotations
@@ -34,6 +34,9 @@ DEFAULT_ASPECT = "9:16"
 # Suno's Fast model, the cheapest a second. Never left for Suno to choose.
 DEFAULT_MODEL = "video-1"
 
+# video-create's reference_asset_ids: at most 9 images, cited as Image 1, Image 2, ...
+MAX_REFERENCES = 9
+
 # How far the master's length may be from the take's and still share its timeline.
 MASTER_TOLERANCE_S = lv.MASTER_TOLERANCE_S
 
@@ -41,6 +44,8 @@ MASTER_TOLERANCE_S = lv.MASTER_TOLERANCE_S
 _END_SLACK_S = 0.05
 
 _MODEL_RE = re.compile(r"video-[a-z0-9][a-z0-9.-]{0,30}")
+# A model's `resolutions` in visuals-models read 480p, 720p, 1080p.
+_RESOLUTION_RE = re.compile(r"\d{3,4}p")
 _SONG_ID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 _ASSET_ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_:-]{3,79}")
 
@@ -50,7 +55,8 @@ def normal_model(value: Any) -> str:
 
     Raises:
         ValueError: *value* is not a video model id. It is refused, not
-            dropped, because a request without a model is Suno's Standard one.
+            dropped, because a request without a model takes whatever Suno's
+            default is that day (video-2, twice the price, until 2026-12).
     """
     if value is None or value == "":
         return DEFAULT_MODEL
@@ -102,6 +108,9 @@ def build_request(
     song_duration_s: float | None = None,
     first_frame_asset_id: str = "",
     singing: bool = True,
+    non_turbo: bool = False,
+    reference_asset_ids: list[str] | None = None,
+    resolution: str = "",
 ) -> dict[str, Any]:
     """The arguments for Suno's ``video-create``: a clip for a passage of a song.
 
@@ -118,6 +127,19 @@ def build_request(
         song_duration_s: The song's length, to check the passage fits in it.
         first_frame_asset_id: An image on Suno for the clip to open on.
         singing: False asks that no one on screen sing or mouth the words.
+        non_turbo: Ask for Non Turbo (``speed: standard``): cheaper on a model
+            with ``standard_discount_percent`` in visuals-models (50% on video-1
+            and video-2) and slower, as it renders on spare capacity. Only when
+            the user asks for it.
+        reference_asset_ids: Up to 9 images on Suno for the clip to be made
+            from, keeping their people, objects or style; the prompt cites
+            them as "Image 1", "Image 2" in this order. Needs *model* named, one
+            whose ``tasks`` in visuals-models include ``reference_to_video``
+            (such as video-8), and no first frame.
+        resolution: One of the model's ``resolutions`` in visuals-models, such
+            as 480p, for a model that makes several. Sent only when given:
+            left out, the model's own default applies, which can be dearer
+            (720p on video-8, twice the price of its 480p).
 
     Raises:
         ValueError: an argument Suno would refuse, or a passage that runs past
@@ -153,7 +175,46 @@ def build_request(
         request["first_frame_asset_id"] = frame
     if not singing:
         request["lip_sync"] = False
+    if non_turbo:
+        request["speed"] = "standard"
+    if resolution != "":
+        chosen = resolution.strip().lower() if isinstance(resolution, str) else ""
+        if not _RESOLUTION_RE.fullmatch(chosen):
+            raise ValueError(
+                f"'{resolution}' is not a resolution such as 480p, 720p or 1080p; use one of "
+                "the model's resolutions in visuals-models",
+            )
+        request["resolution"] = chosen
+    references = _references(reference_asset_ids)
+    if references:
+        if not (isinstance(model, str) and model.strip()):
+            raise ValueError(
+                "Reference images need a video model whose tasks include reference_to_video "
+                "in visuals-models, such as video-8: name it",
+            )
+        if frame:
+            raise ValueError("Reference images and a first frame don't go together: choose one")
+        request["reference_asset_ids"] = references
     return request
+
+
+def _references(value: Any) -> list[str]:
+    """``reference_asset_ids`` as video-create takes them; empty when none are given."""
+    if value is None:
+        return []
+    if not isinstance(value, list):
+        raise ValueError("The reference images have to be a list of asset ids")
+    if len(value) > MAX_REFERENCES:
+        raise ValueError(f"A clip takes at most {MAX_REFERENCES} reference images, not {len(value)}")
+    ids: list[str] = []
+    for item in value:
+        asset = item.strip() if isinstance(item, str) else ""
+        if not _ASSET_ID_RE.fullmatch(asset):
+            raise ValueError(f"'{item}' is not an asset id from Suno")
+        if asset in ids:
+            raise ValueError(f"'{asset}' is in the reference images twice")
+        ids.append(asset)
+    return ids
 
 
 def finish_clip(

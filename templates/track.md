@@ -168,7 +168,7 @@ Space is not a constraint. Thoroughness is the priority.]
 <!-- SERVICE: suno -->
 <!-- COVER TRACKS: Include this block ONLY if this track is a Suno Cover (reimagines an existing
      song or uploaded audio in a new style) and/or uses a saved Voice (Suno renamed Personas to
-     Voices; Pro/Premier). Delete the entire block for standard original-generation tracks — it is
+     Voices; Pro, Premier or Platinum). Delete the entire block for standard original-generation tracks — it is
      optional and does not affect the normal writing flow. Full workflow and decision guidance:
      reference/workflows/covers-and-personas.md -->
 

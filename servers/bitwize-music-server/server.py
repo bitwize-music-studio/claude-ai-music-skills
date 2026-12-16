@@ -714,6 +714,7 @@ from handlers.maintenance import (  # noqa: F401
 # Take-check tools
 from handlers.music_video import (  # noqa: F401
     get_music_video_plan,
+    get_sung_words,
     plan_music_video_shots,
     save_music_video,
 )
@@ -809,6 +810,7 @@ from handlers.suno_midi import (  # noqa: F401
 from handlers.suno_release import (  # noqa: F401
     get_suno_release_plan,
     set_album_playlist,
+    set_album_suno_cover,
 )
 from handlers.suno_sounds import get_sound_request  # noqa: F401
 from handlers.suno_voices import set_track_voice  # noqa: F401

@@ -38,7 +38,7 @@ A track sings in a saved Voice when the **Voice** row of its `## Cover / Voice S
 Follow § Preflight in the reference doc: find `voices-list`, `voices-start` and `account-usage` on the connected Suno server, load their current definitions, and read `account-usage` once.
 
 - Not connected → say a Voice is checked against the Suno account through Suno's MCP server, give the setup command from § Preflight, and stop.
-- `features` lacks `voices` → say Suno's Voices need a Pro or Premier plan, and stop.
+- `features` lacks `voices` → say Suno's Voices need a Pro, Premier or Platinum plan, and stop.
 
 Taking a Voice off (Step 5) needs none of this.
 

@@ -104,6 +104,12 @@ class TestPlan:
         )
         assert plan["request"]["song_id"] == CLIP_A and len(plan["request"]["shots"]) == 2
 
+    def test_a_model_with_longer_clips_allows_longer_shots_in_the_request(self, track):
+        long_shot = [{"duration_s": 30, "notes": "one long take"}]
+        assert _plan(shots=long_shot)["request"] is None
+        plan = _plan(shots=long_shot, longest_clip_s=45)
+        assert plan["request"]["shots"] == [{"duration_s": 30, "notes": "one long take"}]
+
     def test_the_cast_and_the_sets_reach_the_request(self, track):
         cast = [{"name": "Mara", "asset_ids": ["ast_1234"], "description": "red coat"}]
         places = [{"name": "Kitchen", "asset_ids": ["ast_5678"]}]
@@ -175,7 +181,7 @@ class TestPlanShots:
     def test_the_shots_and_what_clips_would_be_charged_for(self):
         result = _shots()
         assert result["shot_count"] == 6 and result["total_s"] == 55.16
-        assert [shot["duration_s"] for shot in result["shots"]] == [9.44, 9.94, 9.94, 9.36, 9.68, 6.8]
+        assert [shot["duration_s"] for shot in result["shots"]] == [9.44, 9.94, 9.94, 9.36, 9.48, 7.0]
         assert [shot["number"] for shot in result["shots"]] == [1, 2, 3, 4, 5, 6]
         assert result["billed_seconds"] == 57
         assert "estimate_credits" not in result
@@ -193,6 +199,32 @@ class TestPlanShots:
         assert _shots(max_shot_s=15)["shot_count"] < _shots(max_shot_s=6)["shot_count"]
         on_bars = _shots(bpm=189.4, time_signature=4, first_downbeat_s=0.149)
         assert on_bars["shot_count"] == 7
+
+    def test_a_model_with_other_clip_lengths(self):
+        """visuals-models gives each model's durations: video-8 makes 2 to 45 seconds at 480p."""
+        long_shots = _shots(sections=[], max_shot_s=30, longest_clip_s=45, shortest_clip_s=2)
+        assert "error" not in long_shots
+        assert max(shot["duration_s"] for shot in long_shots["shots"]) > 15
+        # Two shots of 3.5 s: a clip on video-1 is at least 5 s, on a model whose shortest is 2 s
+        # each is charged as 4.
+        assert _shots(duration_s=7.0, sections=[], max_shot_s=6)["billed_seconds"] == 10
+        short = _shots(duration_s=7.0, sections=[], max_shot_s=6, shortest_clip_s=2)
+        assert [shot["duration_s"] for shot in short["shots"]] == [3.5, 3.5]
+        assert short["billed_seconds"] == 8
+        assert "last_shot_note" in short           # 3.5 s can't be made a whole clip's length
+
+    @pytest.mark.parametrize("shortest", [0, -1, 16, float("nan"), True])
+    def test_a_shortest_clip_that_cannot_be_is_an_error(self, shortest):
+        result = _shots(shortest_clip_s=shortest)
+        assert "shortest clip" in result["error"]
+
+    def test_a_last_shot_that_cannot_be_whole_seconds_is_said(self):
+        """A clip can't run past the song's end. When the last shot can't be made whole seconds
+        (a song of one shot here), the plan says so instead of leaving it to fail at Suno."""
+        assert "last_shot_note" not in _shots()
+        result = _shots(duration_s=7.4, sections=[])
+        assert [shot["duration_s"] for shot in result["shots"]] == [7.4]
+        assert "7.4" in result["last_shot_note"] and "still" in result["last_shot_note"]
 
     def test_a_song_with_no_sections(self):
         result = _shots(sections=[])
@@ -320,9 +352,39 @@ class TestSave:
         assert suno.calls["download"] == []
 
 
+class TestGetSungWords:
+    WORDS = [
+        {"word": "Every", "start_s": 6.736, "end_s": 6.989, "success": True, "p_align": 1},
+        {"word": " little", "start_s": 6.989, "end_s": 7.68, "success": True, "p_align": 1},
+        {"word": " plan", "start_s": 7.698, "end_s": 10.96, "success": True, "p_align": 1},
+    ]
+
+    def _sung(self, shots, words=None):
+        return json.loads(_run(handler.get_sung_words(shots, self.WORDS if words is None else words)))
+
+    def test_each_shot_gets_its_words_and_whether_anyone_sings(self):
+        result = self._sung([
+            {"shot_id": "shot_1", "song_start_s": 0, "duration_s": 2.5},
+            {"shot_id": "shot_2", "song_start_s": 5, "duration_s": 7},
+        ])
+        first, second = result["shots"]
+        assert (first["shot_id"], first["sung"], first["singing"]) == ("shot_1", "", False)
+        assert (second["shot_id"], second["sung"], second["singing"]) == ("shot_2", "Every little plan", True)
+        assert result["no_singing"] == ["shot_1"]
+        assert "check" in result["note"]
+
+    def test_shots_without_ids_are_named_by_number(self):
+        result = self._sung([{"start_s": 0, "duration_s": 2.5}, {"start_s": 5, "duration_s": 7}])
+        assert result["no_singing"] == [1]
+
+    def test_what_cannot_be_read_is_an_error(self):
+        assert "error" in self._sung([{"duration_s": 5}])
+        assert "error" in self._sung([{"start_s": 0, "duration_s": 5}], words="nope")
+
+
 class TestTheyAreRegisteredTools:
     @pytest.mark.parametrize("name", [
-        "get_music_video_plan", "plan_music_video_shots", "save_music_video",
+        "get_music_video_plan", "plan_music_video_shots", "save_music_video", "get_sung_words",
     ])
     def test_the_server_exposes_it(self, name):
         assert callable(getattr(server, name, None))

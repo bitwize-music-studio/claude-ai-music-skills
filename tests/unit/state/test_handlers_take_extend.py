@@ -140,6 +140,14 @@ class TestRequest:
         assert "audio_influence" not in result["request"]["controls"]
         assert "controls.audio_influence" not in result["needs_grant"]
 
+    def test_a_custom_model_is_passed_on_for_the_skill_to_resolve(self, song):
+        song(lyrics=LYRICS, log_rows=LOG, settings={"Model": "Custom: my-model"})
+        result = _extend(take=1, continue_at="40", from_section="Verse 2")
+        assert result["supported"] is True
+        assert result["custom_model"] == {"name": "my-model"}
+        assert "model" not in result["request"]
+        assert result["request"]["custom_model_id"] == _gen_mod.CUSTOM_MODEL_ID_UNSET
+
     def test_a_cover_track_extends_like_any_other(self, song):
         """The cover source is where the take came from; it plays no part in carrying it on."""
         _write_with(song, _setup_block(source="Splice sample, uploaded by hand"),

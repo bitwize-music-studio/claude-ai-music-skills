@@ -223,3 +223,78 @@ class TestSetAlbumPlaylist:
 
     def test_unknown_album(self, released):
         assert _set("nope")["found"] is False
+
+
+# ===========================================================================
+# set_album_suno_cover — the album art as a Suno Visuals image
+# ===========================================================================
+
+
+COVER_ID = "ast_3c9e1a52-6d0b-4f7e-9a41-2b8d5c7e0f13"
+
+
+def _set_cover(album_slug="test-album", asset_id=COVER_ID, name="album-art.png"):
+    return json.loads(_run(_release_mod.set_album_suno_cover(album_slug, asset_id, name)))
+
+
+class TestSetAlbumSunoCover:
+    def test_records_the_image_beside_the_other_blocks(self, released):
+        path = _readme(released)
+        result = _set_cover()
+        assert result == {
+            "updated": True, "path": str(path),
+            "cover": {"id": COVER_ID, "name": "album-art.png", "url": f"https://suno.com/visual/{COVER_ID}"},
+        }
+        text = path.read_text(encoding="utf-8")
+        assert "suno_cover:  # The album art as an image on Suno" in text
+        assert 'suno_workspace:  # Suno workspace' in text
+        from tools.state.parsers import parse_album_readme
+        assert parse_album_readme(path)["suno_cover"] == {"id": COVER_ID, "name": "album-art.png"}
+        assert released.state["albums"]["test-album"]["suno_cover"] == {"id": COVER_ID, "name": "album-art.png"}
+
+    @pytest.mark.parametrize("bad", ["", PLAYLIST_ID, "ast_not-an-id", "gen_" + PLAYLIST_ID, "../x"])
+    def test_only_a_suno_image_id_is_recorded(self, released, bad):
+        path = _readme(released)
+        before = path.read_text(encoding="utf-8")
+        assert "error" in _set_cover(asset_id=bad)
+        assert path.read_text(encoding="utf-8") == before
+
+    def test_the_release_plan_names_the_cover(self, released):
+        assert _plan()["cover"] is None
+        released.state["albums"]["test-album"]["suno_cover"] = {"id": COVER_ID, "name": "album-art.png"}
+        # With the image's page on suno.com, so the user can look before it goes on the songs.
+        assert _plan()["cover"] == {
+            "id": COVER_ID, "name": "album-art.png", "url": f"https://suno.com/visual/{COVER_ID}",
+        }
+
+    def test_unknown_album(self, released):
+        assert _set_cover("nope")["found"] is False
+
+
+class TestClearAlbumSunoCover:
+    """A cover that is replaced leaves suno_cover naming the old image: it has to go."""
+
+    def test_a_recorded_cover_is_cleared_in_the_readme_and_the_cache(self, released):
+        path = _readme(released)
+        _set_cover()
+        assert _release_mod.clear_album_suno_cover("test-album") is True
+        from tools.state.parsers import parse_album_readme
+        assert parse_album_readme(path)["suno_cover"] is None
+        assert released.state["albums"]["test-album"]["suno_cover"] is None
+        text = path.read_text(encoding="utf-8")
+        assert COVER_ID not in text
+        assert 'suno_workspace:  # Suno workspace' in text          # the other blocks stay
+
+    def test_nothing_recorded_is_nothing_to_clear(self, released):
+        path = _readme(released)
+        before = path.read_text(encoding="utf-8")
+        assert _release_mod.clear_album_suno_cover("test-album") is False
+        assert path.read_text(encoding="utf-8") == before
+
+    def test_a_cover_only_the_cache_knows_is_cleared_there(self, released):
+        released.state["albums"]["test-album"]["suno_cover"] = {"id": COVER_ID, "name": "x"}
+        assert _release_mod.clear_album_suno_cover("test-album") is True      # no README on disk
+        assert released.state["albums"]["test-album"]["suno_cover"] is None
+
+    def test_an_unknown_album_is_not_an_error(self, released):
+        assert _release_mod.clear_album_suno_cover("nope") is False

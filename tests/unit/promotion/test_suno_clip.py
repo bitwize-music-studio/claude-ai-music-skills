@@ -104,6 +104,48 @@ class TestBuildRequest:
         with pytest.raises(ValueError, match="asset"):
             _request(first_frame_asset_id="../../etc/passwd")
 
+    def test_reference_images_go_out_in_order(self):
+        """video-create makes a clip from up to 9 images on a model with reference_to_video."""
+        other = "ast_0f1e2d3c-4b5a-6978-8a9b-0c1d2e3f4a5b"
+        request = _request(reference_asset_ids=[ASSET, other], model="video-8")
+        assert request["reference_asset_ids"] == [ASSET, other]
+        assert request["model"] == "video-8"
+        assert "reference_asset_ids" not in _request()
+        assert "reference_asset_ids" not in _request(reference_asset_ids=[])
+
+    def test_reference_images_need_the_model_named(self):
+        with pytest.raises(ValueError, match="reference_to_video"):
+            _request(reference_asset_ids=[ASSET])
+
+    def test_reference_images_do_not_go_with_a_first_frame(self):
+        with pytest.raises(ValueError, match="first frame"):
+            _request(reference_asset_ids=[ASSET], model="video-8", first_frame_asset_id=ASSET)
+
+    @pytest.mark.parametrize("refs", [
+        [ASSET, ASSET], [f"ast_{n:04d}" for n in range(10)], ["../etc"], ASSET, [7],
+    ])
+    def test_reference_images_suno_would_refuse(self, refs):
+        with pytest.raises(ValueError):
+            _request(reference_asset_ids=refs, model="video-8")
+
+    def test_a_resolution_is_sent_only_when_one_is_chosen(self):
+        """The models added in 2026-12 make several resolutions each; left out, the model's own
+        default applies (720p on video-8, twice the price of its 480p)."""
+        request = _request(model="video-8", resolution="480p")
+        assert request["resolution"] == "480p"
+        assert "resolution" not in _request()
+        assert _request(model="video-8", resolution=" 1080P ")["resolution"] == "1080p"
+
+    @pytest.mark.parametrize("bad", ["480", "hd", "4k", "480p; rm", 720, True])
+    def test_a_resolution_that_is_not_one_is_refused(self, bad):
+        with pytest.raises(ValueError, match="resolution"):
+            _request(model="video-8", resolution=bad)
+
+    def test_non_turbo_is_sent_only_when_asked_for(self):
+        """speed: standard is Non Turbo: half price on video-1 and video-2, rendered on spare capacity."""
+        assert _request(non_turbo=True)["speed"] == "standard"
+        assert "speed" not in _request()
+
     def test_no_one_singing_on_screen(self):
         assert _request(singing=False)["lip_sync"] is False
         assert "lip_sync" not in _request(singing=True)

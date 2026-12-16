@@ -245,9 +245,9 @@ For `artwork.generator: suno`. Suno's image tool takes plain sentences in one te
 ```
 A square album cover showing [detailed scene description].
 The style is [artistic approach] with [mood/lighting].
-Use [color palette] colors. Frame the composition [composition details]. No text.
+Use [color palette] colors. Frame the composition [composition details].
 ```
-Say what must not appear in the sentences themselves. Do not name a real artist, character or person: Suno's moderation refuses such a prompt.
+Describe only what is in the picture. Never name text, letters, typography, logos, watermarks or signatures, not even to ban them ("No text"): Suno's own guide says those words draw stray glyphs, and one measured cover came back with a mark like a signature. The plan leaves such words out of the Avoid line (`avoid_names_text`) and flags them in the prompt (`prompt_names_text`). Do not name a real artist, character or person: Suno's moderation refuses such a prompt.
 
 #### Stable Diffusion Format
 Tag-based with weighted tokens. Extensive negative prompt.
@@ -302,14 +302,15 @@ Only when `get_album_art_plan` reports `generator: suno`. Suno's image tool make
 
 1. **Save the prompt first.** Write it to the album README's `### Image Prompt` block and set `**Platform**: Suno`. The tools read the prompt from there.
 2. **Get the user's approval of the prompt.** Show it, and change it until they are happy with it.
-3. **Call `get_album_art_plan(album_slug)`.** If `ready` is false, tell the user each blocking problem and stop. Keep `suno.request`: the arguments for Suno's `image-create`.
+3. **Call `get_album_art_plan(album_slug)`.** If `ready` is false, tell the user each blocking problem and stop. Keep `suno.request`: the arguments for Suno's `image-create`. Two warnings need the user before anything is priced: `prompt_names_text` → the prompt names text, logos or the like, which Suno's guide says draws them even from "No text". Show the words and offer to take them out of the README's prompt; a cover meant to carry lettering keeps them. `avoid_names_text` → say which items were left out of the Avoid line. If the prompt changes, save it and call the plan again.
 4. **Find Suno's tools.** Look for `image-create`, `visuals-wait` and `visuals-download` on a connected MCP server and load their definitions. Not there → say so and stop: either Suno's server is not connected (the setup command is in the reference doc), or this session started before Suno added the tools and needs a restart. The user can still make the image elsewhere and file it with `/bitwize-music:import-art`.
 5. **Price it. This spends nothing.** Call `image-create` with the keys of `suno.request` and `dry_run: true`. The answer carries `dry_run: true`, the exact price as `credits`, and the balance as `visuals_credits_remaining` (`account-usage` gives the balance too). If the tool no longer lists `dry_run`, refuses it, or answers without `dry_run: true`, stop and tell the user. Never drop `dry_run` to get the call through: without it the same call spends credits. The usual rule for an argument a tool rejects, drop it and retry, does not apply here.
-6. **State the cost and wait.** For example: "Two candidates from Suno for 50 Visuals credits. You have 450." If the price is more than the balance, say so and stop. Do not generate until the user says go.
+6. **State the cost and wait**, naming the model the dry run priced (`items[0].model`). For example: "Two candidates on Suno's image-1 (Fast, 1K) for 1 Visuals credit. You have 450." Without `artwork.suno_model` in the config the cover is made on Suno's default, which went from `image-4` (Max, 2K, 50 credits) to `image-1` (Fast, 1K, 1 credit) in 2026-12. If the user wants the Max model, they set `artwork.suno_model: "image-4"` and the plan is read again. If the price is more than the balance, say so and stop. Do not generate until the user says go.
 7. **Generate.** Call `image-create` with the keys of `suno.request` again, without `dry_run`, and with `idempotency_key: "{album_slug}/album-art/{UTC timestamp}"`. Keep the `id` it answers with, then call `visuals-wait(ids: <that id>)` and call it again while `status` is `processing`. Each ready take carries an `asset_id` and a `suno_url`.
-8. **Save the candidates.** For each ready take, `visuals-download(id: <asset_id>)` answers with a `url` (call again while it answers `processing`). Ask for every take: the file behind a link is made by that call, and an address worked out from another take's is refused. Then `save_album_art_candidates(album_slug, [<each url>])`. It saves the pictures in the album's audio folder under `artwork-candidates/` and opens them in the image viewer. This is free.
+8. **Save the candidates.** For each ready take, `visuals-download(id: <asset_id>)` answers with a `url` (call again while it answers `processing`). Ask for every take: the file behind a link is made by that call, and an address worked out from another take's is refused. Then `save_album_art_candidates(album_slug, [<each url>])`. It saves the pictures in the album's audio folder under `artwork-candidates/` and opens them in the image viewer. This is free. Keep which `asset_id` each saved file came from: the files are saved in the order of the links.
 9. **Let the user choose.** Give them the file names and each take's `suno_url`, and ask which one to use, or what to change. Never pick for them, and never import an image they have not chosen. If nothing fits, revise the prompt in the README and go back to step 2. The plan has to be read again, because `suno.request` still holds the old prompt, and a new run has a new price and needs a new go-ahead.
 10. **Call `import_album_art(album_slug, <chosen file>)`.** It writes `album.png` to the audio folder, enlarged to 3000x3000, and `album-art.png` to the album folder. If the album already has a cover it refuses; ask the user before passing `replace=true`.
+    Then `set_album_suno_cover(album_slug, <the chosen take's asset_id>, <the chosen file's name>)`, after the import and never before: importing a cover forgets the Suno image recorded for the one it replaces (`suno_cover_cleared`). It only notes the image in the album README, free, so that `/bitwize-music:release-director` can make it the songs' cover on suno.com later, if the user asks.
 11. **Report** the two paths, that the cover was enlarged, and the Visuals credits spent and left.
 
 | What happened | Do |
@@ -321,9 +322,9 @@ Only when `get_album_art_plan` reports `generator: suno`. Suno's image tool make
 | A take ends `failed` | Save the other one and say which failed |
 
 Three things to tell the user once:
-- **The model decides the price and the size.** Measured with `image-1` (Fast): two 1024x1024 JPEGs for 1 Visuals credit. Without `artwork.suno_model` in config, Suno uses its own default, `image-4` (Max), which its price list puts at 50 credits a pair and whose size was not measured. The import enlarges the chosen image to 3000x3000, which meets a distributor's size rule but adds no detail.
+- **The model decides the price and the size.** Measured with `image-1` (Fast): two 1024x1024 JPEGs for 1 Visuals credit. Without `artwork.suno_model` in config, Suno uses its own default: `image-1` since 2026-12, `image-4` (Max, 50 credits a pair, 2K, size not measured) before. Set `suno_model` to fix the model and its price. The import enlarges the chosen image to 3000x3000, which meets a distributor's size rule but adds no detail.
 - **You can look at a take** with `visuals-show(ids: <asset_id>)`, or with the Read tool on a saved candidate, to describe it or check it for stray marks. Which cover to use is the user's call.
-- **Lettering was not measured.** Ask for a cover with no text and add the title in an image editor, unless the user wants to try it.
+- **Lettering was not measured.** Leave lettering out of the prompt entirely, without naming it, and add the title in an image editor, unless the user wants to try it.
 
 ---
 

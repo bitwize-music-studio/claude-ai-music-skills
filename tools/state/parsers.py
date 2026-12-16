@@ -248,7 +248,7 @@ def sources_verified_cleared(value: str | None) -> bool:
 
 def _parse_suno_ref(value: Any) -> dict[str, str] | None:
     """A ``{id, name}`` block from album frontmatter (``suno_workspace``,
-    ``suno_playlist``), or None when it is unset."""
+    ``suno_playlist``, ``suno_cover``), or None when it is unset."""
     if not isinstance(value, dict):
         return None
     ref_id = str(value.get('id') or '').strip()
@@ -363,6 +363,7 @@ def parse_album_readme(path: Path) -> dict[str, Any]:
     result['suno_workspace'] = _parse_suno_ref(fm.get('suno_workspace'))
     # The Suno playlist of the album's approved takes (set by /bitwize-music:release-director).
     result['suno_playlist'] = _parse_suno_ref(fm.get('suno_playlist'))
+    result['suno_cover'] = _parse_suno_ref(fm.get('suno_cover'))
 
     # Album Details table fields
     result['status'] = _normalize_status(_extract_table_value(text, 'Status'))

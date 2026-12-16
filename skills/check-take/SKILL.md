@@ -54,7 +54,7 @@ For each take, for each entry in `questions`, in order: `audio-listen(id: <clip_
 
 Then read each answer with `audio-listen-wait(id)`. It returns after about 50 seconds whether or not the answer is ready: call it again while `status` is `processing`. On `error`, note the reason and use an empty string as that answer.
 
-**The settings each take was made with.** While the answers come in, read each take once: `audio-retrieve(id: <clip_id>)`. Keep `metadata.duration` and whichever of `metadata.model`, `metadata.negative_style`, `metadata.max_mode` and `metadata.controls` are there. A take made as an edit carries only its model, and a take can carry none of them. If the call fails, carry on without them.
+**The settings each take was made with.** While the answers come in, read each take once: `audio-retrieve(id: <clip_id>)`. Keep `metadata.duration` and whichever of `metadata.model`, `metadata.negative_style`, `metadata.max_mode`, `metadata.vocal_gender` and `metadata.controls` are there (Suno reports `vocal_gender` only when one was set). A take made as an edit carries only its model, and a take can carry none of them. If the call fails, carry on without them.
 
 ## Step 4: Evaluate
 
@@ -62,7 +62,7 @@ Once per take: `evaluate_take_check(album_slug, track_slug, clip_id, answers, du
 
 - `answers` — that take's answers word for word, one per question, in question order.
 - `duration_s` — the take's `metadata.duration`, when you have it.
-- `settings` — an object holding the `model`, `negative_style`, `max_mode` and `controls` you kept for that take, each exactly as Suno gave it. Leave it out when the take had none of them.
+- `settings` — an object holding the `model`, `negative_style`, `max_mode`, `vocal_gender` and `controls` you kept for that take, each exactly as Suno gave it. Leave it out when the take had none of them.
 
 The tool holds the model against the one the Generation Log says went out with the take, and the other settings against what the track file asks for today, so a track edited since the take was made shows as a difference.
 

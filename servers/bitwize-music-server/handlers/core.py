@@ -1357,6 +1357,7 @@ async def get_album_progress(album_slug: str) -> str:
         "takes_pending_decision": pending,
         "suno_workspace": album.get("suno_workspace"),
         "suno_playlist": album.get("suno_playlist"),
+        "suno_cover": album.get("suno_cover"),
     })
 
 

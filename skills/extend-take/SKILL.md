@@ -18,6 +18,7 @@ allowed-tools:
   - mcp__suno__audio-retrieve
   - mcp__suno__audio-unlike
   - mcp__suno__audio-wait
+  - mcp__suno__custom-models-list
   - mcp__suno__voices-list
   - mcp__suno__workspaces-update-clips
 ---
@@ -69,6 +70,7 @@ Then `get_extension_request(album_slug, track_slug, take: N, continue_at: "<time
 | `continue_at_clamped` (a warning) | The time given was at or just past the end of the take; say it is carried on from the end instead, which keeps its ending in the middle of the song |
 | Any other blocking problem | Show it and stop |
 | `voice` is set | Find its id with `voices-list`, as `/bitwize-music:generate` Step 4 does, and add it to the request as `voice_id` |
+| `custom_model` is set | Find its id with `custom-models-list`, as `/bitwize-music:generate` Step 4 does, and put it in the request as `custom_model_id`, in place of the placeholder there |
 | A key in `needs_grant` while `features` lacks `controls.advanced` | Remove it from the request and say so in the summary |
 
 ## Step 4: Show the Summary and Get a Go-Ahead
@@ -92,7 +94,7 @@ Go ahead?   yes · without Max Mode · cancel
 ## Step 5: Send It and Join
 
 1. Fix an idempotency key before the first attempt: `{album_slug}/{track_slug}/extend/{UTC timestamp}`.
-2. Call `audio-extensions-create` with the keys of `request`, the `voice_id` if there is one, and the `idempotency_key`. Add nothing: a `duration` would cap the new ending.
+2. Call `audio-extensions-create` with the keys of `request` (a `custom_model_id` in it holding the real id, never the placeholder), the `voice_id` if there is one, and the `idempotency_key`. Add nothing: a `duration` would cap the new ending.
 3. The answer carries two ids in `clip_ids`, one continuation each. Call `audio-wait` with both and `until: "complete"`; call it again while either is pending.
 4. Join each one: `audio-full-song(id: <continuation id>)` with its own idempotency key (`…/join-1/…`, `…/join-2/…`). Each answer is a new song id; `audio-wait` for both. Suno's tool text says to join the one you want. Joining both is what lets the user compare whole songs, costs nothing, and was measured to work.
 5. If the album has a workspace (`request.workspace_id`), file the two joined songs in it: `workspaces-update-clips(id: <that id>, add: [<both joined ids>])`. The continuations are filed already; a joined song is not.

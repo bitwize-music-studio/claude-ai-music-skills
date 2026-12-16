@@ -7,7 +7,7 @@ Two Suno features let you carry work forward instead of starting every track fro
 
 This is the workflow companion. For the underlying feature reference — creation steps, best practices, and limits — see [Personas (now Voices)](../suno/best-practices.md#personas-now-voices) and [Voices for Vocal Consistency](../suno/tips-and-tricks.md#voices-for-vocal-consistency); this guide points to that material rather than repeating it.
 
-> **Plan note**: Voices are **Pro/Premier** (limited free trial). Turn **Max Mode On** when a Voice is attached — Suno's recommendation for voice consistency (20 credits per generation). Upgrade older Voices with the one-click "Upgrade Voice to v6" before an album run. For a **Cover**, set Variety **Off** and Max Mode **On** — with Variety above Off the melody and structure drift from the source.
+> **Plan note**: Voices are **Pro/Premier/Platinum** (limited free trial). Turn **Max Mode On** when a Voice is attached — Suno's recommendation for voice consistency (20 credits per generation). Upgrade older Voices with the one-click "Upgrade Voice to v6" before an album run. For a **Cover**, set Variety **Off** and Max Mode **On** — with Variety above Off the melody and structure drift from the source.
 
 ---
 
@@ -16,9 +16,9 @@ This is the workflow companion. For the underlying feature reference — creatio
 | You want to… | Reach for | Notes |
 |--------------|-----------|-------|
 | Write a brand-new song from lyrics + a style prompt | **Original generation** | The default for most album tracks. |
-| Keep the *same singer* across several different songs | **Persona** | Save one good vocal, reuse it. Pro/Premier. |
+| Keep the *same singer* across several different songs | **Persona** | Save one good vocal, reuse it. Pro/Premier/Platinum. |
 | Reinterpret an *existing* song or sample in a new style/genre | **Cover** | Keeps the song, changes the production. |
-| Sing a track in *your own real voice* | **Voices** (voice cloning) | Pro/Premier. The same feature as a Persona in v6 — one saved Voice per track (see [Voices, Custom Models & My Taste](../suno/best-practices.md#voices-custom-models--my-taste)). A Custom Model can be stacked with it. |
+| Sing a track in *your own real voice* | **Voices** (voice cloning) | Pro/Premier/Platinum. The same feature as a Persona in v6 — one saved Voice per track (see [Voices, Custom Models & My Taste](../suno/best-practices.md#voices-custom-models--my-taste)). A Custom Model can be stacked with it. |
 | A consistent voice *and* genre variety across the album | **Persona + Cover** | The Persona holds the voice; the Cover shifts the genre. |
 
 ---

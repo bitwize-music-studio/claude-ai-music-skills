@@ -75,6 +75,8 @@ cp "{source_file}" "{audio_root}/artists/{artist}/albums/{genre}/{album}/album.p
 cp "{source_file}" "{content_root}/artists/{artist}/albums/{genre}/{album}/album-art.{ext}"
 ```
 
+Copying by hand skips what `import_album_art` does for an album whose earlier art was made through Suno: it forgets the Suno image recorded in the README (`suno_cover`). If that block holds an id, tell the user it now names the old cover, and that `/bitwize-music:release-director` must not put it on the songs until it is cleared: `import_album_art(album_slug, source_path, replace: true)` clears it once the MCP server is back.
+
 ## Step 5: Confirm
 
 Report:

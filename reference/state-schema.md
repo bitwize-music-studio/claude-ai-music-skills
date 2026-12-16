@@ -59,6 +59,7 @@ Map of album slug (string) → album data object.
 | `streaming_urls` | object | Map of platform → URL (only non-empty entries from frontmatter `streaming:` block) |
 | `suno_workspace` | object\|null | `{id, name}` of the Suno workspace holding the album's takes, from the frontmatter `suno_workspace:` block; null until `/bitwize-music:generate` records one |
 | `suno_playlist` | object\|null | `{id, name}` of the Suno playlist of the album's approved takes, from the frontmatter `suno_playlist:` block; null until `/bitwize-music:release-director` records one |
+| `suno_cover` | object\|null | `{id, name}` of the album art as a Suno Visuals image (an `ast_` id), from the frontmatter `suno_cover:` block; null until `/bitwize-music:album-art-director` records one, and again once another cover is imported |
 | `readme_mtime` | float | Last modification time of album README.md |
 | `tracks` | object | Map of track slug → track data |
 

@@ -69,8 +69,44 @@ class TestBuildRequest:
 
     def test_things_to_avoid_ride_along_in_the_prompt(self):
         """image-create has one text field, so the negative prompt is a last line of it."""
-        request = suno_art.build_request(PROMPT, avoid="  text, watermark ")
-        assert request["prompt"] == f"{PROMPT}\n\nAvoid: text, watermark"
+        request = suno_art.build_request(PROMPT, avoid="  blurry, low contrast ")
+        assert request["prompt"] == f"{PROMPT}\n\nAvoid: blurry, low contrast"
+
+    def test_text_and_marks_are_never_named_in_the_avoid_line(self):
+        """Suno's own guide: naming text, letters or typography, even to ban them, draws stray
+        glyphs. A measured cover came back with a mark like a signature in a corner."""
+        request = suno_art.build_request(PROMPT, avoid="blurry, text, Watermark; signature, low contrast")
+        assert request["prompt"] == f"{PROMPT}\n\nAvoid: blurry, low contrast"
+        assert suno_art.build_request(PROMPT, avoid="text, watermark, logos")["prompt"] == PROMPT
+
+
+class TestGlyphWords:
+    def test_the_avoid_line_is_split_into_what_stays_and_what_goes(self):
+        assert suno_art.split_avoid("blurry, blurry text , low contrast\nlogo") == (
+            "blurry, low contrast", ["blurry text", "logo"],
+        )
+        assert suno_art.split_avoid("") == ("", [])
+
+    @pytest.mark.parametrize("item", [
+        "lettered signs", "handwriting", "handwritten notes", "subtitled frames", "wordmarks",
+        "captioned photos", "watermarked edges",
+    ])
+    def test_other_ways_of_naming_text_are_dropped_too(self, item):
+        assert suno_art.split_avoid(f"blurry, {item}") == ("blurry", [item])
+
+    def test_a_signature_style_is_not_a_mark(self):
+        """'Signature' beside style, look or sound names no mark on the picture."""
+        kept, dropped = suno_art.split_avoid(
+            "the signature style of any living artist, a signature in the corner",
+        )
+        assert kept == "the signature style of any living artist"
+        assert dropped == ["a signature in the corner"]
+        assert suno_art.glyph_words("In her signature look, at dawn.") == []
+
+    def test_words_that_name_text_or_marks_in_a_prompt(self):
+        prompt = "A paper boat at dawn. No text, no logos, no watermark. Typography-free."
+        assert suno_art.glyph_words(prompt) == ["text", "logos", "watermark", "typography"]
+        assert suno_art.glyph_words(PROMPT) == []
 
     def test_a_model_is_sent_only_when_one_is_set(self):
         assert suno_art.build_request(PROMPT, model="image-1")["model"] == "image-1"

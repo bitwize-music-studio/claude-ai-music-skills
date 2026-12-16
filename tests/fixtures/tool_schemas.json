@@ -2250,6 +2250,11 @@
           "default": null,
           "title": "Characters"
         },
+        "longest_clip_s": {
+          "default": 15,
+          "title": "Longest Clip S",
+          "type": "number"
+        },
         "lyrics": {
           "default": false,
           "title": "Lyrics",
@@ -2433,9 +2438,34 @@
           "title": "Model",
           "type": "string"
         },
+        "non_turbo": {
+          "default": false,
+          "title": "Non Turbo",
+          "type": "boolean"
+        },
         "prompt": {
           "default": "",
           "title": "Prompt",
+          "type": "string"
+        },
+        "reference_asset_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reference Asset Ids"
+        },
+        "resolution": {
+          "default": "",
+          "title": "Resolution",
           "type": "string"
         },
         "singing": {
@@ -2723,6 +2753,48 @@
         "result"
       ],
       "title": "get_streaming_urlsOutput",
+      "type": "object"
+    }
+  },
+  {
+    "inputSchema": {
+      "properties": {
+        "shots": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Shots",
+          "type": "array"
+        },
+        "words": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Words",
+          "type": "array"
+        }
+      },
+      "required": [
+        "shots",
+        "words"
+      ],
+      "title": "get_sung_wordsArguments",
+      "type": "object"
+    },
+    "name": "get_sung_words",
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "title": "get_sung_wordsOutput",
       "type": "object"
     }
   },
@@ -3643,6 +3715,11 @@
           "title": "First Downbeat S",
           "type": "number"
         },
+        "longest_clip_s": {
+          "default": 15,
+          "title": "Longest Clip S",
+          "type": "number"
+        },
         "max_shot_s": {
           "default": 10,
           "title": "Max Shot S",
@@ -3655,6 +3732,11 @@
           },
           "title": "Sections",
           "type": "array"
+        },
+        "shortest_clip_s": {
+          "default": 5,
+          "title": "Shortest Clip S",
+          "type": "number"
         },
         "time_signature": {
           "default": 4,
@@ -4776,6 +4858,45 @@
         "result"
       ],
       "title": "set_album_playlistOutput",
+      "type": "object"
+    }
+  },
+  {
+    "inputSchema": {
+      "properties": {
+        "album_slug": {
+          "title": "Album Slug",
+          "type": "string"
+        },
+        "asset_id": {
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "album_slug",
+        "asset_id",
+        "name"
+      ],
+      "title": "set_album_suno_coverArguments",
+      "type": "object"
+    },
+    "name": "set_album_suno_cover",
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "title": "set_album_suno_coverOutput",
       "type": "object"
     }
   },
