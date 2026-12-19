@@ -22,3 +22,12 @@ def test_suno_recovery_offers_codex_sign_in(skills_dir, reference_dir, skill):
     codex = guide.split("### Codex", 1)[1].split("### Claude Code", 1)[0]
     assert "codex mcp list" in codex and "codex mcp login <server-name>" in codex
     assert "claude mcp add" not in codex
+
+
+def test_cover_permission_error_requires_reauthorization_before_retry(skills_dir):
+    text = (skills_dir / "release-director/SKILL.md").read_text(encoding="utf-8")
+    covers = text.split("**Song covers on suno.com**", 1)[1].split("**The album on suno.com**", 1)[0]
+    forbidden = covers.split("`403`", 1)[1].split("`503`", 1)[0]
+    assert "`visuals`" in forbidden and "`library:write`" in forbidden
+    assert "reauthorize" in forbidden and "already signed in" in forbidden
+    assert "only after" in forbidden and "`/mcp`" in forbidden
