@@ -33,3 +33,12 @@ def test_standalone_reviews_do_not_require_album_setup(skills_dir, name, standal
     review, target, album = opening.partition("For album or track requests")
     assert standalone in review and "#skill-names-and-inputs" in review
     assert GUIDE not in review and target and GUIDE in album
+
+
+def test_next_step_uses_verification_phase_before_track_status(skills_dir):
+    # The session/resume E2E fixture has two Not Started tracks and one pending source.
+    text = (skills_dir / "next-step/SKILL.md").read_text(encoding="utf-8")
+    decision = text.split("## Decision Tree", 1)[1]
+    before, status_rule, _ = decision.partition('Album has tracks with status "Not Started"')
+    assert status_rule and "get_album_progress" in before
+    assert "`Verification`" in before and "$bitwize-music:verify-sources" in before
