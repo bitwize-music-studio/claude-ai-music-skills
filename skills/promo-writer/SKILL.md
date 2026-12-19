@@ -17,6 +17,8 @@ allowed-tools:
 
 # Promo Writer Skill
 
+In Codex, first follow the [direct-entry guide](../../reference/runtime-compatibility.md#direct-entry-in-codex) from this installed skill's directory.
+
 Generate social media copy for album promotion across Twitter/X, Instagram, TikTok, Facebook, and YouTube. Produces native-feeling content for each platform from album context — themes, track concepts, and streaming lyrics.
 
 ## Purpose

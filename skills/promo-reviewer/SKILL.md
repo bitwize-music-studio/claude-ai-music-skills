@@ -14,6 +14,8 @@ allowed-tools:
 
 # Promo Reviewer Skill
 
+In Codex, first follow the [direct-entry guide](../../reference/runtime-compatibility.md#direct-entry-in-codex) from this installed skill's directory.
+
 Interactive review and polish of social media copy in album `promo/` files. Walk through each post, approve or revise, and write polished results back to the file.
 
 ## Purpose

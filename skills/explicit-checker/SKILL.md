@@ -13,6 +13,8 @@ allowed-tools:
 
 ## Your Task
 
+In Codex, first follow the [direct-entry guide](../../reference/runtime-compatibility.md#direct-entry-in-codex) from this installed skill's directory.
+
 **Path to scan**: $ARGUMENTS
 
 1. Scan all lyrics for explicit words
