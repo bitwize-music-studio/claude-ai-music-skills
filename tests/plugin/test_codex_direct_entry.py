@@ -6,6 +6,16 @@ import pytest
 
 pytestmark = pytest.mark.plugin
 
+GUIDE = "](../../reference/runtime-compatibility.md#direct-entry-in-codex)"
+UTILITIES = ("about", "genre-creator", "help", "test")
+
+
+def first_instruction(skill_dir):
+    """Skip frontmatter and titles, including skills with no Input field."""
+    skill = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
+    body = skill.split("\n---\n", 1)[1].strip()
+    return next(part for part in body.split("\n\n") if not part.startswith("#"))
+
 
 class TestCodexDirectEntry:
     """The direct entry points load shared guidance without a startup hook."""
@@ -19,23 +29,14 @@ class TestCodexDirectEntry:
 
         assert f"$bitwize-music:{skill_name}" in prompt
 
-    @pytest.mark.parametrize(
-        "skill_name",
-        [
-            "lyric-writer", "lyric-reviewer", "suno-engineer", "pre-generation-check", "generate",
-            "new-album", "researcher", "import-audio", "mix-engineer",
-            "album-art-director", "album-conceptualizer", "check-take", "cloud-uploader",
-            "document-hunter", "edit-take", "extend-take", "listen", "lyric-video",
-            "music-video", "promo-director", "pronunciation-specialist", "sound-effects",
-            "suno-voice",
-        ],
-    )
-    def test_skill_loads_guidance_before_its_workflow(self, skills_dir, skill_name):
-        skill = (skills_dir / skill_name / "SKILL.md").read_text(encoding="utf-8")
-        body = skill.split("\n---\n", 1)[1].strip()
-        # Promo and cloud workflows start with prose instead of an Input field.
-        _, opening, *_ = body.split("\n\n")
-        assert "](../../reference/runtime-compatibility.md#direct-entry-in-codex)" in opening
+    def test_workspace_skills_load_guidance_first(self, all_skill_dirs):
+        # Startup and diagnostics must also work before a workspace is ready.
+        startup = {"setup", "configure", "health-check", "session-start", "resume"}
+        for path in all_skill_dirs:
+            if path.name in startup or path.name in UTILITIES:
+                continue
+            opening = first_instruction(path)
+            assert "In Codex" in opening and GUIDE in opening, path.name
 
     @pytest.mark.parametrize("skill_name", ["session-start", "resume"])
     def test_startup_loads_both_installed_guides(self, skills_dir, skill_name):
@@ -57,34 +58,15 @@ class TestCodexDirectEntry:
         assert override and "rebuild_state" in recovery
         assert "stop" in recovery.lower() and "retry once" in recovery.lower()
 
-    def test_research_helpers_load_guidance_before_the_topic(self, skills_dir):
-        helpers = sorted(skills_dir.glob("researchers-*/SKILL.md"))
-        assert helpers
-        for path in helpers:
-            opening, topic, _ = path.read_text(encoding="utf-8").partition("**Research topic**")
-            assert topic, path
-            assert "](../../reference/runtime-compatibility.md#direct-entry-in-codex)" in opening, path
-
-    @pytest.mark.parametrize(
-        ("skill_name", "first_step"),
-        [
-            ("about", "Read the version"),
-            ("help", "Display this help"),
-            ("genre-creator", "Create a new genre README.md"),
-            ("test", "**Input**"),
-        ],
-    )
-    def test_utility_resolves_paths_without_setup(self, skills_dir, skill_name, first_step):
-        skill = (skills_dir / skill_name / "SKILL.md").read_text(encoding="utf-8")
-        opening, step, _ = skill.partition(first_step)
-        assert step
+    @pytest.mark.parametrize("skill_name", UTILITIES)
+    def test_utility_resolves_paths_without_setup(self, skills_dir, skill_name):
+        opening = first_instruction(skills_dir / skill_name)
         assert "](../../reference/runtime-compatibility.md#resolve-the-installed-plugin-root)" in opening
         assert "#direct-entry-in-codex" not in opening
 
     def test_tutorial_help_works_before_workspace_setup(self, skills_dir):
-        skill = (skills_dir / "tutorial/SKILL.md").read_text(encoding="utf-8")
-        opening = skill.split("**Input**", 1)[0]
-        help_text, resume, workflow = opening.split("\n---\n", 1)[1].partition("`resume`")
+        opening = first_instruction(skills_dir / "tutorial")
+        help_text, resume, workflow = opening.partition("`resume`")
         assert "`help`" in help_text and "#resolve-the-installed-plugin-root" in help_text
         assert "#direct-entry-in-codex" not in help_text
         assert resume and "#direct-entry-in-codex" in workflow
@@ -94,3 +76,21 @@ class TestCodexDirectEntry:
         opening = skill.split("## Your Task", 1)[0]
         assert "](../../reference/runtime-compatibility.md#setup-in-codex)" in opening
         assert "#direct-entry-in-codex" not in opening
+
+    @pytest.mark.parametrize(
+        ("name", "standalone"),
+        [("voice-checker", "standalone prose file"), ("plagiarism-checker", "pasted lyrics")],
+    )
+    def test_standalone_reviews_do_not_require_album_setup(self, skills_dir, name, standalone):
+        opening = first_instruction(skills_dir / name)
+        review, target, album = opening.partition("For album or track requests")
+        assert standalone in review and "#skill-names-and-inputs" in review
+        assert GUIDE not in review and target and GUIDE in album
+
+    def test_next_step_uses_verification_phase_before_track_status(self, skills_dir):
+        # The session/resume E2E fixture has two Not Started tracks and one pending source.
+        text = (skills_dir / "next-step/SKILL.md").read_text(encoding="utf-8")
+        decision = text.split("## Decision Tree", 1)[1]
+        before, status_rule, _ = decision.partition('Album has tracks with status "Not Started"')
+        assert status_rule and "get_album_progress" in before
+        assert "`Verification`" in before and "$bitwize-music:verify-sources" in before
