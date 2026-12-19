@@ -15,6 +15,8 @@ allowed-tools:
 
 ## Your Task
 
+In Codex, use [the request as input](../../reference/runtime-compatibility.md#skill-names-and-inputs) for pasted lyrics without requiring a music workspace. For album or track requests, first follow the [direct-entry guide](../../reference/runtime-compatibility.md#direct-entry-in-codex).
+
 **Target**: $ARGUMENTS
 
 1. Get lyrics for the specified track(s)

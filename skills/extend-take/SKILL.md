@@ -25,6 +25,8 @@ allowed-tools:
 
 ## Your Task
 
+In Codex, first follow the [direct-entry guide](../../reference/runtime-compatibility.md#direct-entry-in-codex) from this installed skill's directory.
+
 **Input**: $ARGUMENTS
 
 Carry one take on through Suno's MCP server: build the continuation, show what it costs, get a go-ahead, send it, join each continuation into a whole song, log the whole songs, and hand off to listening.

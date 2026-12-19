@@ -14,6 +14,8 @@ allowed-tools:
 
 ## Your Task
 
+In Codex, first follow the [direct-entry guide](../../reference/runtime-compatibility.md#direct-entry-in-codex) from this installed skill's directory.
+
 **Input**: $ARGUMENTS (optional album name)
 
 Analyze current project state and recommend the single best next action.
@@ -44,6 +46,8 @@ You analyze the current state of albums and tracks and recommend the optimal nex
 ---
 
 ## Decision Tree
+
+In Codex, check the selected album's `get_album_progress` result before using the status rules below. If `phase` is `Verification`, recommend `$bitwize-music:verify-sources [album]` for human review and stop. A track can still be `Not Started` while its sources are pending.
 
 Analyze album and track statuses to determine the optimal next action.
 

@@ -184,7 +184,7 @@ def render(rules_text: str, root: Path) -> str:
     return rules_text.replace("{plugin_root}", root.as_posix())
 
 
-def build_output(cwd: Path, config_text: str | None, root: Path, *, codex: bool = False) -> str:
+def build_output(cwd: Path, config_text: str | None, root: Path) -> str:
     """What the hook prints for a session in *cwd*."""
     rules_path = root / RULES_RELPATH
     try:
@@ -203,11 +203,6 @@ def build_output(cwd: Path, config_text: str | None, root: Path, *, codex: bool 
         rules = render(rules_path.read_text(encoding="utf-8"), root)
     except OSError:
         return pointer
-    if codex:
-        rules = (
-            "If the requested skill links to a direct-entry guide, follow that guide "
-            "in place of the Session start section below.\n\n" + rules
-        )
     if len(rules) > LIMIT:
         return pointer
     return rules
@@ -222,7 +217,7 @@ def main() -> int:
             config_text = None
         codex = sys.argv[1:] == ["--codex"]
         root = Path(__file__).resolve().parent.parent if codex else plugin_root()
-        output = build_output(session_cwd(stdin_text), config_text, root, codex=codex)
+        output = build_output(session_cwd(stdin_text), config_text, root)
         if codex:
             output = output.replace("/bitwize-music:", "$bitwize-music:")
             # A pointer leads to the shared file, whose examples use Claude syntax.

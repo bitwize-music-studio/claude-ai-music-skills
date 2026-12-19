@@ -25,6 +25,12 @@ requirements:
 
 ## Your Task
 
+In Codex, if the user wants general advice and `~/.bitwize-music/config.yaml` is missing,
+use the [built-in genre presets](genre-presets.md) and the target platform.
+Skip workspace and override checks for that advice.
+For audio files, custom presets or a configured workspace, first follow the
+[direct-entry guide](../../reference/runtime-compatibility.md#direct-entry-in-codex).
+
 **Input**: $ARGUMENTS
 
 When invoked with a folder:
