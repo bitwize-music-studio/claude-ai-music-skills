@@ -87,6 +87,26 @@ class TestCodexDirectEntry:
         assert standalone in review and "#skill-names-and-inputs" in review
         assert GUIDE not in review and target and GUIDE in album
 
+    def test_pasted_pronunciation_scan_can_run_before_setup(self, skills_dir):
+        opening = first_instruction(skills_dir / "pronunciation-specialist")
+        standalone, target, workspace = opening.partition("For track files")
+        assert "pasted lyrics" in standalone and "~/.bitwize-music/config.yaml" in standalone
+        assert "check_homographs" in standalone and "Skip overrides" in standalone
+        assert GUIDE not in standalone and target and GUIDE in workspace
+
+    def test_voice_account_commands_do_not_require_an_album(self, skills_dir):
+        opening = first_instruction(skills_dir / "suno-voice")
+        account, target, workspace = opening.partition("To set or remove")
+        assert "`list`" in account and "`create`" in account and "Step 2" in account
+        assert GUIDE not in account and target and GUIDE in workspace
+
+    def test_mastering_advice_can_use_bundled_presets_before_setup(self, skills_dir):
+        opening = first_instruction(skills_dir / "mastering-engineer")
+        advice, target, workspace = opening.partition("For audio files")
+        assert "general advice" in advice and "(genre-presets.md)" in advice
+        assert "custom presets" in workspace
+        assert GUIDE not in advice and target and GUIDE in workspace
+
     def test_next_step_uses_verification_phase_before_track_status(self, skills_dir):
         # The session/resume E2E fixture has two Not Started tracks and one pending source.
         text = (skills_dir / "next-step/SKILL.md").read_text(encoding="utf-8")

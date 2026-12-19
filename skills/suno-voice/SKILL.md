@@ -14,7 +14,11 @@ allowed-tools:
 
 ## Your Task
 
-In Codex, first follow the [direct-entry guide](../../reference/runtime-compatibility.md#direct-entry-in-codex) from this installed skill's directory.
+In Codex, `list` and `create` need a Suno connection but no local music workspace.
+[Resolve the installed plugin root](../../reference/runtime-compatibility.md#resolve-the-installed-plugin-root)
+and check the Suno server in Step 2 before listing Voices or requesting a creation link.
+To set or remove a Voice on a track or album, first follow the
+[direct-entry guide](../../reference/runtime-compatibility.md#direct-entry-in-codex).
 
 **Input**: $ARGUMENTS
 

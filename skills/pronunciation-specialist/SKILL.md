@@ -17,7 +17,12 @@ allowed-tools:
 
 ## Your Task
 
-In Codex, first follow the [direct-entry guide](../../reference/runtime-compatibility.md#direct-entry-in-codex) from this installed skill's directory.
+In Codex, if the user pasted lyrics and `~/.bitwize-music/config.yaml` is missing,
+[resolve the installed plugin root](../../reference/runtime-compatibility.md#resolve-the-installed-plugin-root)
+and scan the text with the base guide and `check_homographs`. Ask about ambiguous words
+and return the standalone report. Skip overrides, track lookups and file writes.
+For track files or a configured workspace, first follow the
+[direct-entry guide](../../reference/runtime-compatibility.md#direct-entry-in-codex).
 
 **Input**: $ARGUMENTS
 
