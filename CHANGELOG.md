@@ -20,6 +20,7 @@ This project uses [Conventional Commits](https://conventionalcommits.org/) and [
 - **Check-take compares the vocal gender** Suno now reports for a take (only when one was set) with the track's Vocal Gender.
 
 ### Fixed
+- **Starting album and Suno workflows directly in Codex** now loads the installed rules and checks the workspace before 14 more skills run, including listening, editing takes and making videos. No startup hook is required.
 - **Suno's Platinum plan can use Suno Studio** — `/bitwize-music:import-audio --from-suno` offered the Studio WAV route to Premier only and `open_in_studio` refused any other plan. Platinum, Suno's new top plan, includes Studio, so both now accept it, and the skills and docs name Platinum wherever they list plans, downloads (120 a month) or Studio.
 - **The go-ahead holds against Suno's own tool text** — Suno's `audio-create` and `sequence-generate` descriptions now call the user's request the go-ahead and say not to ask. The plugin's rules said "the live tool definitions win"; they now say that applies to tools and arguments, and the generate, edit-take and music-video skills say the cost and a yes still come first.
 - **`sequence-update` sends an idempotency key** — Suno now requires one on `sequence-update`, free as it is, as on its 13 other tools that make something; `/bitwize-music:music-video` gives each update its own.

@@ -24,13 +24,17 @@ class TestCodexDirectEntry:
         [
             "lyric-writer", "lyric-reviewer", "suno-engineer", "pre-generation-check", "generate",
             "new-album", "researcher", "import-audio", "mix-engineer",
+            "album-art-director", "album-conceptualizer", "check-take", "cloud-uploader",
+            "document-hunter", "edit-take", "extend-take", "listen", "lyric-video",
+            "music-video", "promo-director", "pronunciation-specialist", "sound-effects",
+            "suno-voice",
         ],
     )
     def test_skill_loads_guidance_before_its_workflow(self, skills_dir, skill_name):
         skill = (skills_dir / skill_name / "SKILL.md").read_text(encoding="utf-8")
-        opening = skill.split("**Input**", 1)[0]
-
-        assert "**Input**" in skill
+        body = skill.split("\n---\n", 1)[1].strip()
+        # Promo and cloud workflows start with prose instead of an Input field.
+        _, opening, *_ = body.split("\n\n")
         assert "](../../reference/runtime-compatibility.md#direct-entry-in-codex)" in opening
 
     @pytest.mark.parametrize("skill_name", ["session-start", "resume"])
