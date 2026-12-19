@@ -47,6 +47,8 @@ You analyze the current state of albums and tracks and recommend the optimal nex
 
 ## Decision Tree
 
+In Codex, check the selected album's `get_album_progress` result before using the status rules below. If `phase` is `Verification`, recommend `$bitwize-music:verify-sources [album]` for human review and stop. A track can still be `Not Started` while its sources are pending.
+
 Analyze album and track statuses to determine the optimal next action.
 
 **Instrumental detection**: Check each track's frontmatter for `instrumental: true` or Track Details table for `**Instrumental** | Yes`. Instrumental tracks bypass the lyrics workflow (lyric-writer, pronunciation-specialist, lyric-reviewer) and go directly to `/bitwize-music:suno-engineer` for Style Box creation.
