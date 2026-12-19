@@ -44,6 +44,14 @@ class TestCodexDirectEntry:
         assert "](../../reference/runtime-compatibility.md)" in guide
         assert "](../../reference/plugin-rules.md)" in guide
 
+    def test_shared_rules_allow_direct_entry_without_the_hook(self, reference_dir):
+        rules = (reference_dir / "plugin-rules.md").read_text(encoding="utf-8")
+        start = rules.split("## Session start", 1)[1].split("\n## ", 1)[0]
+        exception, fallback, default = start.partition("Otherwise")
+        assert "In Codex" in exception and "direct-entry guide" in exception
+        assert "instead of running `session-start`" in exception
+        assert fallback and "/bitwize-music:session-start" in default
+
     def test_direct_entry_checks_config_before_loading_overrides(self, reference_dir):
         guide = (reference_dir / "runtime-compatibility.md").read_text(encoding="utf-8")
         _, heading, remaining = guide.partition("## Direct entry in Codex\n")

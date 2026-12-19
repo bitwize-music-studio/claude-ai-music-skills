@@ -284,7 +284,8 @@ class TestAsAHook:
         result = _run(tmp_path, content / "artists")
         assert result.returncode == 0
         assert result.stdout.startswith("# bitwize-music: rules for every session")
-        assert "direct-entry guide" not in result.stdout
+        assert "before other work, follow `/bitwize-music:session-start`" in result.stdout
+        assert "$bitwize-music:" not in result.stdout
         assert len(result.stdout) < 10_000
 
     def test_prints_the_pointer_elsewhere(self, tmp_path):
@@ -351,7 +352,8 @@ class TestCodexHook:
         if location == "docs":
             assert "Never spend Suno credits" in result.stdout
             assert "$bitwize-music:session-start" in result.stdout
-            assert "direct-entry guide" in result.stdout
+            assert result.stdout.count("direct-entry guide") == 1
+            assert result.stdout.startswith("# bitwize-music: rules for every session")
             assert "## Mid-session" in result.stdout
             assert "{plugin_root}" not in result.stdout
         else:
