@@ -208,7 +208,7 @@ Call `get_suno_release_plan(album_slug)`.
    - `403` → stop. The cover edit needs both `visuals` and `library:write`.
      In Codex, ask the user to reauthorize the [registered Suno server](../../reference/suno/mcp-api-mapping.md#codex)
      with both permissions, even if already signed in. In Claude Code, reconnect with `/mcp`.
-     Retry the edit only after the user grants both permissions.
+     If the client cannot request both permissions, do not retry. Resume only after Suno grants both.
    - `503` → the cover may not have taken: send the same edit once more.
    - `400` → show Suno's message and carry on with the others.
 4. Report which songs now carry the cover.

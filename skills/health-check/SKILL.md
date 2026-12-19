@@ -27,7 +27,7 @@ status, checks and fixes, then stop before the Claude Code steps and examples.
 - Suno `not_checked` is informational. Check the active session's MCP settings.
   If unavailable, report registration as unknown. If missing and reminders are enabled,
   link to [Suno setup](https://help.suno.com/en/articles/14551425).
-- For a missing venv, recommend `$bitwize-music:setup`. For warnings, offer `diagnose`.
+- For a missing venv, recommend `$bitwize-music:setup`. For each warning, show the fix from that check.
 
 ### Claude Code
 
@@ -92,4 +92,4 @@ VENV [fail]
 
 1. **Be concise** — this is a status report
 2. **Show fix commands** — always include the fix command when status is not ok
-3. **Suggest diagnose** — if warnings are found, mention `diagnose` MCP tool for deeper checks
+3. In Claude Code, suggest `diagnose` for warnings. Its skill check reads the Claude Code cache.

@@ -13,7 +13,13 @@ Everything marked *measured* was tested on a Premier account. Suno still adds to
 
 ### Codex
 
-Check the active session's MCP settings or run `codex mcp list` in the same workspace and profile. If Suno is unregistered, share [Suno's connection guide](https://help.suno.com/en/articles/14551425). If registered but signed out, suggest `codex mcp login <server-name>` with the actual registered name. Restart the session to refresh the tools. If you cannot check registration, report it as unknown.
+Check the active session's MCP settings or run `codex mcp list` in the same workspace and profile. Use Suno's registered name for `<server-name>`. If you cannot check registration, report it as unknown.
+
+- **Unregistered** — share [Suno's connection guide](https://help.suno.com/en/articles/14551425).
+- **Signed out** — ask the user to run `codex mcp login <server-name>`.
+- **Signed in, but a cover edit returns 403** — ask the user to run `codex mcp login <server-name> --scopes visuals,library:write` and approve both permissions. Include any other scopes they need to keep in the comma-separated list. If the client cannot request both permissions or Suno does not grant them, stop without retrying the edit.
+
+After sign-in or reauthorization, restart the Codex session to refresh the tools.
 
 ### Claude Code
 
