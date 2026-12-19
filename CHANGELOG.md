@@ -31,6 +31,7 @@ This project uses [Conventional Commits](https://conventionalcommits.org/) and [
 - **Stems right after a download** — Suno says a stem can ask for a credit for a moment after its song is unlocked. `/bitwize-music:import-audio --stems` now asks again for free before asking you to spend a download credit.
 - **Stale default-model lines** — music-video's reminders and code comments still called Suno's defaults its dearest models; since 2026-12 they are its cheapest. Promo-clip and music-video requests still name their model; album art names one only when `artwork.suno_model` is set (see Changed).
 - **Suno MCP reference** — the line saying the plugin spends Visuals credits only on album art (also promo clips and music videos since 0.105.0), the model catalog saying Custom Models can't be shared (Premier users can share them since 2026-10-15), and new cost rows for Custom Models, covers, album reads, `audio-midi` and stems of a song not yet downloaded.
+- **Codex research and utility skills** now resolve plugin paths on entry. Research and album tutorials load workspace guidance, while help, version information and plugin maintenance work before music setup.
 
 ### Changed
 - **Album art through Suno follows Suno's new default model unless you set one** — without `artwork.suno_model`, covers are now made on `image-1` (Fast, 1K, 1 Visuals credit a pair) where Suno used `image-4` (Max, 2K, 50 credits) until 2026-12. Set `artwork.suno_model: "image-4"` to keep the Max model. The skill now names the model with the price.

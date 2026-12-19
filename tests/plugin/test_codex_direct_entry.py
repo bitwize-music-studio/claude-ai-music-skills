@@ -52,3 +52,41 @@ class TestCodexDirectEntry:
         recovery, override, _ = after.partition('load_override("CLAUDE.md")')
         assert override and "rebuild_state" in recovery
         assert "stop" in recovery.lower() and "retry once" in recovery.lower()
+
+    def test_research_helpers_load_guidance_before_the_topic(self, skills_dir):
+        helpers = sorted(skills_dir.glob("researchers-*/SKILL.md"))
+        assert helpers
+        for path in helpers:
+            opening, topic, _ = path.read_text(encoding="utf-8").partition("**Research topic**")
+            assert topic, path
+            assert "](../../reference/runtime-compatibility.md#direct-entry-in-codex)" in opening, path
+
+    @pytest.mark.parametrize(
+        ("skill_name", "first_step"),
+        [
+            ("about", "Read the version"),
+            ("help", "Display this help"),
+            ("genre-creator", "Create a new genre README.md"),
+            ("test", "**Input**"),
+        ],
+    )
+    def test_utility_resolves_paths_without_setup(self, skills_dir, skill_name, first_step):
+        skill = (skills_dir / skill_name / "SKILL.md").read_text(encoding="utf-8")
+        opening, step, _ = skill.partition(first_step)
+        assert step
+        assert "](../../reference/runtime-compatibility.md#resolve-the-installed-plugin-root)" in opening
+        assert "#direct-entry-in-codex" not in opening
+
+    def test_tutorial_help_works_before_workspace_setup(self, skills_dir):
+        skill = (skills_dir / "tutorial/SKILL.md").read_text(encoding="utf-8")
+        opening = skill.split("**Input**", 1)[0]
+        help_text, resume, workflow = opening.split("\n---\n", 1)[1].partition("`resume`")
+        assert "`help`" in help_text and "#resolve-the-installed-plugin-root" in help_text
+        assert "#direct-entry-in-codex" not in help_text
+        assert resume and "#direct-entry-in-codex" in workflow
+
+    def test_setup_can_bootstrap_without_a_working_server(self, skills_dir):
+        skill = (skills_dir / "setup/SKILL.md").read_text(encoding="utf-8")
+        opening = skill.split("## Your Task", 1)[0]
+        assert "](../../reference/runtime-compatibility.md#setup-in-codex)" in opening
+        assert "#direct-entry-in-codex" not in opening
