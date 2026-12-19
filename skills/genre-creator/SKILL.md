@@ -16,6 +16,8 @@ allowed-tools:
 
 ## Your Task
 
+In Codex, first [resolve the installed plugin root](../../reference/runtime-compatibility.md#resolve-the-installed-plugin-root). No music workspace is required.
+
 Create a new genre README.md for the bitwize-music genre library at `${CLAUDE_PLUGIN_ROOT}/genres/`.
 
 **Input**: $ARGUMENTS (genre name, e.g. "Math Rock", "Nu-Metal", "City Pop")
