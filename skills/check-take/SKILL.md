@@ -99,6 +99,8 @@ These are the agent's observations — listen at the flagged spots before decidi
 ## Error Handling
 
 **Suno's server is not connected:**
+
+In Codex, explain that the take check needs Suno's listening agent and use the [Codex connection steps](../../reference/suno/mcp-api-mapping.md#codex). In Claude Code:
 ```
 The take check asks Suno's listening agent, so it needs Suno's MCP server:
   claude mcp add --transport http suno https://api.suno.com/mcp

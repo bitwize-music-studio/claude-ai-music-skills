@@ -205,7 +205,7 @@ Call `get_suno_release_plan(album_slug)`.
 2. `cover` is null → the art was not made through Suno, or was made before the plugin recorded it. Offer to look: `visuals-library(media_type: "image")`, paged with `cursor`; show the user each image's prompt and `suno_url`, newest first, and let them name one. Never pick it. Then `set_album_suno_cover(album_slug, <its asset_id>, <a short name>)` and go to 1. Art made elsewhere is not on Suno, and putting it there needs an upload and Suno's one-time upload notice accepted on suno.com: say so and stop.
 3. On a yes, for each keeper: `audio-edit(id: <clip_id>, cover_image_id: <cover.id>)`, and nothing else in the call. It changes the cover only: not the audio, the title or who can see the song.
    - `404` → the image is not the user's own or is gone: stop and say so.
-   - `403` → the sign-in lacks the `visuals` or `library:write` permission: reconnect Suno's server with `/mcp`, then try again. Stop.
+   - `403` → the sign-in lacks the `visuals` or `library:write` permission: follow the [Codex connection steps](../../reference/suno/mcp-api-mapping.md#codex) or reconnect with `/mcp` in Claude Code, then try again. Stop.
    - `503` → the cover may not have taken: send the same edit once more.
    - `400` → show Suno's message and carry on with the others.
 4. Report which songs now carry the cover.

@@ -17,6 +17,20 @@ Run the `health_check` MCP tool and report results to the user.
 
 **IMPORTANT: Do NOT use Bash for any step. Use only the tools listed below.**
 
+### Codex
+
+Call the installed bitwize-music MCP tool `health_check(runtime="codex")` directly.
+If unavailable, recommend `$bitwize-music:setup mcp` and stop. Report the returned
+status, checks and fixes, then stop before the Claude Code steps and examples.
+
+- Skills `not_checked` counts installed files only. Verify registration in the skill picker or `skills/list`.
+- Suno `not_checked` is informational. Check the active session's MCP settings.
+  If unavailable, report registration as unknown. If missing and reminders are enabled,
+  link to [Suno setup](https://help.suno.com/en/articles/14551425).
+- For a missing venv, recommend `$bitwize-music:setup`. For warnings, offer `diagnose`.
+
+### Claude Code
+
 1. Use the `ToolSearch` tool with query `select:mcp__plugin_bitwize-music_bitwize-music-mcp__health_check` to load the MCP tool schema
 2. Call `mcp__plugin_bitwize-music_bitwize-music-mcp__health_check` (the MCP tool, not a CLI command)
 3. Report results clearly using the format below

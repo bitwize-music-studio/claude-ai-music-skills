@@ -11,6 +11,12 @@ Everything marked *measured* was tested on a Premier account. Suno still adds to
 
 ## Setup
 
+### Codex
+
+Check the active session's MCP settings or run `codex mcp list` in the same workspace and profile. If Suno is unregistered, share [Suno's connection guide](https://help.suno.com/en/articles/14551425). If registered but signed out, suggest `codex mcp login <server-name>` with the actual registered name. Restart the session to refresh the tools. If you cannot check registration, report it as unknown.
+
+### Claude Code
+
 The plugin does not ship the Suno server; you add it to your own Claude Code once:
 
 ```bash
@@ -19,7 +25,7 @@ claude mcp add --transport http suno https://api.suno.com/mcp
 
 Then run `/mcp` in a session and sign in to your Suno account. Name the server `suno` as above — each skill pre-approves the Suno tools it uses under that name, and Claude Code asks before it calls any other. Add `--scope user` to the command to have the server in every project; without it, it belongs to the project you ran the command in. Songs made this way use your plan's credits and land in your Suno library.
 
-During Claude Code startup, `health_check()` looks for `api.suno.com` in Claude Code's MCP registrations. In Codex, check the active session's MCP settings or run `codex mcp list` in the same workspace and profile. Set `generation.suno_mcp_reminder: false` to hide the setup reminder.
+During Claude Code startup, `health_check()` looks for `api.suno.com` in Claude Code's MCP registrations. Set `generation.suno_mcp_reminder: false` to hide the setup reminder.
 
 Other assistants: see Suno's [connection guide](https://help.suno.com/en/articles/14551425).
 
@@ -32,11 +38,11 @@ Suno's server also offers two MCP prompts: `/mcp__suno__getting-started`, a guid
 Every skill that uses Suno tools runs these checks first:
 
 1. **Find the tools.** Look for `audio-create`, `audio-wait` and `account-usage` on any connected MCP server (a tool search for `suno audio-create` finds them). Do not assume the `mcp__suno__` prefix — the user may have named the server differently.
-2. **Not found** → the server is not configured. Give the setup command above and offer the fallback below.
-3. **Found, but a call returns an authentication error** → tell the user to run `/mcp` and sign in.
+2. **Not found** → follow [Setup](#setup) for the active host and offer the fallback below.
+3. **Found, but a call returns an authentication error** → use [Codex sign-in](#codex) or, in Claude Code, run `/mcp` and sign in.
 4. **Read the account once** with `account-usage`: `allowed_models`, `features`, `suno_account.credits_remaining`, `suno_account.download_credits_remaining` and `suno_account.plan.name` (Suno Studio comes with Premier and Platinum only; see § Suno Studio).
 5. **Trust the live tool definition.** Send only arguments the tool lists today. If a call is rejected for an unknown argument, drop that argument, tell the user, and retry once. The exception is `dry_run` on a Visuals tool: without it the call spends credits, so stop instead.
-6. **A session lists the server's tools as they were when it started.** Suno adds tools without notice. Before deciding that one is missing, restart the session, or reconnect the server from `/mcp`.
+6. **A session lists the server's tools as they were when it started.** Suno adds tools without notice. Before deciding that one is missing, restart the session, or in Claude Code reconnect the server from `/mcp`.
 
 ---
 
