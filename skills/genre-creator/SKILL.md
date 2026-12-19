@@ -16,9 +16,21 @@ allowed-tools:
 
 ## Your Task
 
-In Codex, first [resolve the installed plugin root](../../reference/runtime-compatibility.md#resolve-the-installed-plugin-root). No music workspace is required.
+In Codex, [resolve the installed plugin root](../../reference/runtime-compatibility.md#resolve-the-installed-plugin-root)
+and treat it as read-only. No music workspace is required.
 
-Create a new genre README.md for the bitwize-music genre library at `${CLAUDE_PLUGIN_ROOT}/genres/`.
+- Use a separate bitwize-music source checkout that the user has named or confirmed.
+  Verify that it contains `.git` (file or directory), `genres/INDEX.md` and both preset files
+  from step 9. Resolve all paths below against that checkout, including the duplicate checks.
+- Before creating a directory or editing files, verify that all four targets (README, index
+  and both presets) resolve inside the checkout and outside the installed plugin, even through symlinks.
+- If you cannot confirm the checkout or verify the paths, use the installed examples for reference.
+  Return the README draft and proposed index and preset changes in chat without writing files
+  or creating directories. Stop before step 6.
+
+In Claude Code, use `${CLAUDE_PLUGIN_ROOT}` as the root for all paths below.
+
+Create a genre README for the bitwize-music library and update its index and mastering presets.
 
 **Input**: $ARGUMENTS (genre name, e.g. "Math Rock", "Nu-Metal", "City Pop")
 

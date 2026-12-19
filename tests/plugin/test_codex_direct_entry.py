@@ -72,6 +72,18 @@ class TestCodexDirectEntry:
         assert "](../../reference/runtime-compatibility.md#resolve-the-installed-plugin-root)" in opening
         assert "#direct-entry-in-codex" not in opening
 
+    def test_genre_creator_requires_a_separate_checkout_before_writing(self, skills_dir):
+        skill = (skills_dir / "genre-creator/SKILL.md").read_text(encoding="utf-8")
+        opening = skill.split("## Your Task", 1)[1].split("## Workflow", 1)[0]
+        codex, heading, claude = opening.partition("In Claude Code")
+        assert "read-only" in codex and "source checkout" in codex
+        assert "user" in codex and "confirm" in codex
+        assert "`.git`" in codex and "`genres/INDEX.md`" in codex and "both preset files" in codex
+        assert "all four" in codex and "outside the installed" in codex
+        assert "draft" in codex and "without writing" in codex
+        assert "${CLAUDE_PLUGIN_ROOT}" not in codex
+        assert heading and "${CLAUDE_PLUGIN_ROOT}" in claude
+
     def test_tutorial_help_works_before_workspace_setup(self, skills_dir):
         opening = first_instruction(skills_dir / "tutorial")
         help_text, resume, workflow = opening.partition("`resume`")
