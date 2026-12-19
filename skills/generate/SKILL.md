@@ -269,6 +269,8 @@ For a vocal track, when the user has chosen a sketch: put its song address in **
 
 When the Suno server is not connected, or the track needs something it does not offer:
 
+In Codex, state the reason, use the [Codex connection steps](../../reference/suno/mcp-api-mapping.md#codex) for connection problems and offer `$bitwize-music:clipboard suno [album] [track]`. In Claude Code, use this message:
+
 ```
 I can't generate this one from here: [reason].
 
