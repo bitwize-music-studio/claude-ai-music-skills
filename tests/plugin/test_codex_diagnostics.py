@@ -1,5 +1,7 @@
 """Host-specific recovery must work before a music workspace is configured."""
 
+import re
+
 import pytest
 
 pytestmark = pytest.mark.plugin
@@ -40,4 +42,13 @@ def test_cover_permission_error_requires_reauthorization_before_retry(skills_dir
     assert "](../../reference/suno/mcp-api-mapping.md#codex)" in forbidden
     assert "do not retry" in forbidden.lower()
 
-    assert "codex mcp login <server-name> --scopes visuals,library:write" in codex_suno_guide
+
+def test_cover_reauthorization_keeps_every_other_permission(codex_suno_guide):
+    """`codex mcp login --scopes` replaces the scopes Codex asks for, so a short list drops the rest."""
+    published = {
+        "api:v0", "credits:spend", "download", "library:read", "library:search",
+        "library:write", "offline_access", "profile:read",
+    }
+    commands = re.findall(r"codex mcp login <server-name> --scopes (\S+)", codex_suno_guide)
+    assert len(commands) == 1
+    assert set(commands[0].split(",")) == published | {"visuals"}

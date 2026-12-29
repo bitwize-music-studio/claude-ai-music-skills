@@ -17,7 +17,13 @@ Check the active session's MCP settings or run `codex mcp list` in the same work
 
 - **Unregistered** — share [Suno's connection guide](https://help.suno.com/en/articles/14551425).
 - **Signed out** — ask the user to run `codex mcp login <server-name>`.
-- **Signed in, but a cover edit returns 403** — ask the user to run `codex mcp login <server-name> --scopes visuals,library:write` and approve both permissions. Include any other scopes they need to keep in the comma-separated list. If the client cannot request both permissions or Suno does not grant them, stop without retrying the edit.
+- **Signed in, but a cover edit returns 403** — ask the user to sign in again with this command, which adds `visuals`, and to approve every permission:
+
+  ```bash
+  codex mcp login <server-name> --scopes api:v0,credits:spend,download,library:read,library:search,library:write,offline_access,profile:read,visuals
+  ```
+
+  Give the whole list: `--scopes` replaces the permissions Codex asks for, so a shorter one would take away generating, downloading or reading the library. A plain sign-in asks for the scopes [Suno publishes for this server](https://api.suno.com/.well-known/oauth-protected-resource/mcp), which are all of these but `visuals`; add any Suno has published since. If Suno refuses the sign-in, or does not grant both `visuals` and `library:write`, stop without retrying the edit. `codex mcp login <server-name>` goes back to the usual permissions.
 
 After sign-in or reauthorization, restart the Codex session to refresh the tools.
 

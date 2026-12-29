@@ -133,4 +133,6 @@ class TestCodexDirectEntry:
         decision = text.split("## Decision Tree", 1)[1]
         before, status_rule, _ = decision.partition('Album has tracks with status "Not Started"')
         assert status_rule and "get_album_progress" in before
-        assert "`Verification`" in before and "$bitwize-music:verify-sources" in before
+        assert "`Verification`" in before and "/bitwize-music:verify-sources" in before
+        # Every host follows it, as in resume: only the direct-entry line is Codex's own.
+        assert "In Codex" not in before
