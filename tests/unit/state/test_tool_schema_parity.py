@@ -9,7 +9,9 @@ the suite because they change what *clients* see, not what handlers return:
    via ``inspect.signature(fn, eval_str=True)``, so the wire schemas are identical
    — verified across 1.28.1 and 2.0.0 when the compat import landed. The golden
    file is what keeps that true: CI on one line and a developer on the other must
-   both reproduce it byte for byte.
+   both reproduce it byte for byte. The one difference between SDK lines, the titles
+   mcp derived from names until 2.4.0, is taken out of both sides
+   (``_dump_tool_schemas.drop_titles``).
 
 2. **Error-boundary drift (#443).** ``_shared.install_error_boundary`` monkey-patches
    ``mcp.tool`` to wrap all 120 handlers. It relies on ``functools.wraps`` setting
@@ -28,6 +30,7 @@ parameter) and review the diff as part of the change::
     python3 tests/unit/state/_dump_tool_schemas.py --golden > tests/fixtures/tool_schemas.json
 """
 
+import importlib.util
 import json
 import subprocess
 import sys
@@ -105,6 +108,49 @@ def test_tool_schemas_match_golden() -> None:
             f"@functools.wraps (#443) before assuming the SDK is at fault (#537).\n"
             f"If intentional, regenerate:\n  {REGENERATE}"
         )
+
+
+@pytest.mark.unit
+def test_dump_drops_titles_but_keeps_a_parameter_called_title() -> None:
+    """``title`` is both a schema keyword and a parameter of six tools.
+
+    Dropping the keyword must not drop the parameter, or the golden would stop
+    noticing when ``create_track`` loses its ``title``.
+    """
+    spec = importlib.util.spec_from_file_location("_dump_tool_schemas", DUMP_SCRIPT)
+    assert spec and spec.loader
+    dump = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(dump)
+
+    schema = {
+        "title": "create_trackArguments",
+        "type": "object",
+        "properties": {
+            "title": {"title": "Title", "type": "string"},
+            "tags": {
+                "title": "Tags",
+                "anyOf": [{"type": "array", "items": {"title": "Tag", "type": "string"}}, {"type": "null"}],
+                "default": {"title": "kept: this is data"},
+            },
+        },
+        "$defs": {"title": {"title": "Title", "type": "integer"}},
+        "required": ["title"],
+    }
+    assert dump.drop_titles(schema) == {
+        "type": "object",
+        "properties": {
+            "title": {"type": "string"},
+            "tags": {
+                "anyOf": [{"type": "array", "items": {"type": "string"}}, {"type": "null"}],
+                "default": {"title": "kept: this is data"},
+            },
+        },
+        "$defs": {"title": {"type": "integer"}},
+        "required": ["title"],
+    }
+
+    golden = {t["name"]: t for t in json.loads(GOLDEN.read_text(encoding="utf-8"))}
+    assert golden["create_track"]["inputSchema"]["properties"]["title"] == {"type": "string"}
 
 
 @pytest.mark.unit
