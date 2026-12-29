@@ -17,6 +17,8 @@ allowed-tools:
 
 ## Your Task
 
+In Codex, for `help` only, [resolve the installed plugin root](../../reference/runtime-compatibility.md#resolve-the-installed-plugin-root) and show the options without checking workspace configuration. For a new album (the default) or `resume`, first follow the [direct-entry guide](../../reference/runtime-compatibility.md#direct-entry-in-codex).
+
 **Input**: $ARGUMENTS
 
 Route based on argument:

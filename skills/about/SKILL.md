@@ -6,6 +6,8 @@ allowed-tools:
   - Read
 ---
 
+In Codex, first [resolve the installed plugin root](../../reference/runtime-compatibility.md#resolve-the-installed-plugin-root). No music workspace is required.
+
 Read the version from `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json` (the `version` field), then display:
 
 ## About bitwize-music

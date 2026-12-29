@@ -26,6 +26,8 @@ requirements:
 
 ## Your Task
 
+In Codex, first follow the [direct-entry guide](../../reference/runtime-compatibility.md#direct-entry-in-codex) from this installed skill's directory.
+
 **Input**: $ARGUMENTS
 
 Make a lyric video for one track: plan it, give Suno the picture, have Suno render the video, and save it beside the album's audio.
