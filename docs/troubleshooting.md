@@ -38,12 +38,12 @@ Or run `/bitwize-music:configure` in Claude Code to configure the workspace inte
 
 **Problem:** Mastering fails with import errors
 
-**Solution:**
+**Solution:** build the venv with Python 3.11 to 3.14. The pinned packages don't install on newer versions, so if `python3 --version` says 3.15, use `python3.14` in the first command.
 ```bash
 python3 -m venv ~/.bitwize-music/venv                              # macOS/Linux/WSL
 ~/.bitwize-music/venv/bin/pip install -r requirements.txt          # macOS/Linux/WSL
 
-py -3 -m venv ~/.bitwize-music/venv                                          # Windows
+py -3.11 -m venv ~/.bitwize-music/venv                                       # Windows
 ~/.bitwize-music/venv/Scripts/python.exe -m pip install -r requirements.txt  # Windows
 ```
 
