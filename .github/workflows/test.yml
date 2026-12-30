@@ -685,7 +685,13 @@ jobs:
       run: |
         # Policy: only block on vulnerabilities that have a published fix.
         # Unfixed CVEs are ignored here and tracked for follow-up.
-        pip-audit -r requirements.txt -r requirements-test.txt
+        #
+        # CVE-2026-137940 (Pillow, every release up to 13.0.0): an integer
+        # division or modulo by -1 in ImageMath can crash the process. The
+        # plugin never uses ImageMath. Drop the ignore when a Pillow release
+        # fixes it.
+        pip-audit -r requirements.txt -r requirements-test.txt \
+          --ignore-vuln CVE-2026-137940
 
   plugin-install-smoke:
     name: Plugin Install Smoke
