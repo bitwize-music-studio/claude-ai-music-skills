@@ -146,6 +146,18 @@ class TestParseAlbumReadme:
         assert result['suno_playlist'] == {'id': 'dfb303aa-74b1-41f3-9771-48a69bdd43ed', 'name': 'Album'}
         assert result['suno_workspace'] is None
 
+    def test_suno_cover_block(self, tmp_path):
+        """The album art as a Suno Visuals image, recorded like the playlist."""
+        path = tmp_path / "README.md"
+        path.write_text(
+            '---\ntitle: "Album"\nsuno_cover:\n'
+            '  id: "ast_3c9e1a52-6d0b-4f7e-9a41-2b8d5c7e0f13"\n  name: "album-art.png"\n---\n\n# Album\n',
+            encoding='utf-8',
+        )
+        result = parse_album_readme(path)
+        assert result['suno_cover'] == {'id': 'ast_3c9e1a52-6d0b-4f7e-9a41-2b8d5c7e0f13', 'name': 'album-art.png'}
+        assert result['suno_playlist'] is None
+
     def test_suno_playlist_absent_is_none(self, tmp_path):
         path = tmp_path / "README.md"
         path.write_text('---\ntitle: "Album"\n---\n\n# Album\n', encoding='utf-8')

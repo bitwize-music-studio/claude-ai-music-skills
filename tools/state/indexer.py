@@ -540,6 +540,7 @@ def _album_entry(album_dir: Path, album_data: dict[str, Any], slug: str, genre: 
         'layout': album_data.get('layout'),
         'suno_workspace': album_data.get('suno_workspace'),
         'suno_playlist': album_data.get('suno_playlist'),
+        'suno_cover': album_data.get('suno_cover'),
         'mastering': album_data.get('mastering') or {},
         'release_date': album_data.get('release_date'),
         'track_count': album_data.get('track_count', len(tracks)),

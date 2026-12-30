@@ -46,7 +46,7 @@ Companion to [best-practices.md](best-practices.md) (the how), [models.md](model
 
 **17. Name the instruments you want to hear.** Suno defaults to genre clichés. `Fretless bass, Rhodes, brushed snare` steers away from them. See [instrumental-tags.md](instrumental-tags.md).
 
-**18. Say what you don't want — in the Exclude Styles field.** Inline "no X" in the Style Box is ignored on v6; the dedicated field (Advanced Mode, Pro/Premier) is the only path. Two to four items — `autotune, EDM drops, rap verse` — cover the most common hijacks. See [best-practices.md § Negative Prompting](best-practices.md#negative-prompting).
+**18. Say what you don't want — in the Exclude Styles field.** Inline "no X" in the Style Box is ignored on v6; the dedicated field (Advanced Mode, Pro/Premier/Platinum) is the only path. Two to four items — `autotune, EDM drops, rap verse` — cover the most common hijacks. See [best-practices.md § Negative Prompting](best-practices.md#negative-prompting).
 
 **19. Every descriptor has to earn its place.** The field takes 1,000 characters, and focused boxes of around ten descriptors work well — what dilutes is synonym piles, not length. If you need a paragraph, you're probably describing two songs. See [best-practices.md § Keep It Simple](best-practices.md#keep-it-simple--avoid-prompt-fatigue).
 
@@ -154,7 +154,7 @@ Example: `Indie folk, chamber-pop touches, soft male tenor with cracked falsetto
 
 **60. Extend from a specific timestamp, not the end.** Trim the tail to the last good bar, then extend. You avoid building on a weak ending.
 
-**61. Crop before extend, extend before replace.** Get the skeleton right, then use Replace Section to surgically fix a bad line or a flubbed word — one change per edit, with a list of what must survive it ([tips-and-tricks.md § Replace Section](tips-and-tricks.md#replace-section-feature-propremier)).
+**61. Crop before extend, extend before replace.** Get the skeleton right, then use Replace Section to surgically fix a bad line or a flubbed word — one change per edit, with a list of what must survive it ([tips-and-tricks.md § Replace Section](tips-and-tricks.md#replace-section-feature-propremierplatinum)).
 
 **62. Replace Section with identical lyrics to fix pronunciation.** Keep the text, only respell the problem word. The surrounding audio stays intact.
 
@@ -238,7 +238,7 @@ Example: `Indie folk, chamber-pop touches, soft male tenor with cracked falsetto
 
 ## X. Rights, Release & Profit (95–100)
 
-**95. Know your plan's license.** Free-tier output is personal and non-commercial (7 lifetime trial downloads). On Pro and Premier, commercial use requires a permitted download on the paid plan — Pro 20 and Premier 60 a month, stems included — and Remixes of other people's songs are never commercial. Never remove the in-audio watermark. The Terms changed on 2026-09-03 and will again; see [best-practices.md § Ownership](best-practices.md#ownership-rights--downloads-terms-effective-september-3-2026).
+**95. Know your plan's license.** Free-tier output is personal and non-commercial (7 lifetime trial downloads). On Pro, Premier and Platinum, commercial use requires a permitted download on the paid plan — Pro 20, Premier 60 and Platinum 120 a month, stems included — and Remixes of other people's songs are never commercial. Never remove the in-audio watermark. The Terms changed on 2026-09-03 and will again; see [best-practices.md § Ownership](best-practices.md#ownership-rights--downloads-terms-effective-september-3-2026).
 
 **96. Register your songs.** Writers of lyrics and arrangement decisions have a claim. Register with a PRO and use a distributor that accepts AI-assisted work and disclose per their policy.
 
@@ -307,7 +307,7 @@ Example: `Indie folk, chamber-pop touches, soft male tenor with cracked falsetto
 
 Suno shipped the v6 family the day before this doc was first written and retired every earlier model the same day, so nothing above runs on anything but v6. What is settled, from Suno's own documentation and the first two weeks of hands-on reports (full catalog: [models.md](models.md)):
 
-- **Three models, pick on purpose.** `v6` is the precise flagship (Pro/Premier) and the default for finished tracks. `v6-wild` is deliberately less predictable, for exploration and for genres where v6 plays it safe — draft in wild, then Cover the keeper on v6. `v6-mini` is the faster, lighter model on every plan and the only one on Free; Free output is non-commercial.
+- **Three models, pick on purpose.** `v6` is the precise flagship (Pro/Premier/Platinum) and the default for finished tracks. `v6-wild` is deliberately less predictable, for exploration and for genres where v6 plays it safe — draft in wild, then Cover the keeper on v6. `v6-mini` is the faster, lighter model on every plan and the only one on Free; Free output is non-commercial.
 - **Variety is not a diversity knob.** At any setting above Off it rewrites and expands your Style Box. If you engineered the box, set Variety **Off** (v6 and v6-mini default to Normal; wild defaults to Off). Tip 2's batches come from generating again, not from Variety.
 - **Max Mode** doubles the credit cost (20 per generation) for consistency across the song; Suno recommends it over two minutes, on Covers, and with Voices.
 - **Advanced Mode is where the controls are**: Vocal Gender, Duration (Auto or Custom 10 s–6:00), Weirdness and Style Influence (both default 50), Exclude Styles. Suno's plain-language edits, single-lyric swaps, mashups and image / video / voice-memo inputs live in **Simple Mode**, which treats typed lyrics as a seed — so tips 61–62 still stand for engineered lyrics.

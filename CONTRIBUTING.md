@@ -223,6 +223,23 @@ When fixing bugs, add a regression test:
 4. Verify it fails before your fix
 5. Verify it passes after your fix
 
+### Suno's Tool Schemas
+
+The plugin never calls Suno itself, so no test reaches Suno's server. To catch a request Suno would refuse, the suite keeps a snapshot of the input schemas of Suno's MCP tools in `tests/fixtures/suno_tool_schemas.json` and checks two things against it:
+
+- every Suno request a handler builds during a test (the `suno_contract` fixture in `tests/conftest.py`);
+- every Suno call written out in a skill or a reference, such as `audio-download(id: <clip_id>, format: "mp3")`.
+
+A failure names the tool and the argument. The snapshot holds names, types, enums and required arguments only, so it says nothing about prices or behaviour.
+
+When Suno changes its server, refresh the snapshot first:
+
+```bash
+python3 -m tests.suno_contract tools.json
+```
+
+`tools.json` is a dump of Suno's live tool definitions: the server's `tools/list` answer, or the `tools` array your client sends to the model (Suno's are the ones named `mcp__suno__…`). Suno's server needs a suno.com sign-in, so the command fetches nothing. It rewrites the snapshot and prints what changed, and `make check` then shows which requests and written calls no longer fit.
+
 ## Development Mode (--plugin-dir)
 
 When developing with `--plugin-dir`, Claude Code sets `CLAUDE_PLUGIN_ROOT` to your local repo, so `run.py` launches the dev `server.py`. However, if the plugin is also **installed** (cached at `~/.claude/plugins/cache/bitwize-music/`), the cached MCP server may run instead of (or alongside) the dev one, since both register the same `bitwize-music-mcp` server ID.

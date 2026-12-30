@@ -12,6 +12,8 @@ allowed-tools:
 
 ## Your Task
 
+In Codex, use [the request as input](../../reference/runtime-compatibility.md#skill-names-and-inputs) for a standalone prose file without requiring a music workspace. For album or track requests, first follow the [direct-entry guide](../../reference/runtime-compatibility.md#direct-entry-in-codex).
+
 **Input**: $ARGUMENTS
 
 Based on the argument provided:

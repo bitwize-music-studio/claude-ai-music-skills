@@ -4,25 +4,21 @@
       "properties": {
         "version": {
           "default": "",
-          "title": "Version",
           "type": "string"
         }
       },
-      "title": "acknowledge_migrationsArguments",
       "type": "object"
     },
     "name": "acknowledge_migrations",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "acknowledge_migrationsOutput",
       "type": "object"
     }
   },
@@ -30,7 +26,6 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "anchor_track": {
@@ -42,38 +37,32 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Anchor Track"
+          "default": null
         },
         "genre": {
           "default": "",
-          "title": "Genre",
           "type": "string"
         },
         "subfolder": {
           "default": "mastered",
-          "title": "Subfolder",
           "type": "string"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "album_coherence_checkArguments",
       "type": "object"
     },
     "name": "album_coherence_check",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "album_coherence_checkOutput",
       "type": "object"
     }
   },
@@ -81,7 +70,6 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "anchor_track": {
@@ -93,8 +81,7 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Anchor Track"
+          "default": null
         },
         "ceiling_db": {
           "anyOf": [
@@ -105,12 +92,10 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Ceiling Db"
+          "default": null
         },
         "check_subfolder": {
           "default": "mastered",
-          "title": "Check Subfolder",
           "type": "string"
         },
         "cut_highmid": {
@@ -122,8 +107,7 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Cut Highmid"
+          "default": null
         },
         "cut_highs": {
           "anyOf": [
@@ -134,21 +118,17 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Cut Highs"
+          "default": null
         },
         "dry_run": {
           "default": false,
-          "title": "Dry Run",
           "type": "boolean"
         },
         "genre": {
-          "title": "Genre",
           "type": "string"
         },
         "source_subfolder": {
           "default": "polished",
-          "title": "Source Subfolder",
           "type": "string"
         },
         "target_lufs": {
@@ -160,29 +140,25 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Target Lufs"
+          "default": null
         }
       },
       "required": [
         "album_slug",
         "genre"
       ],
-      "title": "album_coherence_correctArguments",
       "type": "object"
     },
     "name": "album_coherence_correct",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "album_coherence_correctOutput",
       "type": "object"
     }
   },
@@ -190,33 +166,28 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "subfolder": {
           "default": "",
-          "title": "Subfolder",
           "type": "string"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "analyze_audioArguments",
       "type": "object"
     },
     "name": "analyze_audio",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "analyze_audioOutput",
       "type": "object"
     }
   },
@@ -224,33 +195,28 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "genre": {
           "default": "",
-          "title": "Genre",
           "type": "string"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "analyze_mix_issuesArguments",
       "type": "object"
     },
     "name": "analyze_mix_issues",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "analyze_mix_issuesOutput",
       "type": "object"
     }
   },
@@ -258,28 +224,24 @@
     "inputSchema": {
       "properties": {
         "text": {
-          "title": "Text",
           "type": "string"
         }
       },
       "required": [
         "text"
       ],
-      "title": "analyze_readabilityArguments",
       "type": "object"
     },
     "name": "analyze_readability",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "analyze_readabilityOutput",
       "type": "object"
     }
   },
@@ -287,28 +249,24 @@
     "inputSchema": {
       "properties": {
         "text": {
-          "title": "Text",
           "type": "string"
         }
       },
       "required": [
         "text"
       ],
-      "title": "analyze_rhyme_schemeArguments",
       "type": "object"
     },
     "name": "analyze_rhyme_scheme",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "analyze_rhyme_schemeOutput",
       "type": "object"
     }
   },
@@ -316,33 +274,28 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "open_page": {
           "default": true,
-          "title": "Open Page",
           "type": "boolean"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "build_release_kitArguments",
       "type": "object"
     },
     "name": "build_release_kit",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "build_release_kitOutput",
       "type": "object"
     }
   },
@@ -350,38 +303,32 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "track_slug": {
           "default": "",
-          "title": "Track Slug",
           "type": "string"
         },
         "verbose": {
           "default": false,
-          "title": "Verbose",
           "type": "boolean"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "check_album_lyricsArguments",
       "type": "object"
     },
     "name": "check_album_lyrics",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "check_album_lyricsOutput",
       "type": "object"
     }
   },
@@ -389,43 +336,36 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "max_results": {
           "default": 0,
-          "title": "Max Results",
           "type": "integer"
         },
         "min_tracks": {
           "default": 3,
-          "title": "Min Tracks",
           "type": "integer"
         },
         "summary_only": {
           "default": false,
-          "title": "Summary Only",
           "type": "boolean"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "check_cross_track_repetitionArguments",
       "type": "object"
     },
     "name": "check_cross_track_repetition",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "check_cross_track_repetitionOutput",
       "type": "object"
     }
   },
@@ -433,28 +373,24 @@
     "inputSchema": {
       "properties": {
         "text": {
-          "title": "Text",
           "type": "string"
         }
       },
       "required": [
         "text"
       ],
-      "title": "check_explicit_contentArguments",
       "type": "object"
     },
     "name": "check_explicit_content",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "check_explicit_contentOutput",
       "type": "object"
     }
   },
@@ -462,28 +398,24 @@
     "inputSchema": {
       "properties": {
         "text": {
-          "title": "Text",
           "type": "string"
         }
       },
       "required": [
         "text"
       ],
-      "title": "check_homographsArguments",
       "type": "object"
     },
     "name": "check_homographs",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "check_homographsOutput",
       "type": "object"
     }
   },
@@ -491,11 +423,9 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "track_slug": {
-          "title": "Track Slug",
           "type": "string"
         }
       },
@@ -503,21 +433,18 @@
         "album_slug",
         "track_slug"
       ],
-      "title": "check_pronunciation_enforcementArguments",
       "type": "object"
     },
     "name": "check_pronunciation_enforcement",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "check_pronunciation_enforcementOutput",
       "type": "object"
     }
   },
@@ -525,54 +452,46 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "track_slug": {
           "default": "",
-          "title": "Track Slug",
           "type": "string"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "check_streaming_lyricsArguments",
       "type": "object"
     },
     "name": "check_streaming_lyrics",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "check_streaming_lyricsOutput",
       "type": "object"
     }
   },
   {
     "inputSchema": {
       "properties": {},
-      "title": "check_venv_healthArguments",
       "type": "object"
     },
     "name": "check_venv_health",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "check_venv_healthOutput",
       "type": "object"
     }
   },
@@ -581,46 +500,39 @@
       "properties": {
         "dry_run": {
           "default": true,
-          "title": "Dry Run",
           "type": "boolean"
         }
       },
-      "title": "cleanup_legacy_venvsArguments",
       "type": "object"
     },
     "name": "cleanup_legacy_venvs",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "cleanup_legacy_venvsOutput",
       "type": "object"
     }
   },
   {
     "inputSchema": {
       "properties": {},
-      "title": "close_song_panesArguments",
       "type": "object"
     },
     "name": "close_song_panes",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "close_song_panesOutput",
       "type": "object"
     }
   },
@@ -629,40 +541,34 @@
       "properties": {
         "length_s": {
           "default": 15.0,
-          "title": "Length S",
           "type": "number"
         },
         "paths": {
           "items": {
             "type": "string"
           },
-          "title": "Paths",
           "type": "array"
         },
         "start_s": {
           "default": 0.0,
-          "title": "Start S",
           "type": "number"
         }
       },
       "required": [
         "paths"
       ],
-      "title": "compare_audioArguments",
       "type": "object"
     },
     "name": "compare_audio",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "compare_audioOutput",
       "type": "object"
     }
   },
@@ -670,28 +576,24 @@
     "inputSchema": {
       "properties": {
         "text": {
-          "title": "Text",
           "type": "string"
         }
       },
       "required": [
         "text"
       ],
-      "title": "count_syllablesArguments",
       "type": "object"
     },
     "name": "count_syllables",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "count_syllablesOutput",
       "type": "object"
     }
   },
@@ -699,16 +601,13 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "documentary": {
           "default": false,
-          "title": "Documentary",
           "type": "boolean"
         },
         "genre": {
-          "title": "Genre",
           "type": "string"
         }
       },
@@ -716,21 +615,18 @@
         "album_slug",
         "genre"
       ],
-      "title": "create_album_structureArguments",
       "type": "object"
     },
     "name": "create_album_structure",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "create_album_structureOutput",
       "type": "object"
     }
   },
@@ -739,42 +635,35 @@
       "properties": {
         "concept": {
           "default": "",
-          "title": "Concept",
           "type": "string"
         },
         "genre": {
           "default": "",
-          "title": "Genre",
           "type": "string"
         },
         "idea_type": {
           "default": "",
-          "title": "Idea Type",
           "type": "string"
         },
         "title": {
-          "title": "Title",
           "type": "string"
         }
       },
       "required": [
         "title"
       ],
-      "title": "create_ideaArguments",
       "type": "object"
     },
     "name": "create_idea",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "create_ideaOutput",
       "type": "object"
     }
   },
@@ -782,16 +671,13 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "page_size": {
           "default": "letter",
-          "title": "Page Size",
           "type": "string"
         },
         "title": {
-          "title": "Title",
           "type": "string"
         }
       },
@@ -799,21 +685,18 @@
         "album_slug",
         "title"
       ],
-      "title": "create_songbookArguments",
       "type": "object"
     },
     "name": "create_songbook",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "create_songbookOutput",
       "type": "object"
     }
   },
@@ -821,16 +704,13 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "documentary": {
           "default": false,
-          "title": "Documentary",
           "type": "boolean"
         },
         "title": {
-          "title": "Title",
           "type": "string"
         },
         "track_number": {
@@ -841,8 +721,7 @@
             {
               "type": "integer"
             }
-          ],
-          "title": "Track Number"
+          ]
         }
       },
       "required": [
@@ -850,21 +729,18 @@
         "track_number",
         "title"
       ],
-      "title": "create_trackArguments",
       "type": "object"
     },
     "name": "create_track",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "create_trackOutput",
       "type": "object"
     }
   },
@@ -872,31 +748,25 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "content_type": {
           "default": "promo",
-          "title": "Content Type",
           "type": "string"
         },
         "media_path": {
           "default": "",
-          "title": "Media Path",
           "type": "string"
         },
         "platform": {
           "default": "twitter",
-          "title": "Platform",
           "type": "string"
         },
         "track_number": {
           "default": 0,
-          "title": "Track Number",
           "type": "integer"
         },
         "tweet_text": {
-          "title": "Tweet Text",
           "type": "string"
         }
       },
@@ -904,21 +774,18 @@
         "album_slug",
         "tweet_text"
       ],
-      "title": "db_create_tweetArguments",
       "type": "object"
     },
     "name": "db_create_tweet",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "db_create_tweetOutput",
       "type": "object"
     }
   },
@@ -926,28 +793,24 @@
     "inputSchema": {
       "properties": {
         "tweet_id": {
-          "title": "Tweet Id",
           "type": "integer"
         }
       },
       "required": [
         "tweet_id"
       ],
-      "title": "db_delete_tweetArguments",
       "type": "object"
     },
     "name": "db_delete_tweet",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "db_delete_tweetOutput",
       "type": "object"
     }
   },
@@ -956,25 +819,21 @@
       "properties": {
         "album_slug": {
           "default": "",
-          "title": "Album Slug",
           "type": "string"
         }
       },
-      "title": "db_get_tweet_statsArguments",
       "type": "object"
     },
     "name": "db_get_tweet_stats",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "db_get_tweet_statsOutput",
       "type": "object"
     }
   },
@@ -983,25 +842,21 @@
       "properties": {
         "run_migrations": {
           "default": "true",
-          "title": "Run Migrations",
           "type": "string"
         }
       },
-      "title": "db_initArguments",
       "type": "object"
     },
     "name": "db_init",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "db_initOutput",
       "type": "object"
     }
   },
@@ -1010,50 +865,41 @@
       "properties": {
         "album_slug": {
           "default": "",
-          "title": "Album Slug",
           "type": "string"
         },
         "enabled": {
           "default": "",
-          "title": "Enabled",
           "type": "string"
         },
         "limit": {
           "default": 50,
-          "title": "Limit",
           "type": "integer"
         },
         "offset": {
           "default": 0,
-          "title": "Offset",
           "type": "integer"
         },
         "platform": {
           "default": "",
-          "title": "Platform",
           "type": "string"
         },
         "posted": {
           "default": "",
-          "title": "Posted",
           "type": "string"
         }
       },
-      "title": "db_list_tweetsArguments",
       "type": "object"
     },
     "name": "db_list_tweets",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "db_list_tweetsOutput",
       "type": "object"
     }
   },
@@ -1062,47 +908,39 @@
       "properties": {
         "album_slug": {
           "default": "",
-          "title": "Album Slug",
           "type": "string"
         },
         "limit": {
           "default": 50,
-          "title": "Limit",
           "type": "integer"
         },
         "offset": {
           "default": 0,
-          "title": "Offset",
           "type": "integer"
         },
         "platform": {
           "default": "",
-          "title": "Platform",
           "type": "string"
         },
         "query": {
-          "title": "Query",
           "type": "string"
         }
       },
       "required": [
         "query"
       ],
-      "title": "db_search_tweetsArguments",
       "type": "object"
     },
     "name": "db_search_tweets",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "db_search_tweetsOutput",
       "type": "object"
     }
   },
@@ -1110,28 +948,24 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "db_sync_albumArguments",
       "type": "object"
     },
     "name": "db_sync_album",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "db_sync_albumOutput",
       "type": "object"
     }
   },
@@ -1140,83 +974,69 @@
       "properties": {
         "content_type": {
           "default": "",
-          "title": "Content Type",
           "type": "string"
         },
         "enabled": {
           "default": "",
-          "title": "Enabled",
           "type": "string"
         },
         "media_path": {
           "default": "",
-          "title": "Media Path",
           "type": "string"
         },
         "platform": {
           "default": "",
-          "title": "Platform",
           "type": "string"
         },
         "posted": {
           "default": "",
-          "title": "Posted",
           "type": "string"
         },
         "times_posted": {
           "default": -1,
-          "title": "Times Posted",
           "type": "integer"
         },
         "tweet_id": {
-          "title": "Tweet Id",
           "type": "integer"
         },
         "tweet_text": {
           "default": "",
-          "title": "Tweet Text",
           "type": "string"
         }
       },
       "required": [
         "tweet_id"
       ],
-      "title": "db_update_tweetArguments",
       "type": "object"
     },
     "name": "db_update_tweet",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "db_update_tweetOutput",
       "type": "object"
     }
   },
   {
     "inputSchema": {
       "properties": {},
-      "title": "diagnoseArguments",
       "type": "object"
     },
     "name": "diagnose",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "diagnoseOutput",
       "type": "object"
     }
   },
@@ -1224,23 +1044,19 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "answers": {
           "items": {
             "type": "string"
           },
-          "title": "Answers",
           "type": "array"
         },
         "clip_id": {
-          "title": "Clip Id",
           "type": "string"
         },
         "duration_s": {
           "default": 0.0,
-          "title": "Duration S",
           "type": "number"
         },
         "settings": {
@@ -1253,11 +1069,9 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Settings"
+          "default": null
         },
         "track_slug": {
-          "title": "Track Slug",
           "type": "string"
         }
       },
@@ -1267,21 +1081,18 @@
         "clip_id",
         "answers"
       ],
-      "title": "evaluate_take_checkArguments",
       "type": "object"
     },
     "name": "evaluate_take_check",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "evaluate_take_checkOutput",
       "type": "object"
     }
   },
@@ -1290,37 +1101,31 @@
       "properties": {
         "include_raw_lines": {
           "default": true,
-          "title": "Include Raw Lines",
           "type": "boolean"
         },
         "max_phrases": {
           "default": 0,
-          "title": "Max Phrases",
           "type": "integer"
         },
         "text": {
-          "title": "Text",
           "type": "string"
         }
       },
       "required": [
         "text"
       ],
-      "title": "extract_distinctive_phrasesArguments",
       "type": "object"
     },
     "name": "extract_distinctive_phrases",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "extract_distinctive_phrasesOutput",
       "type": "object"
     }
   },
@@ -1328,33 +1133,28 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "file_name": {
           "default": "SOURCES.md",
-          "title": "File Name",
           "type": "string"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "extract_linksArguments",
       "type": "object"
     },
     "name": "extract_links",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "extract_linksOutput",
       "type": "object"
     }
   },
@@ -1362,15 +1162,12 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "section": {
-          "title": "Section",
           "type": "string"
         },
         "track_slug": {
-          "title": "Track Slug",
           "type": "string"
         }
       },
@@ -1379,21 +1176,18 @@
         "track_slug",
         "section"
       ],
-      "title": "extract_sectionArguments",
       "type": "object"
     },
     "name": "extract_section",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "extract_sectionOutput",
       "type": "object"
     }
   },
@@ -1401,28 +1195,24 @@
     "inputSchema": {
       "properties": {
         "name": {
-          "title": "Name",
           "type": "string"
         }
       },
       "required": [
         "name"
       ],
-      "title": "find_albumArguments",
       "type": "object"
     },
     "name": "find_album",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "find_albumOutput",
       "type": "object"
     }
   },
@@ -1431,42 +1221,35 @@
       "properties": {
         "expected_seconds": {
           "default": 0.0,
-          "title": "Expected Seconds",
           "type": "number"
         },
         "since": {
-          "title": "Since",
           "type": "string"
         },
         "title": {
           "default": "",
-          "title": "Title",
           "type": "string"
         },
         "wait_seconds": {
           "default": 120,
-          "title": "Wait Seconds",
           "type": "integer"
         }
       },
       "required": [
         "since"
       ],
-      "title": "find_studio_downloadArguments",
       "type": "object"
     },
     "name": "find_studio_download",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "find_studio_downloadOutput",
       "type": "object"
     }
   },
@@ -1474,16 +1257,13 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "genre": {
           "default": "",
-          "title": "Genre",
           "type": "string"
         },
         "track_filename": {
-          "title": "Track Filename",
           "type": "string"
         }
       },
@@ -1491,21 +1271,18 @@
         "album_slug",
         "track_filename"
       ],
-      "title": "fix_dynamic_trackArguments",
       "type": "object"
     },
     "name": "fix_dynamic_track",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "fix_dynamic_trackOutput",
       "type": "object"
     }
   },
@@ -1513,15 +1290,12 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "content_type": {
-          "title": "Content Type",
           "type": "string"
         },
         "track_slug": {
-          "title": "Track Slug",
           "type": "string"
         }
       },
@@ -1530,21 +1304,18 @@
         "track_slug",
         "content_type"
       ],
-      "title": "format_for_clipboardArguments",
       "type": "object"
     },
     "name": "format_for_clipboard",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "format_for_clipboardOutput",
       "type": "object"
     }
   },
@@ -1552,38 +1323,32 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "candidates": {
           "default": 0,
-          "title": "Candidates",
           "type": "integer"
         },
         "open_viewer": {
           "default": true,
-          "title": "Open Viewer",
           "type": "boolean"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "generate_album_artArguments",
       "type": "object"
     },
     "name": "generate_album_art",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "generate_album_artOutput",
       "type": "object"
     }
   },
@@ -1591,58 +1356,48 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "clip_duration": {
           "default": 12,
-          "title": "Clip Duration",
           "type": "integer"
         },
         "color_hex": {
           "default": "",
-          "title": "Color Hex",
           "type": "string"
         },
         "crossfade": {
           "default": 0.5,
-          "title": "Crossfade",
           "type": "number"
         },
         "glow": {
           "default": 0.6,
-          "title": "Glow",
           "type": "number"
         },
         "style": {
           "default": "pulse",
-          "title": "Style",
           "type": "string"
         },
         "text_color": {
           "default": "",
-          "title": "Text Color",
           "type": "string"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "generate_album_samplerArguments",
       "type": "object"
     },
     "name": "generate_album_sampler",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "generate_album_samplerOutput",
       "type": "object"
     }
   },
@@ -1650,63 +1405,52 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "color_hex": {
           "default": "",
-          "title": "Color Hex",
           "type": "string"
         },
         "duration": {
           "default": 15,
-          "title": "Duration",
           "type": "integer"
         },
         "glow": {
           "default": 0.6,
-          "title": "Glow",
           "type": "number"
         },
         "start_s": {
           "default": -1.0,
-          "title": "Start S",
           "type": "number"
         },
         "style": {
           "default": "pulse",
-          "title": "Style",
           "type": "string"
         },
         "text_color": {
           "default": "",
-          "title": "Text Color",
           "type": "string"
         },
         "track_filename": {
           "default": "",
-          "title": "Track Filename",
           "type": "string"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "generate_promo_videosArguments",
       "type": "object"
     },
     "name": "generate_promo_videos",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "generate_promo_videosOutput",
       "type": "object"
     }
   },
@@ -1714,28 +1458,24 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "get_album_art_planArguments",
       "type": "object"
     },
     "name": "get_album_art_plan",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "get_album_art_planOutput",
       "type": "object"
     }
   },
@@ -1743,43 +1483,36 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "include_sections": {
           "default": "",
-          "title": "Include Sections",
           "type": "string"
         },
         "summary_only": {
           "default": false,
-          "title": "Summary Only",
           "type": "boolean"
         },
         "track_slugs": {
           "default": "",
-          "title": "Track Slugs",
           "type": "string"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "get_album_fullArguments",
       "type": "object"
     },
     "name": "get_album_full",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "get_album_fullOutput",
       "type": "object"
     }
   },
@@ -1787,28 +1520,24 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "get_album_generation_planArguments",
       "type": "object"
     },
     "name": "get_album_generation_plan",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "get_album_generation_planOutput",
       "type": "object"
     }
   },
@@ -1816,28 +1545,24 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "get_album_progressArguments",
       "type": "object"
     },
     "name": "get_album_progress",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "get_album_progressOutput",
       "type": "object"
     }
   },
@@ -1845,28 +1570,24 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "get_album_workspaceArguments",
       "type": "object"
     },
     "name": "get_album_workspace",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "get_album_workspaceOutput",
       "type": "object"
     }
   },
@@ -1875,25 +1596,21 @@
       "properties": {
         "require_current": {
           "default": false,
-          "title": "Require Current",
           "type": "boolean"
         }
       },
-      "title": "get_configArguments",
       "type": "object"
     },
     "name": "get_config",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "get_configOutput",
       "type": "object"
     }
   },
@@ -1901,31 +1618,25 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "instruction": {
           "default": "",
-          "title": "Instruction",
           "type": "string"
         },
         "take": {
           "default": 0,
-          "title": "Take",
           "type": "integer"
         },
         "take_lyrics": {
           "default": "",
-          "title": "Take Lyrics",
           "type": "string"
         },
         "track_slug": {
-          "title": "Track Slug",
           "type": "string"
         },
         "version": {
           "default": "",
-          "title": "Version",
           "type": "string"
         }
       },
@@ -1933,21 +1644,18 @@
         "album_slug",
         "track_slug"
       ],
-      "title": "get_edit_requestArguments",
       "type": "object"
     },
     "name": "get_edit_request",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "get_edit_requestOutput",
       "type": "object"
     }
   },
@@ -1955,31 +1663,25 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "continue_at": {
           "default": "",
-          "title": "Continue At",
           "type": "string"
         },
         "from_section": {
           "default": "",
-          "title": "From Section",
           "type": "string"
         },
         "take": {
           "default": 0,
-          "title": "Take",
           "type": "integer"
         },
         "take_length_s": {
           "default": 0.0,
-          "title": "Take Length S",
           "type": "number"
         },
         "track_slug": {
-          "title": "Track Slug",
           "type": "string"
         }
       },
@@ -1987,21 +1689,18 @@
         "album_slug",
         "track_slug"
       ],
-      "title": "get_extension_requestArguments",
       "type": "object"
     },
     "name": "get_extension_request",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "get_extension_requestOutput",
       "type": "object"
     }
   },
@@ -2009,16 +1708,13 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "midi_upload_id": {
           "default": "",
-          "title": "Midi Upload Id",
           "type": "string"
         },
         "track_slug": {
-          "title": "Track Slug",
           "type": "string"
         }
       },
@@ -2026,21 +1722,18 @@
         "album_slug",
         "track_slug"
       ],
-      "title": "get_generation_requestArguments",
       "type": "object"
     },
     "name": "get_generation_request",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "get_generation_requestOutput",
       "type": "object"
     }
   },
@@ -2049,25 +1742,21 @@
       "properties": {
         "status_filter": {
           "default": "",
-          "title": "Status Filter",
           "type": "string"
         }
       },
-      "title": "get_ideasArguments",
       "type": "object"
     },
     "name": "get_ideas",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "get_ideasOutput",
       "type": "object"
     }
   },
@@ -2075,11 +1764,9 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "track_slug": {
-          "title": "Track Slug",
           "type": "string"
         }
       },
@@ -2087,21 +1774,18 @@
         "album_slug",
         "track_slug"
       ],
-      "title": "get_listen_planArguments",
       "type": "object"
     },
     "name": "get_listen_plan",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "get_listen_planOutput",
       "type": "object"
     }
   },
@@ -2109,26 +1793,21 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "asset_id": {
           "default": "",
-          "title": "Asset Id",
           "type": "string"
         },
         "duration_s": {
           "default": 0.0,
-          "title": "Duration S",
           "type": "number"
         },
         "shape": {
           "default": "16:9",
-          "title": "Shape",
           "type": "string"
         },
         "track_slug": {
-          "title": "Track Slug",
           "type": "string"
         }
       },
@@ -2136,21 +1815,18 @@
         "album_slug",
         "track_slug"
       ],
-      "title": "get_lyric_video_planArguments",
       "type": "object"
     },
     "name": "get_lyric_video_plan",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "get_lyric_video_planOutput",
       "type": "object"
     }
   },
@@ -2158,33 +1834,28 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "track_slug": {
           "default": "",
-          "title": "Track Slug",
           "type": "string"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "get_lyrics_statsArguments",
       "type": "object"
     },
     "name": "get_lyrics_stats",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "get_lyrics_statsOutput",
       "type": "object"
     }
   },
@@ -2192,16 +1863,13 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "midi_path": {
           "default": "",
-          "title": "Midi Path",
           "type": "string"
         },
         "track_slug": {
-          "title": "Track Slug",
           "type": "string"
         }
       },
@@ -2209,21 +1877,18 @@
         "album_slug",
         "track_slug"
       ],
-      "title": "get_midi_score_planArguments",
       "type": "object"
     },
     "name": "get_midi_score_plan",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "get_midi_score_planOutput",
       "type": "object"
     }
   },
@@ -2231,7 +1896,6 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "characters": {
@@ -2247,12 +1911,14 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Characters"
+          "default": null
+        },
+        "longest_clip_s": {
+          "default": 15,
+          "type": "number"
         },
         "lyrics": {
           "default": false,
-          "title": "Lyrics",
           "type": "boolean"
         },
         "sets": {
@@ -2268,12 +1934,10 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Sets"
+          "default": null
         },
         "shape": {
           "default": "16:9",
-          "title": "Shape",
           "type": "string"
         },
         "shots": {
@@ -2289,8 +1953,7 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Shots"
+          "default": null
         },
         "style": {
           "anyOf": [
@@ -2302,11 +1965,9 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Style"
+          "default": null
         },
         "track_slug": {
-          "title": "Track Slug",
           "type": "string"
         }
       },
@@ -2314,42 +1975,36 @@
         "album_slug",
         "track_slug"
       ],
-      "title": "get_music_video_planArguments",
       "type": "object"
     },
     "name": "get_music_video_plan",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "get_music_video_planOutput",
       "type": "object"
     }
   },
   {
     "inputSchema": {
       "properties": {},
-      "title": "get_pending_migrationsArguments",
       "type": "object"
     },
     "name": "get_pending_migrations",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "get_pending_migrationsOutput",
       "type": "object"
     }
   },
@@ -2358,51 +2013,43 @@
       "properties": {
         "album_slug": {
           "default": "",
-          "title": "Album Slug",
           "type": "string"
         },
         "summary_only": {
           "default": false,
-          "title": "Summary Only",
           "type": "boolean"
         }
       },
-      "title": "get_pending_verificationsArguments",
       "type": "object"
     },
     "name": "get_pending_verifications",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "get_pending_verificationsOutput",
       "type": "object"
     }
   },
   {
     "inputSchema": {
       "properties": {},
-      "title": "get_plugin_versionArguments",
       "type": "object"
     },
     "name": "get_plugin_version",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "get_plugin_versionOutput",
       "type": "object"
     }
   },
@@ -2410,51 +2057,63 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "aspect": {
           "default": "9:16",
-          "title": "Aspect",
           "type": "string"
         },
         "duration_s": {
           "default": 15,
-          "title": "Duration S",
           "type": "integer"
         },
         "first_frame_asset_id": {
           "default": "",
-          "title": "First Frame Asset Id",
           "type": "string"
         },
         "model": {
           "default": "",
-          "title": "Model",
           "type": "string"
+        },
+        "non_turbo": {
+          "default": false,
+          "type": "boolean"
         },
         "prompt": {
           "default": "",
-          "title": "Prompt",
+          "type": "string"
+        },
+        "reference_asset_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "resolution": {
+          "default": "",
           "type": "string"
         },
         "singing": {
           "default": true,
-          "title": "Singing",
           "type": "boolean"
         },
         "song_duration_s": {
           "default": 0.0,
-          "title": "Song Duration S",
           "type": "number"
         },
         "start_s": {
           "default": -1.0,
-          "title": "Start S",
           "type": "number"
         },
         "track_slug": {
-          "title": "Track Slug",
           "type": "string"
         }
       },
@@ -2462,21 +2121,18 @@
         "album_slug",
         "track_slug"
       ],
-      "title": "get_promo_clip_planArguments",
       "type": "object"
     },
     "name": "get_promo_clip_plan",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "get_promo_clip_planOutput",
       "type": "object"
     }
   },
@@ -2484,11 +2140,9 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "platform": {
-          "title": "Platform",
           "type": "string"
         }
       },
@@ -2496,21 +2150,18 @@
         "album_slug",
         "platform"
       ],
-      "title": "get_promo_contentArguments",
       "type": "object"
     },
     "name": "get_promo_content",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "get_promo_contentOutput",
       "type": "object"
     }
   },
@@ -2518,49 +2169,42 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "get_promo_statusArguments",
       "type": "object"
     },
     "name": "get_promo_status",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "get_promo_statusOutput",
       "type": "object"
     }
   },
   {
     "inputSchema": {
       "properties": {},
-      "title": "get_python_commandArguments",
       "type": "object"
     },
     "name": "get_python_command",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "get_python_commandOutput",
       "type": "object"
     }
   },
@@ -2568,54 +2212,46 @@
     "inputSchema": {
       "properties": {
         "name": {
-          "title": "Name",
           "type": "string"
         },
         "section": {
           "default": "",
-          "title": "Section",
           "type": "string"
         }
       },
       "required": [
         "name"
       ],
-      "title": "get_referenceArguments",
       "type": "object"
     },
     "name": "get_reference",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "get_referenceOutput",
       "type": "object"
     }
   },
   {
     "inputSchema": {
       "properties": {},
-      "title": "get_sessionArguments",
       "type": "object"
     },
     "name": "get_session",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "get_sessionOutput",
       "type": "object"
     }
   },
@@ -2623,28 +2259,24 @@
     "inputSchema": {
       "properties": {
         "name": {
-          "title": "Name",
           "type": "string"
         }
       },
       "required": [
         "name"
       ],
-      "title": "get_skillArguments",
       "type": "object"
     },
     "name": "get_skill",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "get_skillOutput",
       "type": "object"
     }
   },
@@ -2652,26 +2284,21 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "description": {
-          "title": "Description",
           "type": "string"
         },
         "fit_track": {
           "default": "",
-          "title": "Fit Track",
           "type": "string"
         },
         "loop": {
           "default": false,
-          "title": "Loop",
           "type": "boolean"
         },
         "title": {
           "default": "",
-          "title": "Title",
           "type": "string"
         }
       },
@@ -2679,21 +2306,18 @@
         "album_slug",
         "description"
       ],
-      "title": "get_sound_requestArguments",
       "type": "object"
     },
     "name": "get_sound_request",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "get_sound_requestOutput",
       "type": "object"
     }
   },
@@ -2701,28 +2325,61 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "get_streaming_urlsArguments",
       "type": "object"
     },
     "name": "get_streaming_urls",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "get_streaming_urlsOutput",
+      "type": "object"
+    }
+  },
+  {
+    "inputSchema": {
+      "properties": {
+        "shots": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "words": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "shots",
+        "words"
+      ],
+      "type": "object"
+    },
+    "name": "get_sung_words",
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
       "type": "object"
     }
   },
@@ -2730,16 +2387,13 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "track_slug": {
-          "title": "Track Slug",
           "type": "string"
         },
         "version": {
           "default": "",
-          "title": "Version",
           "type": "string"
         }
       },
@@ -2747,21 +2401,18 @@
         "album_slug",
         "track_slug"
       ],
-      "title": "get_suno_import_planArguments",
       "type": "object"
     },
     "name": "get_suno_import_plan",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "get_suno_import_planOutput",
       "type": "object"
     }
   },
@@ -2769,11 +2420,9 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "track_slug": {
-          "title": "Track Slug",
           "type": "string"
         }
       },
@@ -2781,21 +2430,18 @@
         "album_slug",
         "track_slug"
       ],
-      "title": "get_suno_midi_planArguments",
       "type": "object"
     },
     "name": "get_suno_midi_plan",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "get_suno_midi_planOutput",
       "type": "object"
     }
   },
@@ -2803,28 +2449,24 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "get_suno_release_planArguments",
       "type": "object"
     },
     "name": "get_suno_release_plan",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "get_suno_release_planOutput",
       "type": "object"
     }
   },
@@ -2832,11 +2474,9 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "track_slug": {
-          "title": "Track Slug",
           "type": "string"
         }
       },
@@ -2844,21 +2484,18 @@
         "album_slug",
         "track_slug"
       ],
-      "title": "get_take_check_planArguments",
       "type": "object"
     },
     "name": "get_take_check_plan",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "get_take_check_planOutput",
       "type": "object"
     }
   },
@@ -2866,11 +2503,9 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "track_slug": {
-          "title": "Track Slug",
           "type": "string"
         }
       },
@@ -2878,21 +2513,18 @@
         "album_slug",
         "track_slug"
       ],
-      "title": "get_trackArguments",
       "type": "object"
     },
     "name": "get_track",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "get_trackOutput",
       "type": "object"
     }
   },
@@ -2905,25 +2537,21 @@
             "claude",
             "codex"
           ],
-          "title": "Runtime",
           "type": "string"
         }
       },
-      "title": "health_checkArguments",
       "type": "object"
     },
     "name": "health_check",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "health_checkOutput",
       "type": "object"
     }
   },
@@ -2931,16 +2559,13 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "replace": {
           "default": false,
-          "title": "Replace",
           "type": "boolean"
         },
         "source_path": {
-          "title": "Source Path",
           "type": "string"
         }
       },
@@ -2948,21 +2573,18 @@
         "album_slug",
         "source_path"
       ],
-      "title": "import_album_artArguments",
       "type": "object"
     },
     "name": "import_album_art",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "import_album_artOutput",
       "type": "object"
     }
   },
@@ -2971,25 +2593,21 @@
       "properties": {
         "status_filter": {
           "default": "",
-          "title": "Status Filter",
           "type": "string"
         }
       },
-      "title": "list_albumsArguments",
       "type": "object"
     },
     "name": "list_albums",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "list_albumsOutput",
       "type": "object"
     }
   },
@@ -2998,30 +2616,25 @@
       "properties": {
         "category": {
           "default": "",
-          "title": "Category",
           "type": "string"
         },
         "model_filter": {
           "default": "",
-          "title": "Model Filter",
           "type": "string"
         }
       },
-      "title": "list_skillsArguments",
       "type": "object"
     },
     "name": "list_skills",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "list_skillsOutput",
       "type": "object"
     }
   },
@@ -3029,33 +2642,28 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "status_filter": {
           "default": "",
-          "title": "Status Filter",
           "type": "string"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "list_track_filesArguments",
       "type": "object"
     },
     "name": "list_track_files",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "list_track_filesOutput",
       "type": "object"
     }
   },
@@ -3063,28 +2671,24 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "list_tracksArguments",
       "type": "object"
     },
     "name": "list_tracks",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "list_tracksOutput",
       "type": "object"
     }
   },
@@ -3092,28 +2696,24 @@
     "inputSchema": {
       "properties": {
         "override_name": {
-          "title": "Override Name",
           "type": "string"
         }
       },
       "required": [
         "override_name"
       ],
-      "title": "load_overrideArguments",
       "type": "object"
     },
     "name": "load_override",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "load_overrideOutput",
       "type": "object"
     }
   },
@@ -3121,7 +2721,6 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "clips": {
@@ -3129,20 +2728,16 @@
             "additionalProperties": true,
             "type": "object"
           },
-          "title": "Clips",
           "type": "array"
         },
         "model": {
-          "title": "Model",
           "type": "string"
         },
         "notes": {
           "default": "",
-          "title": "Notes",
           "type": "string"
         },
         "track_slug": {
-          "title": "Track Slug",
           "type": "string"
         }
       },
@@ -3152,21 +2747,18 @@
         "model",
         "clips"
       ],
-      "title": "log_generationArguments",
       "type": "object"
     },
     "name": "log_generation",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "log_generationOutput",
       "type": "object"
     }
   },
@@ -3174,7 +2766,6 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "ceiling_db": {
@@ -3186,8 +2777,7 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Ceiling Db"
+          "default": null
         },
         "cut_highmid": {
           "anyOf": [
@@ -3198,8 +2788,7 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Cut Highmid"
+          "default": null
         },
         "cut_highs": {
           "anyOf": [
@@ -3210,27 +2799,22 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Cut Highs"
+          "default": null
         },
         "freeze_signature": {
           "default": false,
-          "title": "Freeze Signature",
           "type": "boolean"
         },
         "genre": {
           "default": "",
-          "title": "Genre",
           "type": "string"
         },
         "new_anchor": {
           "default": false,
-          "title": "New Anchor",
           "type": "boolean"
         },
         "source_subfolder": {
           "default": "",
-          "title": "Source Subfolder",
           "type": "string"
         },
         "target_lufs": {
@@ -3242,28 +2826,24 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Target Lufs"
+          "default": null
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "master_albumArguments",
       "type": "object"
     },
     "name": "master_album",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "master_albumOutput",
       "type": "object"
     }
   },
@@ -3271,7 +2851,6 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "ceiling_db": {
@@ -3283,8 +2862,7 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Ceiling Db"
+          "default": null
         },
         "cut_highmid": {
           "anyOf": [
@@ -3295,8 +2873,7 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Cut Highmid"
+          "default": null
         },
         "cut_highs": {
           "anyOf": [
@@ -3307,22 +2884,18 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Cut Highs"
+          "default": null
         },
         "dry_run": {
           "default": false,
-          "title": "Dry Run",
           "type": "boolean"
         },
         "genre": {
           "default": "",
-          "title": "Genre",
           "type": "string"
         },
         "source_subfolder": {
           "default": "",
-          "title": "Source Subfolder",
           "type": "string"
         },
         "target_lufs": {
@@ -3334,28 +2907,24 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Target Lufs"
+          "default": null
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "master_audioArguments",
       "type": "object"
     },
     "name": "master_audio",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "master_audioOutput",
       "type": "object"
     }
   },
@@ -3363,16 +2932,13 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "reference_filename": {
-          "title": "Reference Filename",
           "type": "string"
         },
         "target_filename": {
           "default": "",
-          "title": "Target Filename",
           "type": "string"
         }
       },
@@ -3380,21 +2946,18 @@
         "album_slug",
         "reference_filename"
       ],
-      "title": "master_with_referenceArguments",
       "type": "object"
     },
     "name": "master_with_reference",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "master_with_referenceOutput",
       "type": "object"
     }
   },
@@ -3402,7 +2965,6 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "anchor_track": {
@@ -3414,38 +2976,32 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Anchor Track"
+          "default": null
         },
         "genre": {
           "default": "",
-          "title": "Genre",
           "type": "string"
         },
         "subfolder": {
           "default": "mastered",
-          "title": "Subfolder",
           "type": "string"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "measure_album_signatureArguments",
       "type": "object"
     },
     "name": "measure_album_signature",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "measure_album_signatureOutput",
       "type": "object"
     }
   },
@@ -3454,30 +3010,25 @@
       "properties": {
         "album_slug": {
           "default": "",
-          "title": "Album Slug",
           "type": "string"
         },
         "dry_run": {
           "default": true,
-          "title": "Dry Run",
           "type": "boolean"
         }
       },
-      "title": "migrate_audio_layoutArguments",
       "type": "object"
     },
     "name": "migrate_audio_layout",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "migrate_audio_layoutOutput",
       "type": "object"
     }
   },
@@ -3485,38 +3036,32 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "subfolder": {
           "default": "mastered",
-          "title": "Subfolder",
           "type": "string"
         },
         "write_audio": {
           "default": true,
-          "title": "Write Audio",
           "type": "boolean"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "mono_fold_checkArguments",
       "type": "object"
     },
     "name": "mono_fold_check",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "mono_fold_checkOutput",
       "type": "object"
     }
   },
@@ -3524,25 +3069,20 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "browser": {
           "default": "",
-          "title": "Browser",
           "type": "string"
         },
         "plan": {
-          "title": "Plan",
           "type": "string"
         },
         "track_slug": {
-          "title": "Track Slug",
           "type": "string"
         },
         "version": {
           "default": "",
-          "title": "Version",
           "type": "string"
         }
       },
@@ -3551,21 +3091,18 @@
         "track_slug",
         "plan"
       ],
-      "title": "open_in_studioArguments",
       "type": "object"
     },
     "name": "open_in_studio",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "open_in_studioOutput",
       "type": "object"
     }
   },
@@ -3574,50 +3111,42 @@
       "properties": {
         "album_slug": {
           "default": "",
-          "title": "Album Slug",
           "type": "string"
         },
         "browser": {
           "default": "",
-          "title": "Browser",
           "type": "string"
         },
         "track_slug": {
           "default": "",
-          "title": "Track Slug",
           "type": "string"
         },
         "urls": {
           "items": {
             "type": "string"
           },
-          "title": "Urls",
           "type": "array"
         },
         "where": {
           "default": "browser",
-          "title": "Where",
           "type": "string"
         }
       },
       "required": [
         "urls"
       ],
-      "title": "open_song_pageArguments",
       "type": "object"
     },
     "name": "open_song_page",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "open_song_pageOutput",
       "type": "object"
     }
   },
@@ -3626,26 +3155,25 @@
       "properties": {
         "bpm": {
           "default": 0.0,
-          "title": "Bpm",
           "type": "number"
         },
         "credits_per_second": {
           "default": 0.0,
-          "title": "Credits Per Second",
           "type": "number"
         },
         "duration_s": {
-          "title": "Duration S",
           "type": "number"
         },
         "first_downbeat_s": {
           "default": 0.0,
-          "title": "First Downbeat S",
+          "type": "number"
+        },
+        "longest_clip_s": {
+          "default": 15,
           "type": "number"
         },
         "max_shot_s": {
           "default": 10,
-          "title": "Max Shot S",
           "type": "number"
         },
         "sections": {
@@ -3653,12 +3181,14 @@
             "additionalProperties": true,
             "type": "object"
           },
-          "title": "Sections",
           "type": "array"
+        },
+        "shortest_clip_s": {
+          "default": 5,
+          "type": "number"
         },
         "time_signature": {
           "default": 4,
-          "title": "Time Signature",
           "type": "integer"
         }
       },
@@ -3666,21 +3196,18 @@
         "duration_s",
         "sections"
       ],
-      "title": "plan_music_video_shotsArguments",
       "type": "object"
     },
     "name": "plan_music_video_shots",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "plan_music_video_shotsOutput",
       "type": "object"
     }
   },
@@ -3689,37 +3216,31 @@
       "properties": {
         "length_s": {
           "default": 0.0,
-          "title": "Length S",
           "type": "number"
         },
         "path": {
-          "title": "Path",
           "type": "string"
         },
         "start_s": {
           "default": 0.0,
-          "title": "Start S",
           "type": "number"
         }
       },
       "required": [
         "path"
       ],
-      "title": "play_audioArguments",
       "type": "object"
     },
     "name": "play_audio",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "play_audioOutput",
       "type": "object"
     }
   },
@@ -3727,33 +3248,28 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "genre": {
           "default": "",
-          "title": "Genre",
           "type": "string"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "polish_albumArguments",
       "type": "object"
     },
     "name": "polish_album",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "polish_albumOutput",
       "type": "object"
     }
   },
@@ -3761,7 +3277,6 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "ceiling_db": {
@@ -3773,8 +3288,7 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Ceiling Db"
+          "default": null
         },
         "cut_highmid": {
           "anyOf": [
@@ -3785,8 +3299,7 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Cut Highmid"
+          "default": null
         },
         "cut_highs": {
           "anyOf": [
@@ -3797,12 +3310,10 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Cut Highs"
+          "default": null
         },
         "genre": {
           "default": "",
-          "title": "Genre",
           "type": "string"
         },
         "target_lufs": {
@@ -3814,28 +3325,24 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Target Lufs"
+          "default": null
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "polish_and_master_albumArguments",
       "type": "object"
     },
     "name": "polish_and_master_album",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "polish_and_master_albumOutput",
       "type": "object"
     }
   },
@@ -3843,7 +3350,6 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "analyzer_results": {
@@ -3856,48 +3362,40 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Analyzer Results"
+          "default": null
         },
         "dry_run": {
           "default": false,
-          "title": "Dry Run",
           "type": "boolean"
         },
         "genre": {
           "default": "",
-          "title": "Genre",
           "type": "string"
         },
         "track_filename": {
           "default": "",
-          "title": "Track Filename",
           "type": "string"
         },
         "use_stems": {
           "default": true,
-          "title": "Use Stems",
           "type": "boolean"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "polish_audioArguments",
       "type": "object"
     },
     "name": "polish_audio",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "polish_audioOutput",
       "type": "object"
     }
   },
@@ -3905,33 +3403,28 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "shape": {
           "default": "16:9",
-          "title": "Shape",
           "type": "string"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "prepare_lyric_video_stillArguments",
       "type": "object"
     },
     "name": "prepare_lyric_video_still",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "prepare_lyric_video_stillOutput",
       "type": "object"
     }
   },
@@ -3939,38 +3432,32 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "dry_run": {
           "default": false,
-          "title": "Dry Run",
           "type": "boolean"
         },
         "xml_only": {
           "default": false,
-          "title": "Xml Only",
           "type": "boolean"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "prepare_singlesArguments",
       "type": "object"
     },
     "name": "prepare_singles",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "prepare_singlesOutput",
       "type": "object"
     }
   },
@@ -3979,37 +3466,31 @@
       "properties": {
         "album_slug": {
           "default": "",
-          "title": "Album Slug",
           "type": "string"
         },
         "documentary": {
           "default": false,
-          "title": "Documentary",
           "type": "boolean"
         },
         "idea_title": {
-          "title": "Idea Title",
           "type": "string"
         }
       },
       "required": [
         "idea_title"
       ],
-      "title": "promote_ideaArguments",
       "type": "object"
     },
     "name": "promote_idea",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "promote_ideaOutput",
       "type": "object"
     }
   },
@@ -4017,33 +3498,28 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "keep": {
           "default": 3,
-          "title": "Keep",
           "type": "integer"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "prune_archivalArguments",
       "type": "object"
     },
     "name": "prune_archival",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "prune_archivalOutput",
       "type": "object"
     }
   },
@@ -4052,25 +3528,21 @@
       "properties": {
         "dry_run": {
           "default": true,
-          "title": "Dry Run",
           "type": "boolean"
         }
       },
-      "title": "prune_takes_cacheArguments",
       "type": "object"
     },
     "name": "prune_takes_cache",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "prune_takes_cacheOutput",
       "type": "object"
     }
   },
@@ -4078,38 +3550,32 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "dry_run": {
           "default": false,
-          "title": "Dry Run",
           "type": "boolean"
         },
         "include_source": {
           "default": false,
-          "title": "Include Source",
           "type": "boolean"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "publish_sheet_musicArguments",
       "type": "object"
     },
     "name": "publish_sheet_music",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "publish_sheet_musicOutput",
       "type": "object"
     }
   },
@@ -4117,7 +3583,6 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "ceiling_db": {
@@ -4129,64 +3594,54 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Ceiling Db"
+          "default": null
         },
         "checks": {
           "default": "",
-          "title": "Checks",
           "type": "string"
         },
         "genre": {
           "default": "",
-          "title": "Genre",
           "type": "string"
         },
         "subfolder": {
           "default": "",
-          "title": "Subfolder",
           "type": "string"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "qc_audioArguments",
       "type": "object"
     },
     "name": "qc_audio",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "qc_audioOutput",
       "type": "object"
     }
   },
   {
     "inputSchema": {
       "properties": {},
-      "title": "rebuild_stateArguments",
       "type": "object"
     },
     "name": "rebuild_state",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "rebuild_stateOutput",
       "type": "object"
     }
   },
@@ -4194,16 +3649,13 @@
     "inputSchema": {
       "properties": {
         "new_slug": {
-          "title": "New Slug",
           "type": "string"
         },
         "new_title": {
           "default": "",
-          "title": "New Title",
           "type": "string"
         },
         "old_slug": {
-          "title": "Old Slug",
           "type": "string"
         }
       },
@@ -4211,21 +3663,18 @@
         "old_slug",
         "new_slug"
       ],
-      "title": "rename_albumArguments",
       "type": "object"
     },
     "name": "rename_album",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "rename_albumOutput",
       "type": "object"
     }
   },
@@ -4233,20 +3682,16 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "new_title": {
           "default": "",
-          "title": "New Title",
           "type": "string"
         },
         "new_track_slug": {
-          "title": "New Track Slug",
           "type": "string"
         },
         "old_track_slug": {
-          "title": "Old Track Slug",
           "type": "string"
         }
       },
@@ -4255,21 +3700,18 @@
         "old_track_slug",
         "new_track_slug"
       ],
-      "title": "rename_trackArguments",
       "type": "object"
     },
     "name": "rename_track",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "rename_trackOutput",
       "type": "object"
     }
   },
@@ -4277,38 +3719,32 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "bitrate_kbps": {
           "default": 128,
-          "title": "Bitrate Kbps",
           "type": "integer"
         },
         "subfolder": {
           "default": "mastered",
-          "title": "Subfolder",
           "type": "string"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "render_codec_previewArguments",
       "type": "object"
     },
     "name": "render_codec_preview",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "render_codec_previewOutput",
       "type": "object"
     }
   },
@@ -4316,12 +3752,10 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "dry_run": {
           "default": true,
-          "title": "Dry Run",
           "type": "boolean"
         },
         "subfolders": {
@@ -4331,28 +3765,24 @@
           "items": {
             "type": "string"
           },
-          "title": "Subfolders",
           "type": "array"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "reset_masteringArguments",
       "type": "object"
     },
     "name": "reset_mastering",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "reset_masteringOutput",
       "type": "object"
     }
   },
@@ -4360,16 +3790,13 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "genre": {
           "default": "",
-          "title": "Genre",
           "type": "string"
         },
         "path_type": {
-          "title": "Path Type",
           "type": "string"
         }
       },
@@ -4377,21 +3804,18 @@
         "path_type",
         "album_slug"
       ],
-      "title": "resolve_pathArguments",
       "type": "object"
     },
     "name": "resolve_path",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "resolve_pathOutput",
       "type": "object"
     }
   },
@@ -4399,11 +3823,9 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "track_slug": {
-          "title": "Track Slug",
           "type": "string"
         }
       },
@@ -4411,21 +3833,18 @@
         "album_slug",
         "track_slug"
       ],
-      "title": "resolve_track_fileArguments",
       "type": "object"
     },
     "name": "resolve_track_file",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "resolve_track_fileOutput",
       "type": "object"
     }
   },
@@ -4433,33 +3852,28 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "track_slug": {
           "default": "",
-          "title": "Track Slug",
           "type": "string"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "run_pre_generation_gatesArguments",
       "type": "object"
     },
     "name": "run_pre_generation_gates",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "run_pre_generation_gatesOutput",
       "type": "object"
     }
   },
@@ -4467,19 +3881,16 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "links": {
           "items": {
             "type": "string"
           },
-          "title": "Links",
           "type": "array"
         },
         "open_viewer": {
           "default": true,
-          "title": "Open Viewer",
           "type": "boolean"
         }
       },
@@ -4487,21 +3898,18 @@
         "album_slug",
         "links"
       ],
-      "title": "save_album_art_candidatesArguments",
       "type": "object"
     },
     "name": "save_album_art_candidates",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "save_album_art_candidatesOutput",
       "type": "object"
     }
   },
@@ -4509,30 +3917,24 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "link": {
-          "title": "Link",
           "type": "string"
         },
         "master_audio": {
           "default": true,
-          "title": "Master Audio",
           "type": "boolean"
         },
         "replace": {
           "default": false,
-          "title": "Replace",
           "type": "boolean"
         },
         "shape": {
           "default": "16:9",
-          "title": "Shape",
           "type": "string"
         },
         "track_slug": {
-          "title": "Track Slug",
           "type": "string"
         }
       },
@@ -4541,21 +3943,18 @@
         "track_slug",
         "link"
       ],
-      "title": "save_lyric_videoArguments",
       "type": "object"
     },
     "name": "save_lyric_video",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "save_lyric_videoOutput",
       "type": "object"
     }
   },
@@ -4563,35 +3962,28 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "kind": {
           "default": "video",
-          "title": "Kind",
           "type": "string"
         },
         "link": {
-          "title": "Link",
           "type": "string"
         },
         "master_audio": {
           "default": true,
-          "title": "Master Audio",
           "type": "boolean"
         },
         "replace": {
           "default": false,
-          "title": "Replace",
           "type": "boolean"
         },
         "shape": {
           "default": "16:9",
-          "title": "Shape",
           "type": "string"
         },
         "track_slug": {
-          "title": "Track Slug",
           "type": "string"
         }
       },
@@ -4600,21 +3992,18 @@
         "track_slug",
         "link"
       ],
-      "title": "save_music_videoArguments",
       "type": "object"
     },
     "name": "save_music_video",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "save_music_videoOutput",
       "type": "object"
     }
   },
@@ -4622,34 +4011,27 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "link": {
-          "title": "Link",
           "type": "string"
         },
         "master_audio": {
           "default": true,
-          "title": "Master Audio",
           "type": "boolean"
         },
         "replace": {
           "default": false,
-          "title": "Replace",
           "type": "boolean"
         },
         "song_duration_s": {
           "default": 0.0,
-          "title": "Song Duration S",
           "type": "number"
         },
         "start_s": {
-          "title": "Start S",
           "type": "number"
         },
         "track_slug": {
-          "title": "Track Slug",
           "type": "string"
         }
       },
@@ -4659,21 +4041,18 @@
         "link",
         "start_s"
       ],
-      "title": "save_promo_clipArguments",
       "type": "object"
     },
     "name": "save_promo_clip",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "save_promo_clipOutput",
       "type": "object"
     }
   },
@@ -4681,28 +4060,24 @@
     "inputSchema": {
       "properties": {
         "text": {
-          "title": "Text",
           "type": "string"
         }
       },
       "required": [
         "text"
       ],
-      "title": "scan_artist_namesArguments",
       "type": "object"
     },
     "name": "scan_artist_names",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "scan_artist_namesOutput",
       "type": "object"
     }
   },
@@ -4710,33 +4085,28 @@
     "inputSchema": {
       "properties": {
         "query": {
-          "title": "Query",
           "type": "string"
         },
         "scope": {
           "default": "all",
-          "title": "Scope",
           "type": "string"
         }
       },
       "required": [
         "query"
       ],
-      "title": "searchArguments",
       "type": "object"
     },
     "name": "search",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "searchOutput",
       "type": "object"
     }
   },
@@ -4744,15 +4114,12 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "name": {
-          "title": "Name",
           "type": "string"
         },
         "playlist_id": {
-          "title": "Playlist Id",
           "type": "string"
         }
       },
@@ -4761,21 +4128,18 @@
         "playlist_id",
         "name"
       ],
-      "title": "set_album_playlistArguments",
       "type": "object"
     },
     "name": "set_album_playlist",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "set_album_playlistOutput",
       "type": "object"
     }
   },
@@ -4783,15 +4147,45 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
+          "type": "string"
+        },
+        "asset_id": {
           "type": "string"
         },
         "name": {
-          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "album_slug",
+        "asset_id",
+        "name"
+      ],
+      "type": "object"
+    },
+    "name": "set_album_suno_cover",
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "inputSchema": {
+      "properties": {
+        "album_slug": {
+          "type": "string"
+        },
+        "name": {
           "type": "string"
         },
         "workspace_id": {
-          "title": "Workspace Id",
           "type": "string"
         }
       },
@@ -4800,21 +4194,18 @@
         "workspace_id",
         "name"
       ],
-      "title": "set_album_workspaceArguments",
       "type": "object"
     },
     "name": "set_album_workspace",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "set_album_workspaceOutput",
       "type": "object"
     }
   },
@@ -4822,26 +4213,21 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "saved_from": {
           "default": "",
-          "title": "Saved From",
           "type": "string"
         },
         "track_slug": {
           "default": "",
-          "title": "Track Slug",
           "type": "string"
         },
         "vocal_identity": {
           "default": "",
-          "title": "Vocal Identity",
           "type": "string"
         },
         "voice": {
-          "title": "Voice",
           "type": "string"
         }
       },
@@ -4849,42 +4235,36 @@
         "album_slug",
         "voice"
       ],
-      "title": "set_track_voiceArguments",
       "type": "object"
     },
     "name": "set_track_voice",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "set_track_voiceOutput",
       "type": "object"
     }
   },
   {
     "inputSchema": {
       "properties": {},
-      "title": "stop_audioArguments",
       "type": "object"
     },
     "name": "stop_audio",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "stop_audioOutput",
       "type": "object"
     }
   },
@@ -4892,33 +4272,28 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "dry_run": {
           "default": false,
-          "title": "Dry Run",
           "type": "boolean"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "sync_album_tracklistArguments",
       "type": "object"
     },
     "name": "sync_album_tracklist",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "sync_album_tracklistOutput",
       "type": "object"
     }
   },
@@ -4926,43 +4301,36 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "dry_run": {
           "default": false,
-          "title": "Dry Run",
           "type": "boolean"
         },
         "formats": {
           "default": "pdf,xml,midi",
-          "title": "Formats",
           "type": "string"
         },
         "track_filename": {
           "default": "",
-          "title": "Track Filename",
           "type": "string"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "transcribe_audioArguments",
       "type": "object"
     },
     "name": "transcribe_audio",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "transcribe_audioOutput",
       "type": "object"
     }
   },
@@ -4970,15 +4338,12 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "field": {
-          "title": "Field",
           "type": "string"
         },
         "value": {
-          "title": "Value",
           "type": "string"
         }
       },
@@ -4987,21 +4352,18 @@
         "field",
         "value"
       ],
-      "title": "update_album_fieldArguments",
       "type": "object"
     },
     "name": "update_album_field",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "update_album_fieldOutput",
       "type": "object"
     }
   },
@@ -5009,16 +4371,13 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "force": {
           "default": false,
-          "title": "Force",
           "type": "boolean"
         },
         "status": {
-          "title": "Status",
           "type": "string"
         }
       },
@@ -5026,21 +4385,18 @@
         "album_slug",
         "status"
       ],
-      "title": "update_album_statusArguments",
       "type": "object"
     },
     "name": "update_album_status",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "update_album_statusOutput",
       "type": "object"
     }
   },
@@ -5048,15 +4404,12 @@
     "inputSchema": {
       "properties": {
         "field": {
-          "title": "Field",
           "type": "string"
         },
         "title": {
-          "title": "Title",
           "type": "string"
         },
         "value": {
-          "title": "Value",
           "type": "string"
         }
       },
@@ -5065,21 +4418,18 @@
         "field",
         "value"
       ],
-      "title": "update_ideaArguments",
       "type": "object"
     },
     "name": "update_idea",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "update_ideaOutput",
       "type": "object"
     }
   },
@@ -5088,45 +4438,37 @@
       "properties": {
         "action": {
           "default": "",
-          "title": "Action",
           "type": "string"
         },
         "album": {
           "default": "",
-          "title": "Album",
           "type": "string"
         },
         "clear": {
           "default": false,
-          "title": "Clear",
           "type": "boolean"
         },
         "phase": {
           "default": "",
-          "title": "Phase",
           "type": "string"
         },
         "track": {
           "default": "",
-          "title": "Track",
           "type": "string"
         }
       },
-      "title": "update_sessionArguments",
       "type": "object"
     },
     "name": "update_session",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "update_sessionOutput",
       "type": "object"
     }
   },
@@ -5134,15 +4476,12 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "platform": {
-          "title": "Platform",
           "type": "string"
         },
         "url": {
-          "title": "Url",
           "type": "string"
         }
       },
@@ -5151,21 +4490,18 @@
         "platform",
         "url"
       ],
-      "title": "update_streaming_urlArguments",
       "type": "object"
     },
     "name": "update_streaming_url",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "update_streaming_urlOutput",
       "type": "object"
     }
   },
@@ -5173,24 +4509,19 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "field": {
-          "title": "Field",
           "type": "string"
         },
         "force": {
           "default": false,
-          "title": "Force",
           "type": "boolean"
         },
         "track_slug": {
-          "title": "Track Slug",
           "type": "string"
         },
         "value": {
-          "title": "Value",
           "type": "string"
         }
       },
@@ -5200,21 +4531,18 @@
         "field",
         "value"
       ],
-      "title": "update_track_fieldArguments",
       "type": "object"
     },
     "name": "update_track_field",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "update_track_fieldOutput",
       "type": "object"
     }
   },
@@ -5222,33 +4550,28 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         },
         "checks": {
           "default": "all",
-          "title": "Checks",
           "type": "string"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "validate_album_structureArguments",
       "type": "object"
     },
     "name": "validate_album_structure",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "validate_album_structureOutput",
       "type": "object"
     }
   },
@@ -5256,28 +4579,24 @@
     "inputSchema": {
       "properties": {
         "text": {
-          "title": "Text",
           "type": "string"
         }
       },
       "required": [
         "text"
       ],
-      "title": "validate_section_structureArguments",
       "type": "object"
     },
     "name": "validate_section_structure",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "validate_section_structureOutput",
       "type": "object"
     }
   },
@@ -5285,28 +4604,24 @@
     "inputSchema": {
       "properties": {
         "album_slug": {
-          "title": "Album Slug",
           "type": "string"
         }
       },
       "required": [
         "album_slug"
       ],
-      "title": "verify_streaming_urlsArguments",
       "type": "object"
     },
     "name": "verify_streaming_urls",
     "outputSchema": {
       "properties": {
         "result": {
-          "title": "Result",
           "type": "string"
         }
       },
       "required": [
         "result"
       ],
-      "title": "verify_streaming_urlsOutput",
       "type": "object"
     }
   }

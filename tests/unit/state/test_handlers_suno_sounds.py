@@ -150,3 +150,17 @@ class TestFitToATrack:
 
     def test_unknown_track(self, album):  # noqa: F811
         assert _sound("loop", loop=True, fit_track="99-missing")["found"] is False
+
+
+# ===========================================================================
+# Suno's own schema (#726)
+# ===========================================================================
+
+
+class TestSunosSchema:
+    """The suno_contract fixture (tests/conftest.py) checks every request built here
+    against Suno's input schemas. This is the proof that it sees them."""
+
+    def test_the_request_is_checked_against_sunos_schema(self, album, suno_contract):  # noqa: F811
+        assert _sound("a single soft door knock")["supported"] is True
+        assert suno_contract.checked == ["sounds-create"]

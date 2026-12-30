@@ -360,7 +360,7 @@ Do not change any words. Sing exactly as written.
 Exclusions **shift the odds** against an element — they're probabilistic, not a hard filter, and won't override a prompt that strongly implies the thing you're excluding.
 
 **Two ways to exclude:**
-- **Dedicated Exclude Styles field** (Custom Mode → Advanced Options, **Pro/Premier**) — the reliable path. Put exclusions here, not buried in the main style prompt.
+- **Dedicated Exclude Styles field** (Custom Mode → Advanced Options, **Pro/Premier/Platinum**) — the reliable path. Put exclusions here, not buried in the main style prompt.
 - **v6 ignores prompt-level exclusions.** A launch-week test typed "no drums" and "monotone vocals" into the prompt and both were ignored (The Verge, Sep 2026); use the dedicated **Exclude Styles** field (Advanced Mode → More Options, 1,000 chars) — there is no working inline fallback.
 
 Keep it to **2–4 items** — over-specifying dilutes the effect.
@@ -426,7 +426,7 @@ Suno includes sliders in the generation interface that affect output:
 
 ## Voices, Custom Models & My Taste
 
-**Pro and Premier subscribers** (Voices has a limited free trial). All three carried over to v6.
+**Pro, Premier and Platinum subscribers** (Voices has a limited free trial). All three carried over to v6.
 
 ### Voices (voice cloning)
 
@@ -542,7 +542,7 @@ In practice, stems pulled via **Auto Split** — the mode most people reach for 
 |------|--------------|--------|
 | **Auto Split** | The classic model — splits a song into 12 stem categories at once | 12 stems |
 | **Split from Mix** | Pulls one chosen instrument or voice out of the mix | 2 stems: the target, and everything-else-without-it |
-| **Advanced Split** | Extracts one specific instrument chosen from a list of ~100 (drum kit to didgeridoo) | 1 targeted stem *(Premier; per-extraction credit cost)* |
+| **Advanced Split** | Extracts one specific instrument chosen from a list of ~100 (drum kit to didgeridoo) | 1 targeted stem *(Premier, Platinum; per-extraction credit cost)* |
 
 **Auto Split — the 12 stems:**
 ```
@@ -562,14 +562,14 @@ Percussion, Synth, FX/Other
 
 For an isolated vocal or instrument, **Split from Mix** targeting that part is usually cleaner in one pass than the old carve-and-repeat trick. If a stem still bleeds — a real possibility even with the new pipeline, see § Stem Extraction above — run extraction again on the extracted stem.
 
-> **Tier note:** Advanced Split is Premier-tier with a per-extraction credit cost (exact costs vary — check Suno's current pricing). Auto Split / Split from Mix availability follows your plan.
+> **Tier note:** Advanced Split is Premier- and Platinum-tier with a per-extraction credit cost (exact costs vary — check Suno's current pricing). Auto Split / Split from Mix availability follows your plan.
 
 ---
 
-## Suno Studio (Premier Plan)
+## Suno Studio (Premier and Platinum Plans)
 
 **Released**: September 25, 2025
-**Availability**: Premier plan required
+**Availability**: Premier or Platinum plan required
 
 Suno Studio is a generative audio workstation that combines AI music generation with professional editing tools.
 
@@ -601,7 +601,7 @@ Suno Studio is a generative audio workstation that combines AI music generation 
 
 ### Pitch Transposition
 
-**Access**: Remix → Suno Studio (Premier plan)
+**Access**: Remix → Suno Studio (Premier or Platinum plan)
 
 1. Click generated song on timeline
 2. Locate transpose slider under clip settings
@@ -627,7 +627,7 @@ Suno Studio is a generative audio workstation that combines AI music generation 
 
 ## Ownership, Rights & Downloads (Terms effective September 3, 2026)
 
-- **Pro and Premier**: Suno assigns you its rights in your outputs, but **commercial use requires a permitted download on a paid plan** (Pro 20 / Premier 60 per month; Studio exports uncapped). Suno "makes no representation or warranty … that any copyright will vest in any Output", and rights holders "may also have the right to collect revenue related to distribution of Outputs on third party platforms."
+- **Pro, Premier and Platinum**: Suno assigns you its rights in your outputs, but **commercial use requires a permitted download on a paid plan** (Pro 20 / Premier 60 / Platinum 120 per month; Studio exports uncapped). Suno "makes no representation or warranty … that any copyright will vest in any Output", and rights holders "may also have the right to collect revenue related to distribution of Outputs on third party platforms."
 - **Free**: personal, non-commercial use only; up to 7 lifetime trial downloads.
 - **Remixes** of other people's songs are never commercial.
 - **Watermark and fingerprint**: the watermark is embedded in the audio itself, not just metadata (reported live by users), and outputs are fingerprinted; the Terms forbid removing, altering or circumventing either. Tools advertised as "watermark removers" violate the Terms — none of this plugin's polish or mastering steps touch the watermark.

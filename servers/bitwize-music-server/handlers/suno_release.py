@@ -3,18 +3,21 @@
 The plugin's server never talks to Suno. These tools tell a skill which songs
 belong in the album's playlist (each track's approved take, in track order) and
 record the playlist in the album README, so a later run updates the same
-playlist instead of making another. Creating the playlist, and publishing songs,
-are Suno tool calls the skill makes — and only when the user asks.
+playlist instead of making another. They also record the album art as an image
+on Suno (``suno_cover``), which the skill can set as each keeper's cover.
+Creating the playlist, setting covers and publishing songs are Suno tool calls
+the skill makes — and only when the user asks.
 """
 
 from __future__ import annotations
 
 import logging
+import re
 from pathlib import Path
 from typing import Any
 
 from handlers._shared import _find_album_or_error, _safe_json
-from handlers.generation import keeper_clip, record_album_ref
+from handlers.generation import clear_album_ref, keeper_clip, record_album_ref
 
 logger = logging.getLogger(__name__)
 
@@ -23,6 +26,12 @@ _PLAYLIST_COMMENT = (
     "# Suno playlist of this album's approved takes; /bitwize-music:release-director fills it in"
 )
 _PLAYLIST_BATCH = 100  # playlists-add-clips takes at most 100 songs per call
+_COVER_KEY = "suno_cover"
+_COVER_COMMENT = (
+    "# The album art as an image on Suno; /bitwize-music:album-art-director fills it in"
+)
+# audio-edit's cover_image_id: a Visuals image id.
+_ASSET_ID_RE = re.compile(r"^ast_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 _TEMPLATE_ALBUM_TITLES = frozenset({"", "[Album Title]"})
 
 
@@ -53,6 +62,9 @@ async def get_suno_release_plan(album_slug: str) -> str:
     Returns:
         JSON with found, album_slug, album_title, album_status,
         playlist ({id, name, url} when one is recorded, else null),
+        cover ({id, name, url}: the album art as an image on Suno, the ast_
+        id audio-edit takes as cover_image_id, with its page on suno.com for
+        the user to look at, when one is recorded, else null),
         suggested_name (the album title, or the slug while the title is the
         template's placeholder), keepers ([{track_slug, title, clip_id, url}]
         in track order), clip_ids (the same ids, in order), batches (those ids
@@ -99,6 +111,7 @@ async def get_suno_release_plan(album_slug: str) -> str:
         "album_title": title,
         "album_status": album.get("status", ""),
         "playlist": _album_playlist(album),
+        "cover": _album_cover(album),
         "suggested_name": album_slug if title in _TEMPLATE_ALBUM_TITLES else title,
         "keepers": keepers,
         "clip_ids": clip_ids,
@@ -142,7 +155,66 @@ async def set_album_playlist(album_slug: str, playlist_id: str, name: str) -> st
     })
 
 
+def _cover_url(asset_id: str) -> str:
+    """An image's page on suno.com (the `suno_url` Suno's Visuals tools give it)."""
+    return f"https://suno.com/visual/{asset_id}"
+
+
+def _album_cover(album: dict[str, Any]) -> dict[str, str] | None:
+    """The album art's recorded Suno image, ``{"id", "name", "url"}``, or None."""
+    cover = album.get(_COVER_KEY)
+    if not isinstance(cover, dict) or not cover.get("id"):
+        return None
+    asset_id = str(cover["id"])
+    return {"id": asset_id, "name": str(cover.get("name") or ""), "url": _cover_url(asset_id)}
+
+
+def clear_album_suno_cover(album_slug: str) -> bool:
+    """Forget the Suno image recorded as an album's cover. For when the cover is replaced.
+
+    import_album_art calls it: the recorded image belonged to the cover that was
+    there before, and set as the songs' cover on suno.com it would be the wrong
+    picture. True when there was one to forget.
+    """
+    return clear_album_ref(album_slug, key=_COVER_KEY, comment=_COVER_COMMENT)
+
+
+async def set_album_suno_cover(album_slug: str, asset_id: str, name: str) -> str:
+    """Record the album art as an image on Suno, to use as the songs' cover there.
+
+    Writes the suno_cover block in the album README's frontmatter (keeping its
+    comments) and refreshes the state cache. get_suno_release_plan then reports
+    it as `cover`, and /bitwize-music:release-director can set it as each
+    keeper's cover on suno.com with audio-edit, when the user asks. Nothing is
+    sent to Suno here. Call it after import_album_art, which forgets the image
+    recorded for the cover it replaces.
+
+    Args:
+        album_slug: Album slug
+        asset_id: The image's ast_ id, from image-create, visuals-wait or
+            visuals-library
+        name: What it is, for people reading the README (such as the file
+            it was saved as)
+
+    Returns:
+        JSON with updated, path and cover ({id, name, url}), or an error
+    """
+    recorded, error = record_album_ref(
+        album_slug, asset_id, name,
+        key=_COVER_KEY, comment=_COVER_COMMENT, noun="image", id_re=_ASSET_ID_RE,
+    )
+    if error:
+        return error
+    assert recorded is not None
+    ref = recorded["ref"]
+    return _safe_json({
+        "updated": True, "path": recorded["path"],
+        "cover": {**ref, "url": _cover_url(ref["id"])},
+    })
+
+
 def register(mcp: Any) -> None:
     """Register the Suno release tools with the MCP server."""
     mcp.tool()(get_suno_release_plan)
     mcp.tool()(set_album_playlist)
+    mcp.tool()(set_album_suno_cover)

@@ -133,7 +133,7 @@ Extracted stems: {source_file}
 
 ## Importing From Suno (`--from-suno`)
 
-Pulls a track's approved take from Suno through the Suno MCP server: the WAV, and with `--stems` the 12 stems, with no browser and no Downloads folder. Once the account's download credits run out, a Premier account can take the WAV from Suno Studio in the browser instead (step C2).
+Pulls a track's approved take from Suno through the Suno MCP server: the WAV, and with `--stems` the 12 stems, with no browser and no Downloads folder. Once the account's download credits run out, a Premier or Platinum account can take the WAV from Suno Studio in the browser instead (step C2).
 
 Costs, limits and the tool notes are in `${CLAUDE_PLUGIN_ROOT}/reference/suno/mcp-api-mapping.md`. In short: the first download of a song uses one Suno download credit; every later download of it, in any format, and of its stems, is free. A take that was played in the terminal with `/bitwize-music:listen` has already used its credit.
 
@@ -165,7 +165,7 @@ Keep two values from `account-usage`: the plan (`suno_account.plan.name`) and `d
    | Answer | Do |
    |--------|-----|
    | `status: "ok"` | Free — save it (step 2) |
-   | `status: "requires_credit"` | Say it uses one download credit and how many are left (`credits_remaining` in the answer), and ask. On a Premier plan the answers are **yes** (spend the credit), **studio** (download it in Suno Studio instead: step C2, from its step 3) or **no**. On any other plan, ask only yes or no, and don't mention Studio. On yes, call again with `confirm: true` |
+   | `status: "requires_credit"` | Say it uses one download credit and how many are left (`credits_remaining` in the answer), and ask. On a Premier or Platinum plan the answers are **yes** (spend the credit), **studio** (download it in Suno Studio instead: step C2, from its step 3) or **no**. On any other plan, ask only yes or no, and don't mention Studio. On yes, call again with `confirm: true` |
    | `status: "processing"` | Call `audio-download` again |
    | `rate_limited` | Wait `retry_after_seconds`, then call again |
    | `quota_exhausted` (no download credits left) | Step C2 |
@@ -183,11 +183,11 @@ Keep two values from `account-usage`: the plan (`suno_account.plan.name`) and `d
 
 3. Call `get_suno_import_plan` again and check that `wav.existing` is now the new file.
 
-### C2. Suno Studio instead (Premier)
+### C2. Suno Studio instead (Premier, Platinum)
 
-On a Premier plan the WAV can come from Suno Studio, in a real browser, instead of a download credit: when the user answers **studio** to the credit question in step C, and when no download credits are left. Suno's downloads FAQ says work downloads from Studio "without limitation", and one measured download spent no credit. That is Suno's word and one test, not a guarantee: say so. Spending the credit stays the default answer.
+On a Premier or Platinum plan the WAV can come from Suno Studio, in a real browser, instead of a download credit: when the user answers **studio** to the credit question in step C, and when no download credits are left. Suno's downloads FAQ says work downloads from Studio "without limitation", and one measured download spent no credit. That is Suno's word and one test, not a guarantee: say so. Spending the credit stays the default answer.
 
-1. **Check the plan.** Studio comes with Premier only. If the plan isn't a Premier plan, say that Studio needs Premier, when the downloads reset (`renews_on` from `account-usage`), and that more downloads can be bought on suno.com. Stop.
+1. **Check the plan.** Studio comes with Premier and Platinum only. If the plan is neither, say that Studio needs Premier or Platinum, when the downloads reset (`renews_on` from `account-usage`), and that more downloads can be bought on suno.com. Stop.
 2. **Offer it** when the credits have run out (after **studio** at the credit question, go straight to step 3): "You're out of Suno downloads. I can open the keeper in Suno Studio in your browser, and you download the WAV there. Suno says Studio downloads aren't limited." Stop unless the answer is yes.
 3. Call `audio-retrieve(id: <clip_id>)` and keep `title` and `metadata.duration`. It is free.
 4. Call `open_in_studio(album_slug, track_slug, plan: <the plan name>)`, adding `browser: <app>` when the user gave `--browser <app>` (an app name or a path to one), and `version` as in step A. Pass on its `note`, if any. If `browser` comes back null, give the user `url` to open by hand. A refusal names the reason; report it and stop.
@@ -221,7 +221,7 @@ On a Premier plan the WAV can come from Suno Studio, in a real browser, instead 
 3. Call `audio-stems-retrieve(id: <clip_id>, group_id: <that id>)` about every 20 seconds until `status` is no longer `pending` — usually one to two minutes. `partial` means some stems failed: say which, and carry on with the rest.
 4. The split returns **two takes** of all 12 parts. Use the stems with `take: 1`, and say that take 2 exists. Never mix the two takes — they are separate renderings and do not sum together.
 5. For each take-1 stem, in the order returned, about two seconds apart:
-   - `audio-download(id: <the stem's audio_id>, format: "wav")`. It answers `ok` once the song itself has been downloaded (step C did that). Handle `processing` and `rate_limited` as in step C. If it answers `requires_credit`, ask once — that one credit covers the song and every stem.
+   - `audio-download(id: <the stem's audio_id>, format: "wav")`. It answers `ok` once the song itself has been downloaded (step C did that). Handle `processing` and `rate_limited` as in step C. If it answers `requires_credit` although the song was downloaded in step C, the unlock has not reached the stems yet: Suno says to call again without `confirm` a second later. Do that, twice at most, and spend nothing. Only if it still answers `requires_credit`, ask once: one download credit unlocks the song and every stem, never one a stem.
    - Save the link to `stems.files[<the stem's name>]`, the same way as the WAV. The plan maps Suno's part names (`vocals`, `backing_vocals`, `drums`, ... `fx`) to the file names the mix tools expect.
 6. If the plan has a `workspace`, file the stems in it so they do not pile up in My Songs: `workspaces-update-clips(id: <workspace.id>, add: [every stem's audio_id, both takes])` — 24 ids, under that tool's limit of 50. Check `skipped`. Filing is free.
 7. Call `update_track_field(album_slug, track_slug, "stems", "Yes")`.
@@ -265,9 +265,9 @@ Overwrite? (The original was not moved)
 
 ## MP3 Files
 
-Suno allows downloading in both WAV and MP3 formats (WAV on Pro/Premier, web only). **Always prefer WAV** for mastering quality.
+Suno allows downloading in both WAV and MP3 formats (WAV on Pro, Premier and Platinum, web only). **Always prefer WAV** for mastering quality.
 
-**Downloads are metered since 2026-09-03.** Free accounts get 7 lifetime trial downloads (personal use only — never releasable); Pro 20 a month; Premier 60 a month; the count resets on the billing date and does not roll over. **One song is one download whatever the format, and its stems are included** — download the WAV first, then pull stems later at no extra cost; re-downloading the same song is free. Premier accounts can also download from **Suno Studio**: Suno's downloads FAQ says Studio work downloads "without limitation", and one measured download spent no credit and arrived as a 16-bit, 48 kHz stereo WAV, the same format as a WAV from `audio-download`. Step C2 uses it once the credits run out. Commercial rights attach only to a permitted download made on a paid plan.
+**Downloads are metered since 2026-09-03.** Free accounts get 7 lifetime trial downloads (personal use only — never releasable); Pro 20 a month; Premier 60 a month; Platinum 120 a month; the count resets on the billing date and does not roll over. **One song is one download whatever the format, and its stems are included** — download the WAV first, then pull stems later at no extra cost; re-downloading the same song is free. Premier and Platinum accounts can also download from **Suno Studio**: Suno's downloads FAQ says Studio work downloads "without limitation", and one measured download spent no credit and arrived as a 16-bit, 48 kHz stereo WAV, the same format as a WAV from `audio-download`. Step C2 uses it once the credits run out. Commercial rights attach only to a permitted download made on a paid plan.
 
 **If the user provides an MP3 file:**
 

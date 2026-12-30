@@ -140,6 +140,14 @@ class TestRequest:
         assert "audio_influence" not in result["request"]["controls"]
         assert "controls.audio_influence" not in result["needs_grant"]
 
+    def test_a_custom_model_is_passed_on_for_the_skill_to_resolve(self, song):
+        song(lyrics=LYRICS, log_rows=LOG, settings={"Model": "Custom: my-model"})
+        result = _extend(take=1, continue_at="40", from_section="Verse 2")
+        assert result["supported"] is True
+        assert result["custom_model"] == {"name": "my-model"}
+        assert "model" not in result["request"]
+        assert result["request"]["custom_model_id"] == _gen_mod.CUSTOM_MODEL_ID_UNSET
+
     def test_a_cover_track_extends_like_any_other(self, song):
         """The cover source is where the take came from; it plays no part in carrying it on."""
         _write_with(song, _setup_block(source="Splice sample, uploaded by hand"),
@@ -358,3 +366,18 @@ class TestWhichTake:
 
     def test_unknown_track(self, song):
         assert _extend(track_slug="99-missing", continue_at="40")["found"] is False
+
+
+# ===========================================================================
+# Suno's own schema (#726)
+# ===========================================================================
+
+
+class TestSunosSchema:
+    """The suno_contract fixture (tests/conftest.py) checks every request built here
+    against Suno's input schemas. This is the proof that it sees them."""
+
+    def test_the_request_is_checked_against_sunos_schema(self, song, suno_contract):  # noqa: F811
+        assert _extend(take=2, continue_at="0:46", from_section="Verse 2")["supported"] is True
+        # The extension is built from the track's own generation request, which is checked too.
+        assert suno_contract.checked == ["audio-create", "audio-extensions-create"]

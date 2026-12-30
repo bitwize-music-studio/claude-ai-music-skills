@@ -90,6 +90,7 @@ async def _plan_track(
     return {
         **entry,
         "kind": built["kind"],
+        "custom_model": (built.get("custom_model") or {}).get("name"),
         "max_mode": max_mode,
         "credits": _CREDITS_PER_CALL * (_MAX_MODE_FACTOR if max_mode else 1),
     }
@@ -111,7 +112,8 @@ async def get_album_generation_plan(album_slug: str) -> str:
         JSON with found, album_slug, album_title, tracks ([{track_slug, title,
         status, action: generate|blocked|skip, reason, kind (for a track to
         generate: song, cover or speech — see get_generation_request),
-        max_mode, credits}]),
+        custom_model (the Custom Model's name when the track's Model is
+        "Custom: <name>", else null), max_mode, credits}]),
         generate / blocked / skipped (track slugs), calls (one per track to
         generate), takes (two per call), estimated_credits (10 per call, 20
         with Max Mode — an estimate; the account balance is the truth),

@@ -2,13 +2,13 @@
 
 ``/bitwize-music:import-audio --from-suno`` downloads a keeper's WAV through
 Suno's MCP server, which spends one of the account's download credits. With
-none left, a Premier account can still take the WAV from Suno Studio: the user
+none left, a Premier or Platinum account can still take the WAV from Suno Studio: the user
 selects the song's whole waveform in Studio's editor and clicks Download .WAV.
 These tools open the keeper there, in a real browser, and find the finished
 file in ~/Downloads. Neither calls Suno, and neither moves the file: the skill
 asks the user before importing it.
 
-Studio comes with Premier only (suno.com/pricing). iTerm2's browser can't be
+Studio comes with Premier and Platinum only (suno.com/pricing). iTerm2's browser can't be
 used: Studio hands the WAV over as a blob: URL, which it can't save.
 """
 
@@ -30,9 +30,9 @@ from tools.playback import browser as _browser
 
 logger = logging.getLogger(__name__)
 
-# The plan Studio comes with: Suno's pricing page lists "Access to Suno Studio"
-# under Premier, and "Not included" for Free and Pro.
-STUDIO_PLAN = "premier"
+# The plans Studio comes with: Suno's pricing page lists Studio under Premier
+# and Platinum (Platinum since 2026-12), and not under Free or Pro.
+STUDIO_PLANS = ("premier", "platinum")
 
 # create_new=1 starts a new Studio project on every open. It is the form known
 # to work; whether leaving it out reuses a project hasn't been checked.
@@ -70,7 +70,7 @@ async def open_in_studio(
     """Open a track's keeper in Suno Studio in the browser, to download its WAV there.
 
     The route for /bitwize-music:import-audio --from-suno once the account's
-    download credits run out. Studio comes with the Premier plan only, so pass
+    download credits run out. Studio comes with the Premier and Platinum plans only, so pass
     the plan name account-usage reports (suno_account.plan.name); any other
     plan is refused and nothing opens. The page opens in the browser named by
     `browser`, else config generation.studio_browser, else the system's
@@ -94,11 +94,11 @@ async def open_in_studio(
         wasn't used), hint, next (what the user does in Studio) and wav (where
         the file goes, from get_suno_import_plan); or an error
     """
-    if STUDIO_PLAN not in (plan or "").casefold():
+    if not any(name in (plan or "").casefold() for name in STUDIO_PLANS):
         shown = (plan or "").strip() or "unknown"
         return _safe_json({
             "error": (
-                "Suno Studio comes with the Premier plan only (suno.com/pricing); "
+                "Suno Studio comes with the Premier and Platinum plans only (suno.com/pricing); "
                 f"this account's plan is {shown!r}. Nothing was opened."
             ),
             "plan": plan,

@@ -26,15 +26,23 @@ You help users install and verify plugin dependencies.
 
 ## Step 1: Detect Environment
 
-Run the Bash checks below on macOS, Linux, or WSL. For a fresh native Windows
-install, check `py -3.11 --version` and `py -3.11 -m venv --help` in PowerShell.
+The pinned packages install on Python 3.11 to 3.14. The pinned SciPy and NumPy
+have no ready-made builds for newer versions.
+
+Run the Bash checks below on macOS, Linux, or WSL. A `python3` that is too new
+is fine when another version in the range is listed: Step 3 uses that one. If
+none is, the user installs one first (`brew install python@3.14` on macOS; on
+Debian, Ubuntu or WSL, a `python3.X` package in the range and its `python3.X-venv`).
+
+For a fresh native Windows install, check `py -3.11 --version` and `py -3.11 -m venv --help` in PowerShell.
 Python 3.11 has Windows wheels for the pinned dependencies. If using another
 compatible installed version, select it explicitly in both steps (for example,
 `py -3.12`). Keep a working existing plugin venv.
 
 ```bash
-# Python version
+# Python version, and any others in the supported range
 python3 --version
+for v in 3.14 3.13 3.12 3.11; do command -v "python$v"; done
 
 # Check if externally managed
 python3 -c "import sysconfig; print(sysconfig.get_path('purelib'))" 2>&1 | grep -q "/usr" && echo "EXTERNALLY_MANAGED" || echo "USER_MANAGED"
@@ -68,7 +76,7 @@ VENV_PYTHON=~/.bitwize-music/venv/bin/python3
 
 # Check if venv exists
 if [ -f "$VENV_PYTHON" ]; then
-    echo "✅ Venv exists at ~/.bitwize-music/venv"
+    echo "✅ Venv exists at ~/.bitwize-music/venv ($("$VENV_PYTHON" --version 2>&1))"
 
     # Check each component in the venv
     # 2.x serves MCPServer from mcp.server.mcpserver, 1.x serves FastMCP from
@@ -118,11 +126,29 @@ show the quoted absolute path to the installed `requirements.txt` after `-r`.
 **macOS, Linux, and WSL**
 
 ```bash
-if [ ! -x "$HOME/.bitwize-music/venv/bin/python3" ]; then
-    python3 -m venv "$HOME/.bitwize-music/venv"
+venv="$HOME/.bitwize-music/venv"
+if [ ! -x "$venv/bin/python3" ]; then
+    # The first of these that is Python 3.11 to 3.14
+    for py in python3 python3.14 python3.13 python3.12 python3.11; do
+        "$py" -c 'import sys; sys.exit(not (3, 11) <= sys.version_info[:2] <= (3, 14))' 2>/dev/null &&
+            "$py" -m venv "$venv" && break
+    done
 fi
-"$HOME/.bitwize-music/venv/bin/python3" -m pip install -r "${CLAUDE_PLUGIN_ROOT}/requirements.txt"
-"$HOME/.bitwize-music/venv/bin/python3" -m playwright install chromium
+if [ -x "$venv/bin/python3" ]; then
+    "$venv/bin/python3" -m pip install -r "${CLAUDE_PLUGIN_ROOT}/requirements.txt" &&
+        "$venv/bin/python3" -m playwright install chromium
+else
+    echo "No Python 3.11 to 3.14 found. Install one (macOS: brew install python@3.14), then run this again."
+fi
+```
+
+If pip stops at SciPy or NumPy, check the venv's Python version from Step 2. A
+venv made with a Python outside 3.11 to 3.14 has to be rebuilt: move it aside,
+then run the block above again. Choose an unused backup name if
+`venv.before-rebuild` already exists.
+
+```bash
+mv "$HOME/.bitwize-music/venv" "$HOME/.bitwize-music/venv.before-rebuild"
 ```
 
 **Windows PowerShell**

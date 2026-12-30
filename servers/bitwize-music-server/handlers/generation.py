@@ -115,6 +115,11 @@ _WHY_NOT: dict[str, dict[str, str]] = {
 # A score plays on v6.1-wild, v6-wild or v6.1 only, in simple mode: a description, no
 # lyrics and no style. v6.1-wild is the one Suno picks first for a score.
 _MIDI_MODEL = "v6.1-wild"
+# What a request holds as custom_model_id until the skill replaces it with the id it
+# finds by name. It is no id, so a request sent with it still in place is refused by Suno
+# (a model that isn't the user's is a 404) and nothing is charged. Left out instead, the
+# call would go through on Suno's default model: a paid take on the wrong model.
+CUSTOM_MODEL_ID_UNSET = "<id from custom-models-list>"
 _MIDI_DESCRIPTION = "An instrumental that plays my melody, in this style: "
 _MIDI_UPLOAD_ID_RE = re.compile(r"[\w-]{8,64}")
 # A template cell nobody filled in, such as "[Saved Voice name, or —]".
@@ -457,6 +462,11 @@ async def get_generation_request(
                 audio_influence when a Voice or a cover source gives it meaning
             voice: {name} when the track names a saved Voice — find its id with
                 voices-list and add it to request as voice_id — else null
+            custom_model: {name} when the Model cell reads "Custom: <name>" —
+                request then carries no model, and a custom_model_id that is
+                a placeholder: find the model's id with custom-models-list
+                and put it there. Sent unreplaced, Suno refuses the call and
+                charges nothing — else null
             cover: {source_clip_id, source_url} for a cover, else null
             needs_grant: request keys that need the account's `controls.advanced`
                 feature — drop them when account-usage does not list it. A dotted
@@ -635,6 +645,7 @@ async def get_generation_request(
     # Variety Off unless the track asks for more: omitted, Suno applies the model's own
     # default, which is Normal on v6 and v6-mini and rewrites an engineered Style Box.
     controls: dict[str, float] = {"variety": 0}
+    custom_model: dict[str, str] | None = None
 
     settings = _extract_markdown_section(text, "Generation Settings")
     if settings is None:
@@ -653,12 +664,10 @@ async def get_generation_request(
                 leave_out("Model", model_raw, why["model"])
         elif model in _KNOWN_MODELS:
             request["model"] = model
-        elif model.startswith("custom:"):
-            problems.append(_problem(
-                "custom_model_unsupported", "blocking",
-                f"Model '{model_raw}' is a Custom Model, which the Suno MCP does not offer — "
-                "generate this track on suno.com (use /bitwize-music:clipboard)",
-            ))
+        elif model.startswith("custom:") and model_raw.split(":", 1)[1].strip():
+            # Suno takes custom_model_id in place of model; the skill finds the id by name.
+            custom_model = {"name": model_raw.split(":", 1)[1].strip()}
+            request["custom_model_id"] = CUSTOM_MODEL_ID_UNSET
         elif model in _UNSET:
             problems.append(_problem(
                 "model_unset", "warning", "No model set — Suno's default model is used",
@@ -666,8 +675,8 @@ async def get_generation_request(
         else:
             problems.append(_problem(
                 "model_unrecognized", "blocking",
-                f"Model '{model_raw}' not recognized — use v6.1, v6.1-wild, v6, v6-wild "
-                "or v6-mini",
+                f"Model '{model_raw}' not recognized — use v6.1, v6.1-wild, v6, v6-wild, "
+                "v6-mini or Custom: <name>",
             ))
 
         if (_extract_table_value(settings, "Max Mode") or "").strip().lower() == "on":
@@ -800,6 +809,7 @@ async def get_generation_request(
         "tool": _KIND_TOOL[kind],
         "request": request,
         "voice": voice,
+        "custom_model": custom_model,
         "cover": cover,
         "needs_grant": [
             f"controls.{key}" for key in request.get("controls", {})
@@ -1409,11 +1419,13 @@ def _write_frontmatter_block(
 
 def record_album_ref(
     album_slug: str, ref_id: str, name: str, *, key: str, comment: str, noun: str,
+    id_re: re.Pattern[str] = _WORKSPACE_ID_RE,
 ) -> tuple[dict[str, Any] | None, str | None]:
     """Record a Suno ``{id, name}`` reference in an album README's frontmatter.
 
-    The shared body of set_album_workspace and set_album_playlist: validates the
-    id and name, writes the ``key:`` block (keeping the file's comments), checks
+    The shared body of set_album_workspace, set_album_playlist and
+    set_album_suno_cover: validates the id (a UUID unless *id_re* says
+    otherwise) and name, writes the ``key:`` block (keeping the file's comments), checks
     that the result still parses, and refreshes the album's cache entry.
 
     Returns ``({"path", "ref": {"id", "name"}}, None)`` or ``(None, error_json)``.
@@ -1425,7 +1437,7 @@ def record_album_ref(
 
     ref_id = ref_id.strip().lower()
     name = name.strip()
-    if not _WORKSPACE_ID_RE.match(ref_id):
+    if not id_re.match(ref_id):
         return None, _safe_json({"error": f"Not a Suno {noun} id: '{ref_id}'"})
     if not name:
         return None, _safe_json({"error": f"The {noun} needs a name"})
@@ -1464,6 +1476,43 @@ def record_album_ref(
 
     logger.info("Album %s: Suno %s %s (%s)", album_slug, noun, name, ref_id)
     return {"path": str(readme), "ref": ref}, None
+
+
+def clear_album_ref(album_slug: str, *, key: str, comment: str) -> bool:
+    """Empty a Suno ``{id, name}`` reference in an album README's frontmatter.
+
+    For a reference that no longer holds, such as the Suno image of a cover that
+    was replaced. The block stays, with an empty id and name, which reads as
+    unset (as in templates/album.md). Never raises: True when a reference was
+    cleared, in the README or in the cache, and False when there was none.
+    """
+    _, album, error = _find_album_or_error(album_slug)
+    if error or album is None:
+        return False
+    cleared = bool(album.get(key))
+    readme = Path(album.get("path") or "") / "README.md"
+    on_disk = bool(album.get("path")) and readme.is_file()
+    if on_disk:
+        try:
+            text = readme.read_text(encoding="utf-8")
+            current = parse_frontmatter(text)
+            recorded = current.get(key) if isinstance(current, dict) else None
+            if isinstance(recorded, dict) and str(recorded.get("id") or "").strip():
+                updated = _write_frontmatter_block(text, key, comment, {"id": "", "name": ""})
+                if updated is not None and "_error" not in parse_frontmatter(updated):
+                    atomic_write_text(readme, updated)
+                    cleared = True
+        except (OSError, UnicodeDecodeError) as e:
+            logger.warning("Could not clear %s in %s: %s", key, readme, e)
+    if cleared:
+        try:
+            album[key] = None
+            if on_disk:
+                album["readme_mtime"] = readme.stat().st_mtime
+            write_state(_shared.cache.get_state())
+        except Exception as e:
+            logger.warning("%s cleared for %s but cache update failed: %s", key, album_slug, e)
+    return cleared
 
 
 async def set_album_workspace(album_slug: str, workspace_id: str, name: str) -> str:

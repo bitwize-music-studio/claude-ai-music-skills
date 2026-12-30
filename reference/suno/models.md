@@ -45,7 +45,7 @@ Record the choice in the track file's `### Generation Settings` table; the Gener
 ## v6
 
 - **Suno's positioning**: "our flagship model … reliable, precise and consistently delivers polished music across every genre and style. When you know what you want, v6 helps you get there."
-- **Tier**: Pro, Premier. Picker label "v6 · Pro" ("Powerful. Versatile. Refined. Our best model yet."). Selected by default at launch; still in the picker after v6.1.
+- **Tier**: Pro, Premier, Platinum. Picker label "v6 · Pro" ("Powerful. Versatile. Refined. Our best model yet."). Selected by default at launch; still in the picker after v6.1.
 - **Variety default**: Normal — set **Off** for an engineered Style Box.
 - **Credits**: 10 per generation (two songs); 20 with Max Mode.
 - **Max Mode**: supported; recommended over ~2:00, for covers, Voices and style transfer.
@@ -56,7 +56,7 @@ Record the choice in the track file's `### Generation Settings` table; the Gener
 ## v6-wild
 
 - **Suno's positioning**: "built for exploration … less predictable and more varied, producing unexpected, textured and ambitious results. It gives you new ideas to riff on, build from or bring back into v6 for further refinement." CEO: "maybe a verse, maybe even 5 seconds, V6 Wild makes incredible stuff … it's not going to be perfect for the whole song."
-- **Tier**: Pro, Premier. Picker label "v6-wild · Pro" ("Best for experimental ideas.").
+- **Tier**: Pro, Premier, Platinum. Picker label "v6-wild · Pro" ("Best for experimental ideas.").
 - **Variety default**: **Off** (the only model whose default is Off).
 - **Credits**: 10 per generation; Max Mode supported.
 - **When to use**: superseded by v6.1-wild for first passes; keep it for an album already started on it. Workflow: generate on v6-wild, pick the take with the character you want, **Cover it on v6** to polish. Two Generation Log rows. Reported: one attempt at the Cover step did not clearly preserve wild's character, and nobody has published Cover settings that do — treat the second step as experimental.
@@ -75,7 +75,7 @@ Record the choice in the track file's `### Generation Settings` table; the Gener
 
 ## Custom Models
 
-- **What it is**: a private model fine-tuned on your own catalog. Upload **at least 6** original tracks ("Upload 24+ songs for best results"); **100 credits** to create; 2–5 minutes to build; up to **3 per account**; private, not shareable. Appears in the model picker as `Custom: <name>`.
+- **What it is**: a private model fine-tuned on your own catalog. Upload **at least 6** original tracks ("Upload 24+ songs for best results"); **100 credits** to create; 2–5 minutes to build; up to **3 per account**; private to your account unless you share it: since 2026-10-15 a Premier user can share a Custom Model with collaborators ([release notes](https://suno.com/release-notes), "Collaboration on Suno"; Suno's [Custom Models page](https://suno.com/custom-models) still says they can't be shared), and Suno's MCP server lists the ones shared with you. Appears in the model picker as `Custom: <name>`.
 - **Created before v6?** Upgraded automatically — nothing to rebuild. Suno hasn't said whether Custom Models move to v6.1.
 - **Variety default**: Normal (treated as a v6 model) — set Off.
 - **When to use**: album-wide consistency of voice and aesthetic; also the reported workaround for the rock "southern voice" drift. Can be stacked with a Voice.
@@ -93,7 +93,7 @@ Suno retired every earlier model on **2026-09-09**; nothing you generate today r
 - **Custom Models** were upgraded automatically — nothing to rebuild.
 - **Generation Logs** that name a model other than those above refer to a retired model.
 
-Through Suno's official MCP server the model labels are the lowercase names used here — `v6.1`, `v6.1-wild`, `v6`, `v6-wild`, `v6-mini` — and Custom Models are not offered (see [mcp-api-mapping.md](mcp-api-mapping.md)). `account-usage` lists the labels a plan may send as `allowed_models`; a Premier plan listed all five on 2026-12-14. Upper-case `V6` / `V6_WILD` / `V6_MINI` identifiers come from third-party resellers; they do not exist, so do not write them anywhere.
+Through Suno's official MCP server the model labels are the lowercase names used here — `v6.1`, `v6.1-wild`, `v6`, `v6-wild`, `v6-mini` — and Custom Models are offered since 2026-11-30: `custom-models-list` lists them and `custom_model_id` generates on one in place of `model`. A track whose Model reads `Custom: <name>` is generated on that model by `/bitwize-music:generate` (see [mcp-api-mapping.md](mcp-api-mapping.md)). `account-usage` lists the labels a plan may send as `allowed_models`; a Premier plan listed all five on 2026-12-14. Upper-case `V6` / `V6_WILD` / `V6_MINI` identifiers come from third-party resellers; they do not exist, so do not write them anywhere.
 
 ---
 

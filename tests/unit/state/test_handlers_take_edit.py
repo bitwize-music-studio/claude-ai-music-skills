@@ -36,6 +36,8 @@ from tests.unit.state.test_handlers_take_extend import VERSE_2_ON
 
 from handlers import take_edit as _edit_mod  # noqa: E402
 
+from handlers import generation as _gen_mod  # noqa: E402
+
 pytestmark = pytest.mark.unit
 
 WORKSPACE_ID = "be7f57b5-0cef-4769-ab0e-44b4861bd895"
@@ -132,9 +134,21 @@ class TestInstruction:
         song(lyrics=LYRICS, log_rows=(_row(1, CLIP_A),), settings={"Model": model})
         assert _edit(instruction="drop the synth")["request"]["model"] == model
 
-    def test_unknown_or_custom_model_is_left_to_suno(self, song):
+    def test_an_unknown_model_is_left_to_suno(self, song):
+        song(lyrics=LYRICS, log_rows=(_row(1, CLIP_A),), settings={"Model": "V5"})
+        result = _edit(instruction="drop the synth")
+        assert "model" not in result["request"]
+        assert result["custom_model"] is None
+
+    def test_a_custom_model_goes_with_the_edit_by_name(self, song):
+        """The edit is made on the track's Custom Model; the skill finds its id, as generate does."""
         song(lyrics=LYRICS, log_rows=(_row(1, CLIP_A),), settings={"Model": "Custom: my-model"})
-        assert "model" not in _edit(instruction="drop the synth")["request"]
+        result = _edit(instruction="drop the synth")
+        assert result["custom_model"] == {"name": "my-model"}
+        assert "model" not in result["request"]
+        # A placeholder Suno would refuse, so an edit sent without the lookup is not made on
+        # Suno's default model.
+        assert result["request"]["custom_model_id"] == _gen_mod.CUSTOM_MODEL_ID_UNSET
 
 
 # ===========================================================================
@@ -392,3 +406,17 @@ class TestInstrumentalVersion:
     def test_plain_edits_report_no_version(self, song):
         result = _edit(take=1, instruction="drop the synth")
         assert (result["version"], result["log_notes"]) == ("", "")
+
+
+# ===========================================================================
+# Suno's own schema (#726)
+# ===========================================================================
+
+
+class TestSunosSchema:
+    """The suno_contract fixture (tests/conftest.py) checks every request built here
+    against Suno's input schemas. This is the proof that it sees them."""
+
+    def test_the_request_is_checked_against_sunos_schema(self, song, suno_contract):  # noqa: F811
+        assert _edit(take=2, instruction="drop the synth in the second verse")["supported"] is True
+        assert suno_contract.checked == ["audio-create"]

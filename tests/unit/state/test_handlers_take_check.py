@@ -648,6 +648,21 @@ class TestSettingsReadBack:
             "Weirdness 50; Style Influence 50"
         )
 
+    def test_the_vocal_gender_suno_reports_is_held_to_the_one_asked(self, song):
+        """Suno reports a take's vocal_gender when one was set (2026-12); the track asks Female."""
+        result = _evaluate([_clean()], settings=_made_with(vocal_gender="male"))
+        assert _check(result, "settings")["detail"] == "vocal gender male, female asked"
+        result = _evaluate([_clean()], settings=_made_with(vocal_gender="Female"))
+        assert _check(result, "settings")["detail"] == (
+            "as asked: v6; Variety Off; Max Mode on; vocal gender female; "
+            "excludes electric guitar, synth; Weirdness 50; Style Influence 50"
+        )
+
+    def test_a_vocal_gender_nobody_asked_for_is_not_compared(self, song):
+        _song_with(song, settings={"Vocal Gender": "—"})
+        result = _evaluate([_clean()], settings=_made_with(vocal_gender="male"))
+        assert "vocal gender" not in _check(result, "settings")["detail"]
+
     def test_max_mode_made_without_being_asked_for(self, song):
         _song_with(song, settings={"Vocal Gender": "Female", "Max Mode": "Off"})
         result = _evaluate([_clean()], settings=AS_ASKED)

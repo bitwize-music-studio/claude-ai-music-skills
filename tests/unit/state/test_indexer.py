@@ -1779,6 +1779,32 @@ suno_playlist:
             "id": "dfb303aa-74b1-41f3-9771-48a69bdd43ed", "name": "Playlist Album",
         }
 
+    def test_suno_cover_propagated_from_frontmatter(self, tmp_path):
+        content_root = tmp_path / "content"
+        readme_text = """---
+title: "Cover Album"
+genres: ["folk"]
+suno_cover:
+  id: "ast_3c9e1a52-6d0b-4f7e-9a41-2b8d5c7e0f13"
+  name: "album-art.png"
+---
+
+# Cover Album
+
+## Album Details
+
+| Attribute | Detail |
+|-----------|--------|
+| **Status** | Complete |
+| **Tracks** | 0 |
+"""
+        _make_album_tree(content_root, "testartist", "folk", "cover-album",
+                         readme_text=readme_text)
+        result = scan_albums(content_root, "testartist")
+        assert result["cover-album"]["suno_cover"] == {
+            "id": "ast_3c9e1a52-6d0b-4f7e-9a41-2b8d5c7e0f13", "name": "album-art.png",
+        }
+
     def test_suno_workspace_none_when_not_in_frontmatter(self, tmp_path):
         content_root = tmp_path / "content"
         _make_album_tree(content_root, "testartist", "rock", "plain-album")

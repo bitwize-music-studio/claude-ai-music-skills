@@ -10,7 +10,7 @@ The server is registered as `bitwize-music-mcp` in Claude Code. Future MCP tools
 
 ## Requirements
 
-- Python 3.10+
+- Python 3.11 to 3.14 (the pinned `scipy` and `numpy` have no wheels for newer versions)
 - `mcp[cli]>=1.28.1,<3` — both SDK lines work. mcp 2.x moved `mcp.server.fastmcp`'s `FastMCP` to `mcp.server.mcpserver`'s `MCPServer`; `server.py` imports whichever is present, and the two generate identical tool schemas ([#537](https://github.com/bitwize-music-studio/claude-ai-music-skills/issues/537))
 - `pyyaml>=6.0`
 
@@ -20,7 +20,7 @@ The server is registered as `bitwize-music-mcp` in Claude Code. Future MCP tools
 
 macOS/Linux/WSL:
 ```bash
-# Create shared venv for all plugin tools
+# Create shared venv for all plugin tools (python3.14 if python3 is newer)
 python3 -m venv ~/.bitwize-music/venv
 
 # Install MCP server (required)
@@ -36,7 +36,7 @@ python3 -m venv ~/.bitwize-music/venv
 Windows (native):
 ```bat
 :: Create shared venv for all plugin tools
-py -3 -m venv "%USERPROFILE%\.bitwize-music\venv"
+py -3.11 -m venv "%USERPROFILE%\.bitwize-music\venv"
 
 :: Install MCP server (required)
 "%USERPROFILE%\.bitwize-music\venv\Scripts\python.exe" -m pip install -r requirements.txt
@@ -125,14 +125,15 @@ After installing, **restart Claude Code** to reload the plugin.
 ### Music Video
 | Tool | Description |
 |------|-------------|
-| `get_music_video_plan(album_slug, track_slug, shape?, shots?, style?, lyrics?, characters?, sets?)` | The keeper, the master and where the files go; with the shots, the request for Suno's `sequence-create`. Free |
-| `plan_music_video_shots(duration_s, sections, max_shot_s?, bpm?, time_signature?, first_downbeat_s?, whole_seconds?, credits_per_second?)` | Shots on the song's sections, each short enough for one clip, and the seconds clips would be charged for |
+| `get_music_video_plan(album_slug, track_slug, shape?, shots?, style?, lyrics?, characters?, sets?, longest_clip_s?)` | The keeper, the master and where the files go; with the shots, the request for Suno's `sequence-create`. Free |
+| `plan_music_video_shots(duration_s, sections, max_shot_s?, bpm?, time_signature?, first_downbeat_s?, credits_per_second?, shortest_clip_s?, longest_clip_s?)` | Shots on the song's sections, each short enough for one clip of the chosen model (5–15 s unless its lengths are given), and the seconds clips would be charged for |
+| `get_sung_words(shots, words)` | The words sung in each shot, from Suno's `audio-lyrics-alignment`, and the shots where no one sings (send `lip_sync: false`). Free |
 | `save_music_video(album_slug, track_slug, link, shape?, kind?, master_audio?, replace?)` | Save an export (the link from Suno's `visuals-download`) under `music_videos/`: the animatic, or the finished video with the mastered audio under it. Free |
 
 ### Promo Clip
 | Tool | Description |
 |------|-------------|
-| `get_promo_clip_plan(album_slug, track_slug, prompt?, start_s?, duration_s?, aspect?, model?, first_frame_asset_id?, song_duration_s?, singing?)` | The keeper, the master and where the clip goes; with the prompt and the passage, the request for Suno's `video-create`, which always names its model. Free |
+| `get_promo_clip_plan(album_slug, track_slug, prompt?, start_s?, duration_s?, aspect?, model?, first_frame_asset_id?, song_duration_s?, singing?, non_turbo?, reference_asset_ids?, resolution?)` | The keeper, the master and where the clip goes; with the prompt and the passage, the request for Suno's `video-create`, which always names its model. Free |
 | `save_promo_clip(album_slug, track_slug, link, start_s, song_duration_s?, master_audio?, replace?)` | Save the take the user chose (the link from Suno's `visuals-download`) as `promo_videos/<track>_suno.mp4`, with the master's passage under it. Free |
 
 ### Session & Config

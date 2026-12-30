@@ -8,7 +8,7 @@ against Vocal Gender; excluded elements that are heard; performance problems.
 The report states what was heard. It never ranks takes or picks one.
 
 One check needs no listening: Suno's data for a song carries the settings it was
-made with (model, Variety, Max Mode, exclusions, sliders), and the report holds
+made with (model, Variety, Max Mode, vocal gender, exclusions, sliders), and the report holds
 those against the track file too.
 
 Why the listening agent and not Suno's other analysis tools (measured):
@@ -493,8 +493,9 @@ def _settings_check(
     score; *sent_model* is the model the Generation Log says went out with
     this take; *made_with* is the take's ``metadata`` from Suno.
 
-    Only what Suno reports is compared, and only against something that was
-    asked: a take made as an edit comes back with its model and nothing else,
+    Only what Suno reports is compared (model, Variety, Max Mode, vocal gender,
+    exclusions, sliders), and only against something that was asked: a take
+    made as an edit comes back with its model and nothing else,
     and a slider the track leaves to Suno has nothing to be held against. A
     setting that is null counts as not reported. Nothing to compare means no
     check.
@@ -545,6 +546,16 @@ def _settings_check(
             same.append(f"Max Mode {made_word}")
         else:
             differs.append(f"Max Mode {made_word}, {asked_word} asked")
+
+    # Suno reports a take's vocal gender only when one was set (2026-12); a track
+    # that leaves it to Suno, or sings in a Voice, asks for none.
+    made_gender, asked_gender = made_with.get("vocal_gender"), asked.get("vocal_gender")
+    if isinstance(made_gender, str) and made_gender.strip() and isinstance(asked_gender, str):
+        made_word, asked_word = made_gender.strip().lower(), asked_gender.strip().lower()
+        if made_word == asked_word:
+            same.append(f"vocal gender {made_word}")
+        elif asked_word:
+            differs.append(f"vocal gender {made_word}, {asked_word} asked")
 
     # An empty string means no exclusions went in. A missing key, or null, means
     # Suno does not report them for this take, as with a take made as an edit.
@@ -602,8 +613,8 @@ async def evaluate_take_check(
             in the Generation Log, if any
         settings: The settings Suno says the take was made with: from the
             take's metadata (audio-retrieve or audio-wait), its model,
-            negative_style, max_mode and controls, each as it came and only
-            the ones that are there. Left out, the settings are not checked
+            negative_style, max_mode, vocal_gender and controls, each as it
+            came and only the ones that are there. Left out, the settings are not checked
 
     Returns:
         JSON with found, clip_id, take (its Generation Log row, or null),

@@ -491,7 +491,7 @@ generation:
   # studio_browser [optional]
   # ---------------------------
   # The browser /bitwize-music:import-audio --from-suno opens Suno Studio in
-  # once your download credits run out (Studio comes with Premier). You select
+  # once your download credits run out (Studio comes with Premier and Platinum). You select
   # the song's whole waveform there and click Download .WAV; the skill picks
   # the file up from your Downloads folder.
   #
@@ -760,7 +760,8 @@ artwork:
   # The image model Suno uses (suno only). Suno's price list names image-1
   # (Fast), image-2 (Standard) and image-4 (Max), cheapest first.
   #
-  # Default (if omitted): Suno's own default, image-4 when this was written.
+  # Default (if omitted): Suno's own default: image-1 since 2026-12, image-4
+  # before. Set it to keep the price fixed if Suno changes its default.
   # A value that is not a model id stops the art plan with a message, so a
   # typing mistake cannot fall through to the default model's price.
   #

@@ -16,6 +16,8 @@ requirements:
 
 # Cloud Uploader Skill
 
+In Codex, first follow the [direct-entry guide](../../reference/runtime-compatibility.md#direct-entry-in-codex) from this installed skill's directory.
+
 Upload promo videos and other album content to cloud storage (Cloudflare R2 or AWS S3).
 
 ## Purpose

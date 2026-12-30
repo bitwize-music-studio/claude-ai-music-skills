@@ -18,7 +18,8 @@ nothing against nothing. A clean interpreter always measures the real SDK.
 Output is the ``tools/list`` wire form (``by_alias=True``), so it is identical on
 mcp 1.x (FastMCP) and 2.x (MCPServer) even though the two use different Python
 field names internally — ``inputSchema`` vs ``input_schema``. That equivalence is
-the property the parity test exists to hold (#537).
+the property the parity test exists to hold (#537). One difference is taken out
+first: the titles mcp derived from names until 2.4.0 (``drop_titles``).
 """
 
 from __future__ import annotations
@@ -28,6 +29,7 @@ import json
 import sys
 import tempfile
 from pathlib import Path
+from typing import Any
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 SERVER_DIR = PROJECT_ROOT / "servers" / "bitwize-music-server"
@@ -60,6 +62,37 @@ def _isolate_state_cache(tmp: Path) -> None:
 GOLDEN_FIELDS = ("name", "inputSchema", "outputSchema")
 
 
+# Schema keywords whose value maps names (a parameter, a definition) to schemas.
+_NAMED_SCHEMAS = ("properties", "$defs")
+# Schema keywords that hold data rather than schemas, so they are left as they are.
+_LITERALS = ("default", "enum", "const", "examples")
+
+
+def drop_titles(schema: Any) -> Any:
+    """Return *schema* without its ``title`` keywords, at any depth.
+
+    mcp up to 2.3 derived a title from each name (``album_slug`` → "Album Slug")
+    and 2.4.0 stopped. They tell a client nothing the name doesn't, and the server
+    boots on both sides of that change, so neither the golden nor the parity test
+    looks at them. A parameter that is itself called ``title`` is kept.
+    """
+    if isinstance(schema, list):
+        return [drop_titles(item) for item in schema]
+    if not isinstance(schema, dict):
+        return schema
+    kept: dict[str, Any] = {}
+    for key, value in schema.items():
+        if key == "title":
+            continue
+        if key in _NAMED_SCHEMAS:
+            kept[key] = {name: drop_titles(sub) for name, sub in value.items()}
+        elif key in _LITERALS:
+            kept[key] = value
+        else:
+            kept[key] = drop_titles(value)
+    return kept
+
+
 def golden_projection(tool: dict[str, object]) -> dict[str, object]:
     """Narrow a dumped tool to the fields the golden file locks."""
     return {field: tool.get(field) for field in GOLDEN_FIELDS}
@@ -77,8 +110,8 @@ def collect() -> list[dict[str, object]]:
             {
                 "name": t["name"],
                 "description": t.get("description") or "",
-                "inputSchema": t.get("inputSchema"),
-                "outputSchema": t.get("outputSchema"),
+                "inputSchema": drop_titles(t.get("inputSchema")),
+                "outputSchema": drop_titles(t.get("outputSchema")),
             }
             for t in dumped
         ),
