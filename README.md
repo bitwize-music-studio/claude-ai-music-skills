@@ -206,6 +206,8 @@ config/              Example config and setup docs
 | Suno model catalog | [reference/suno/models.md](reference/suno/models.md) |
 | The story behind bitwize-music | [bitwizemusic.com/behind-the-music](https://www.bitwizemusic.com/behind-the-music/) |
 
+- [ai-audio-provenance-benchmark-2026](https://github.com/VoxErase/ai-audio-provenance-benchmark-2026) — Zero-dependency MIT Python CLI (`--json`, `--acx`) and CC-BY-4.0 120-clip benchmark for agentic pre-release verification of RIFF/ID3/ISO-BMFF C2PA tags, 16 kHz shelves, dead-zero gates, and LUFS.
+
 ---
 
 ## Contributors
