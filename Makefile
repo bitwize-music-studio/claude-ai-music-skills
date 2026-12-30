@@ -25,14 +25,20 @@ help:
 	@echo "  make clean    Remove venv and caches"
 	@echo "  make venv     Create/update venv only"
 
-# The python3 the venv is built from, recorded in a stamp file's name, so a
-# new python3 (a Homebrew upgrade, say) rebuilds the venv as surely as a
-# change to the requirements does.
-PY_VERSION := $(shell python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])')
+# The Python the venv is built from: python3 when it is 3.11 to 3.14, else the
+# newest of those installed. The scipy and numpy pins have no wheels for newer
+# versions, so a Homebrew upgrade of python3 past them would break the build.
+# Keep the range in step with skills/setup/SKILL.md, which does the same.
+BASE_PYTHON := $(shell for py in python3 python3.14 python3.13 python3.12 python3.11; do "$$py" -c 'import sys; sys.exit(not (3, 11) <= sys.version_info[:2] <= (3, 14))' 2>/dev/null && echo "$$py" && break; done)
+
+# Its version, recorded in a stamp file's name, so a new one rebuilds the venv
+# as surely as a change to the requirements does.
+PY_VERSION := $(if $(BASE_PYTHON),$(shell $(BASE_PYTHON) -c 'import sys; print("%d.%d" % sys.version_info[:2])'))
 VENV_STAMP := $(VENV)/.built-with-python$(PY_VERSION)
 
 # Create the venv and install deps. Re-runs when the requirements change or
-# python3 is not the version the venv was built with.
+# $(BASE_PYTHON) is not the version the venv was built with. Without a usable
+# Python it stops before --clear can empty a venv that still works.
 #
 # --clear rebuilds from nothing, and the installs go through $(PYTHON) -m pip
 # so packages land where the tests run. Re-running `python3 -m venv` over a
@@ -40,7 +46,8 @@ VENV_STAMP := $(VENV)/.built-with-python$(PY_VERSION)
 # pointing at the old one: pip then installed the pins for the new interpreter
 # while every test ran on the old one, against packages months out of date.
 $(VENV_STAMP): requirements.txt requirements-test.txt
-	python3 -m venv --clear $(VENV)
+	@test -n "$(BASE_PYTHON)" || { echo "No Python 3.11 to 3.14 found (macOS: brew install python@3.14)"; exit 1; }
+	$(BASE_PYTHON) -m venv --clear $(VENV)
 	$(PYTHON) -m pip install --upgrade pip
 	$(PYTHON) -m pip install -r requirements.txt -r requirements-test.txt
 	touch $(VENV_STAMP)

@@ -4,7 +4,7 @@ Comprehensive testing checklist before marketplace release.
 
 ## Codex discovery and MCP session state
 
-Activate a Python 3.11+ venv with the plugin requirements installed. On
+Activate a Python 3.11 to 3.14 venv with the plugin requirements installed. On
 macOS, Linux, or WSL, use `make venv` and `source .venv/bin/activate`. The
 discovery probe uses `~/.bitwize-music/venv` if it exists, so install the
 requirements there as well.
@@ -94,7 +94,7 @@ should show zero reads of either `codex.md` file.
 ## Prerequisites
 
 - Claude Code installed and working
-- Python 3.11+ installed
+- Python 3.11 to 3.14 installed
 - Git configured
 - A test directory outside the plugin repo (e.g., `~/test-music-plugin/`)
 

@@ -10,7 +10,7 @@ The server is registered as `bitwize-music-mcp` in Claude Code. Future MCP tools
 
 ## Requirements
 
-- Python 3.10+
+- Python 3.11 to 3.14 (the pinned `scipy` and `numpy` have no wheels for newer versions)
 - `mcp[cli]>=1.28.1,<3` — both SDK lines work. mcp 2.x moved `mcp.server.fastmcp`'s `FastMCP` to `mcp.server.mcpserver`'s `MCPServer`; `server.py` imports whichever is present, and the two generate identical tool schemas ([#537](https://github.com/bitwize-music-studio/claude-ai-music-skills/issues/537))
 - `pyyaml>=6.0`
 
@@ -20,7 +20,7 @@ The server is registered as `bitwize-music-mcp` in Claude Code. Future MCP tools
 
 macOS/Linux/WSL:
 ```bash
-# Create shared venv for all plugin tools
+# Create shared venv for all plugin tools (python3.14 if python3 is newer)
 python3 -m venv ~/.bitwize-music/venv
 
 # Install MCP server (required)
@@ -36,7 +36,7 @@ python3 -m venv ~/.bitwize-music/venv
 Windows (native):
 ```bat
 :: Create shared venv for all plugin tools
-py -3 -m venv "%USERPROFILE%\.bitwize-music\venv"
+py -3.11 -m venv "%USERPROFILE%\.bitwize-music\venv"
 
 :: Install MCP server (required)
 "%USERPROFILE%\.bitwize-music\venv\Scripts\python.exe" -m pip install -r requirements.txt

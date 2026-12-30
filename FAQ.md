@@ -45,7 +45,7 @@ scaffolds one for you.
 ### What do I need to run this?
 
 - **Claude Code** on Linux or macOS (Windows works via WSL).
-- **Python 3.11+** for the MCP server and audio tools.
+- **Python 3.11 to 3.14** for the MCP server and audio tools.
 - **A Claude subscription that can take the load.** This project pushes
   Claude Code hard — multi-agent research, sub-agent orchestration across
   model tiers. It works best on the Max subscription; Pro will hit rate
