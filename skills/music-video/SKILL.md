@@ -33,6 +33,8 @@ requirements:
 
 ## Your Task
 
+In Codex, first follow the [direct-entry guide](../../reference/runtime-compatibility.md#direct-entry-in-codex) from this installed skill's directory.
+
 **Input**: $ARGUMENTS
 
 Take one track's approved take to a music video on Suno, a stage at a time: lay the shots out, make their keyframes, export an animatic, turn the shots the user chooses into clips, and save the result.

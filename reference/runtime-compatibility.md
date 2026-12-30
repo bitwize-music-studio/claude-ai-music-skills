@@ -24,8 +24,8 @@ or read config, cache, override or album files in the shell.
 3. Call `load_override("CLAUDE.md")`. Stop on error. If found, apply the
    instructions. Continue with the skill's usual checks and approvals.
 
-Run `$bitwize-music:session-start` for health checks, pending migrations
-and a full workspace report.
+If the user asks for a full workspace report, run `$bitwize-music:session-start`.
+It includes health checks and pending migrations.
 
 ## Skill names and inputs
 

@@ -14,6 +14,12 @@ allowed-tools:
 
 ## Your Task
 
+In Codex, `list` and `create` need a Suno connection but no local music workspace.
+[Resolve the installed plugin root](../../reference/runtime-compatibility.md#resolve-the-installed-plugin-root)
+and check the Suno server in Step 2 before listing Voices or requesting a creation link.
+To set or remove a Voice on a track or album, first follow the
+[direct-entry guide](../../reference/runtime-compatibility.md#direct-entry-in-codex).
+
 **Input**: $ARGUMENTS
 
 Work with the user's saved Suno Voices: list them, put one on a track or an album, take one off, or hand over Suno's link for making a new one.

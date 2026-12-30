@@ -14,6 +14,8 @@ allowed-tools:
 
 ## Your Task
 
+In Codex, first follow the [direct-entry guide](../../reference/runtime-compatibility.md#direct-entry-in-codex) from this installed skill's directory.
+
 **Input**: $ARGUMENTS
 
 Check a track's takes against its track file and report what differs. Suno's listening agent does the listening; you ask, collect and report.
@@ -99,6 +101,8 @@ These are the agent's observations — listen at the flagged spots before decidi
 ## Error Handling
 
 **Suno's server is not connected:**
+
+In Codex, explain that the take check needs Suno's listening agent and use the [Codex connection steps](../../reference/suno/mcp-api-mapping.md#codex). In Claude Code:
 ```
 The take check asks Suno's listening agent, so it needs Suno's MCP server:
   claude mcp add --transport http suno https://api.suno.com/mcp

@@ -16,6 +16,8 @@ allowed-tools:
 
 ## Your Task
 
+In Codex, first follow the [direct-entry guide](../../reference/runtime-compatibility.md#direct-entry-in-codex) from this installed skill's directory.
+
 **Input**: $ARGUMENTS (album name, e.g., `sample-album`)
 
 Validate that an album has all required files in the correct locations, catching path issues and missing content before they become problems.

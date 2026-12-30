@@ -7,6 +7,8 @@ allowed-tools: []
 
 ## bitwize-music Plugin Help
 
+In Codex, first [resolve the installed plugin root](../../reference/runtime-compatibility.md#resolve-the-installed-plugin-root). No music workspace is required.
+
 Display this help information to the user in a clear, organized format.
 
 ---

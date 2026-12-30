@@ -13,6 +13,8 @@ allowed-tools:
 
 ## Your Task
 
+In Codex, first [resolve the installed plugin root](../../reference/runtime-compatibility.md#resolve-the-installed-plugin-root). Use the synthetic workspace below for the album test.
+
 **Input**: $ARGUMENTS
 
 Run automated tests to validate plugin integrity. Execute each test methodically and report results clearly.
