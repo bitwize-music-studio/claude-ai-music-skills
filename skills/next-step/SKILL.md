@@ -47,7 +47,7 @@ You analyze the current state of albums and tracks and recommend the optimal nex
 
 ## Decision Tree
 
-In Codex, check the selected album's `get_album_progress` result before using the status rules below. If `phase` is `Verification`, recommend `$bitwize-music:verify-sources [album]` for human review and stop. A track can still be `Not Started` while its sources are pending.
+Before the status rules below, check `phase` in the album's `get_album_progress` result. If it is `Verification`, recommend `/bitwize-music:verify-sources [album]` and stop: human verification comes before writing and generating, and a track can still be `Not Started` while its sources are pending.
 
 Analyze album and track statuses to determine the optimal next action.
 
@@ -59,7 +59,7 @@ Album Status = "Concept"
 
 Album Status = "Research Complete"
   → Any tracks Sources Pending?
-    YES → "Sources need verification. Review SOURCES.md and verify each source."
+    YES → "Sources need verification. Run /bitwize-music:verify-sources [album]"
     NO  → First "Not Started" track instrumental?
       YES → "Create Style Box for instrumental track [name]. Use /bitwize-music:suno-engineer"
       NO  → "Ready to write! Pick a track and use /bitwize-music:lyric-writer"
@@ -73,7 +73,7 @@ Album has tracks with status "In Progress" (lyrics partially written)
   → "Finish lyrics for track [first in-progress track]. Use /bitwize-music:lyric-writer"
 
 Album has tracks with status "Sources Pending"
-  → "Verify sources for track [name]. Check SOURCES.md, then update sources_verified field."
+  → "Verify sources for track [name]. Run /bitwize-music:verify-sources [album]"
 
 All tracks have lyrics (or Style Box for instrumentals), none generated
   → Has vocal tracks?
