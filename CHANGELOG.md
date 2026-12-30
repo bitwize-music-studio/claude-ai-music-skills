@@ -6,6 +6,8 @@ This project uses [Conventional Commits](https://conventionalcommits.org/) and [
 
 ## [Unreleased]
 
+## [0.109.0] - 2026-12-30
+
 ### Added
 - **Generate on your Suno Custom Models** — a track whose Generation Settings Model reads `Custom: <name>` is now generated through Suno's MCP server on that model instead of being sent to the clipboard. `/bitwize-music:generate`, `/bitwize-music:edit-take` and `/bitwize-music:extend-take` find the model with Suno's `custom-models-list` (your own, then the ones shared with you) by its exact name, check that your plan can use it, and send its id; the album plan names it on each track, and its takes are logged as `Custom: <name>`. A model that isn't found, or an id Suno refuses, stops the call rather than falling back to another model.
 - **Non Turbo for Suno clips** — ask `/bitwize-music:promo-director` or `/bitwize-music:music-video` for Non Turbo (or a cheaper, slower clip) and the request carries `speed: "standard"`: half price on `video-1` and `video-2`, rendered on Suno's spare capacity. `get_promo_clip_plan` takes `non_turbo`.
