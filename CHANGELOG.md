@@ -37,6 +37,7 @@ This project uses [Conventional Commits](https://conventionalcommits.org/) and [
 ### Changed
 - **Album art through Suno follows Suno's new default model unless you set one** — without `artwork.suno_model`, covers are now made on `image-1` (Fast, 1K, 1 Visuals credit a pair) where Suno used `image-4` (Max, 2K, 50 credits) until 2026-12. Set `artwork.suno_model: "image-4"` to keep the Max model. The skill now names the model with the price.
 - **Suno MCP reference brought up to date** — Suno's 14 creation tools now require an idempotency key (a dry run still needs none, measured); Suno's default image and video models are now its cheapest (`image-1`, `video-1`); one download credit unlocks a song with all its stems; the three new video models, Non Turbo and the Custom Models and album tools are recorded in `reference/suno/mcp-api-mapping.md`.
+- **The Security Scan ignores CVE-2026-137940 in Pillow** — no release fixes it yet, 13.0.0 included, and the job blocks only on vulnerabilities with a published fix. An integer division or modulo by -1 in Pillow's `ImageMath` can crash the process; the plugin never uses `ImageMath`. The ignore goes once a fixed Pillow is out.
 
 ## [0.108.0] - 2026-12-14
 
