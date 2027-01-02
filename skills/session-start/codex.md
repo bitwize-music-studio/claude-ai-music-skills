@@ -21,6 +21,13 @@ If both imports fail, stop and recommend `$bitwize-music:setup mcp`. If
 the config is missing, recommend `$bitwize-music:configure` and wait for
 the workspace paths before continuing.
 
+**Before Step 1.5.** When MCP is connected, run steps 1–2 of the
+[direct-entry guide](../../reference/runtime-compatibility.md#direct-entry-in-codex).
+Use `get_config(require_current=True)` with the guide's rebuild and retry
+procedure. Health checks read cached album conflicts and Suno preferences,
+so stop if validation fails and do not use the offline fallback to bypass
+the error. Continue here without restarting session-start.
+
 **Step 1.5.** Call `health_check(runtime="codex")` when MCP is connected.
 For an out-of-date venv, use the fix command for the active shell. In
 PowerShell, prefix the quoted executable with `&`. The skills status
@@ -39,12 +46,9 @@ is registered and reminders are enabled, link to
 Use `generation.suno_mcp_reminder` in the config when the health result
 is unavailable.
 
-**Steps 2–3.** When MCP is connected, follow the
-[direct-entry guide](../../reference/runtime-compatibility.md#direct-entry-in-codex)
-to check the current config and load `CLAUDE.md` before reading other overrides
-or state. If a check fails, stop as the guide says; do not use the offline
-fallback to bypass the error. Reuse the checked config in Step 4. The guide's
-full-report handoff is already in progress here; do not restart session-start.
+**Steps 2–3.** When MCP is connected, finish step 3 of the direct-entry
+guide now. Call `load_override("CLAUDE.md")`, stop on error and apply any
+instructions found. Reuse the checked config in Step 4.
 
 When MCP is unavailable, read the workspace config and use the resolved
 `paths.overrides` directory (default `{content_root}/overrides`) for workflow

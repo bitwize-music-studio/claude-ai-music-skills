@@ -81,11 +81,13 @@ class TestCodexDirectEntry:
 
     def test_session_start_checks_current_workspace_before_loading_state(self, skills_dir):
         guide = (skills_dir / "session-start/codex.md").read_text(encoding="utf-8")
-        config = guide.split("**Steps 2\u20133.**", 1)[1].split("**Steps 4\u20136", 1)[0]
-        assert GUIDE in config
-        assert "before reading other overrides" in config
-        assert "do not use the offline" in config
-        assert "When MCP is unavailable" in config
+        before_health, health, after_health = guide.partition('health_check(runtime="codex")')
+        assert health and GUIDE in before_health
+        assert "get_config(require_current=True)" in before_health
+        assert "do not use the offline" in before_health
+        assert after_health.index("**Step 1.6.") < after_health.index('load_override("CLAUDE.md")')
+        assert "When MCP is unavailable" in after_health
+        assert "read-only report" in after_health
 
     @pytest.mark.parametrize("skill_name", UTILITIES)
     def test_utility_resolves_paths_without_setup(self, skills_dir, skill_name):

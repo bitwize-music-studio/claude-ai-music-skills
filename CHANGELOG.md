@@ -7,7 +7,7 @@ This project uses [Conventional Commits](https://conventionalcommits.org/) and [
 ## [Unreleased]
 
 ### Fixed
-- **Codex workspace changes** — session start and album resume now check that cached settings match the current workspace before loading its instructions or looking up album state. Their read-only offline reports still work when MCP is unavailable.
+- **Codex workspace changes** — session start and album resume now check that cached settings match the current workspace before checking album conflicts, loading workspace instructions or looking up an album. Their read-only offline reports still work when MCP is unavailable.
 
 ## [0.109.0] - 2026-12-30
 

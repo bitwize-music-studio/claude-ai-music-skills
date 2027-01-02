@@ -97,8 +97,8 @@ reviews of pasted lyrics or prose can also be used before workspace setup.
 See the [direct-entry guide](reference/runtime-compatibility.md#direct-entry-in-codex)
 for how skills initialize the workspace.
 
-[#548](https://github.com/bitwize-music-studio/claude-ai-music-skills/issues/548)
-tracks Codex support for the plugin.
+See [#548](https://github.com/bitwize-music-studio/claude-ai-music-skills/issues/548)
+for the history of Codex support.
 
 ---
 

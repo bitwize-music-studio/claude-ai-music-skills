@@ -74,7 +74,7 @@ def make_workspace(home: Path) -> tuple[Path, list[Path]]:
             "documents_root": str(home / "documents"),
             "overrides": str(content / "overrides"),
         },
-        "generation": {"service": "suno"},
+        "generation": {"service": "suno", "suno_mcp_reminder": True},
     }
     # JSON lets the probe write a YAML config with Python's standard library.
     config_file = home / ".bitwize-music" / "config.yaml"
@@ -106,7 +106,7 @@ def make_workspace(home: Path) -> tuple[Path, list[Path]]:
 def check_workflow(probe: SessionProbe, home: Path, *, expected_skill_count: int) -> None:
     rebuilt = probe.call("rebuild_state")
     require(rebuilt["albums"] == 1 and rebuilt["tracks"] == 2, "Wrong fixture state")
-    config = probe.call("get_config")["config"]
+    config = probe.call("get_config", require_current=True)["config"]
     require(config["artist_name"] == ARTIST, "Artist casing was lost")
     require(Path(config["content_root"]) == home / "creative content", "Wrong content root")
     health = probe.call("health_check", runtime="codex")
@@ -114,6 +114,7 @@ def check_workflow(probe: SessionProbe, home: Path, *, expected_skill_count: int
     require(health["skills"]["source_count"] == expected_skill_count, "Wrong source skill count")
     require(health["skills"]["status"] == "not_checked", "Overclaimed host registration")
     require("fix_message" not in health["skills"], "Codex was given a Claude cache repair")
+    require(health["suno"]["reminder"] is True, "Missing initial Suno reminder")
     albums = probe.call("list_albums")["albums"]
     require(len(albums) == 1 and albums[0]["slug"] == ALBUM, "Wrong startup album list")
     require(probe.call("get_ideas")["total"] == 0, "Synthetic workspace has unexpected ideas")
@@ -136,6 +137,33 @@ def check_workflow(probe: SessionProbe, home: Path, *, expected_skill_count: int
     saved = json.loads((home / ".bitwize-music/cache/state.json").read_text(encoding="utf-8"))["session"]
     require(saved["last_album"] == ALBUM and saved["last_phase"] == "Verification",
             "Album and phase were not persisted")
+
+
+def check_workspace_switch(probe: SessionProbe, home: Path) -> None:
+    """Switch workspaces without restarting the installed MCP server."""
+    root = home / "second workspace"
+    overrides = root / "overrides"
+    overrides.mkdir(parents=True)
+    (overrides / "CLAUDE.md").write_text("Second workspace", encoding="utf-8")
+    path = home / ".bitwize-music/config.yaml"
+    config = json.loads(path.read_text(encoding="utf-8"))
+    config["paths"].update(content_root=str(root), overrides=str(overrides))
+    config["generation"]["suno_mcp_reminder"] = False
+    path.write_text(json.dumps(config), encoding="utf-8")
+
+    try:
+        checked = probe.call("get_config", require_current=True)
+    except ProbeError as exc:
+        if "rebuild_state" not in str(exc):
+            raise
+        probe.call("rebuild_state")
+        checked = probe.call("get_config", require_current=True)
+    require(Path(checked["config"]["content_root"]) == root, "Stale workspace config")
+    health = probe.call("health_check", runtime="codex")
+    require(health["suno"]["reminder"] is False, "Stale Suno reminder")
+    override = probe.call("load_override", override_name="CLAUDE.md")
+    require(override.get("content") == "Second workspace", "Wrong workspace instructions")
+    require(probe.call("list_albums")["albums"] == [], "Previous workspace albums leaked")
 
 
 def link_venv(source: Path, target: Path) -> None:
@@ -178,12 +206,13 @@ def main() -> int:
             try:
                 initialize(app)
                 _check_skills(app, cwd=workspace, codex_home=codex_home, expected_names=expected_names)
-                check_workflow(SessionProbe(app, workspace, codex_home=codex_home), home,
-                               expected_skill_count=len(expected_names))
+                probe = SessionProbe(app, workspace, codex_home=codex_home)
+                check_workflow(probe, home, expected_skill_count=len(expected_names))
+                check_workspace_switch(probe, home)
             finally:
                 app.close()
             require(all(p.read_bytes() == data for p, data in originals.items()), "Creative fixtures were modified")
-            print(f"Plugin {version}: Codex config, health, pending source count, verification phase and saved session passed", flush=True)
+            print(f"Plugin {version}: Codex config, health, pending source count, verification phase, saved session and workspace switch passed", flush=True)
         return 0
     except (ProbeError, OSError, ValueError, KeyError, subprocess.TimeoutExpired) as exc:
         print(f"Codex session/resume failed: {exc}", file=sys.stderr)
