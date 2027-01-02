@@ -152,7 +152,7 @@ from tools.state.indexer import (
     STATE_FILE,
     _read_plugin_version,
     build_state,
-    carry_migration_tracking,
+    carry_rebuild_context,
     incremental_update,
     read_config,
     read_state,
@@ -226,11 +226,7 @@ class StateCache:
         # Lock for the read-existing → merge-session → write cycle
         # so concurrent update_session() writes are not overwritten.
         with self._lock:
-            existing = read_state()
-            _indexer.carry_session(state, existing)
-            # Don't let a rebuild silently acknowledge migrations — carry the
-            # prior last_migrated_version forward (issue #320).
-            carry_migration_tracking(state, existing)
+            carry_rebuild_context(state, read_state())
             write_state(state)
             self._state = state
             self._update_mtimes()
@@ -360,12 +356,8 @@ class StateCache:
                 config = read_config()
                 if config is not None:
                     try:
-                        old_state = self._state
                         state = build_state(config, plugin_root=PLUGIN_ROOT)
-                        _indexer.carry_session(state, old_state)
-                        # Preserve migration tracking across the auto-rebuild
-                        # so an upgrade is not silently marked current (#320).
-                        carry_migration_tracking(state, old_state)
+                        carry_rebuild_context(state, self._state)
                         write_state(state)
                         self._state = state
                         self._update_mtimes()
@@ -421,8 +413,7 @@ class StateCache:
             refreshed = incremental_update(state, config)
             if refreshed is None:
                 refreshed = build_state(config, plugin_root=PLUGIN_ROOT)
-                _indexer.carry_session(refreshed, state)
-                carry_migration_tracking(refreshed, state)
+                carry_rebuild_context(refreshed, state)
             write_state(refreshed)
         except Exception:
             logger.warning(

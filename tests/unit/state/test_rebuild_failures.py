@@ -14,6 +14,7 @@ from __future__ import annotations
 import asyncio
 import importlib.util
 import json
+import shutil
 import sys
 import types
 from pathlib import Path
@@ -135,9 +136,7 @@ def test_session_follows_workspace_identity(env, monkeypatch, route, change):
     elif change == "content_root":
         # A matching slug in the new workspace is still a different album.
         root = env.content.parent / "elsewhere"
-        album = root / env.album_dir.relative_to(env.content)
-        album.mkdir(parents=True)
-        (album / "README.md").write_bytes((env.album_dir / "README.md").read_bytes())
+        shutil.copytree(env.content, root)
         config["paths"]["content_root"] = str(root)
     else:
         config["generation"] = {"suno_mcp_reminder": False}

@@ -733,10 +733,11 @@ def _same_workspace(previous: dict[str, Any], current: dict[str, Any]) -> bool:
     )
 
 
-def carry_session(state: dict[str, Any], previous: dict[str, Any] | None) -> None:
-    """Album slugs and pending actions belong to the artist and content root."""
+def carry_rebuild_context(state: dict[str, Any], previous: dict[str, Any] | None) -> None:
+    """Keep the session for this workspace and migration tracking for the install (#320)."""
     if previous and 'session' in previous and _same_workspace(previous, state):
         state['session'] = previous['session']
+    carry_migration_tracking(state, previous)
 
 
 def build_state(config: dict[str, Any],
@@ -1698,12 +1699,7 @@ def cmd_rebuild(args: argparse.Namespace) -> int:
 
     state = build_state(config)
 
-    existing = read_state()
-    carry_session(state, existing)
-    # Carry migration tracking so a rebuild never silently acknowledges
-    # pending migrations (issue #320).
-    carry_migration_tracking(state, existing)
-
+    carry_rebuild_context(state, read_state())
     write_state(state)
 
     album_count = len(state['albums'])
