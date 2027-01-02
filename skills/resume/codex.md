@@ -2,15 +2,13 @@
 
 Read the [runtime guide](../../reference/runtime-compatibility.md) and
 [plugin rules](../../reference/plugin-rules.md) from the installed plugin.
-Read `~/.bitwize-music/config.yaml`. If it's missing, recommend
-`$bitwize-music:configure` and stop. Use the album named in the request.
-Load `CLAUDE.md` only from the resolved `paths.overrides` directory
-(default `{content_root}/overrides`) if it exists.
+Use the album named in the request.
 
 ## When MCP is connected
 
-Use the album lookup and no-argument procedure in [resume](SKILL.md).
-Follow Steps 1–3.
+Follow the [direct-entry guide](../../reference/runtime-compatibility.md#direct-entry-in-codex)
+first. Then follow Steps 1–3 of [resume](SKILL.md), using its no-argument
+procedure if the user omitted the album name.
 Use `get_album_progress(album_slug).phase` as `detected_phase` for
 `update_session(album=album_slug, phase=detected_phase)` and as the phase
 in the report.
@@ -18,6 +16,8 @@ in the report.
 ## When MCP is unavailable
 
 Use this read-only procedure, then go directly to the [report](#report).
+[Read the workspace config](../../reference/runtime-compatibility.md#offline-workspace-config).
+Load `CLAUDE.md` only from the resolved overrides directory if present.
 
 1. Look for the named album under `{content_root}/artists/{artist}/albums/`.
    If the user omitted the name, use `session.last_album` from

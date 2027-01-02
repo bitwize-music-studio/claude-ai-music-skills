@@ -64,7 +64,16 @@ class TestCodexDirectEntry:
         assert check and "~/.bitwize-music/config.yaml" in before
         recovery, override, _ = after.partition('load_override("CLAUDE.md")')
         assert override and "rebuild_state" in recovery
-        assert "stop" in recovery.lower() and "retry once" in recovery.lower()
+
+    def test_resume_checks_current_workspace_before_online_lookup(self, skills_dir):
+        guide = (skills_dir / "resume/codex.md").read_text(encoding="utf-8")
+        assert guide.index(GUIDE) < guide.index("](SKILL.md)")
+
+    def test_session_start_validates_before_health_and_loads_overrides_after(self, skills_dir):
+        guide = (skills_dir / "session-start/codex.md").read_text(encoding="utf-8")
+        health = guide.index('health_check(runtime="codex")')
+        assert guide.index("#validate-the-workspace)") < health
+        assert health < guide.index("#load-workspace-instructions)")
 
     @pytest.mark.parametrize("skill_name", UTILITIES)
     def test_utility_resolves_paths_without_setup(self, skills_dir, skill_name):

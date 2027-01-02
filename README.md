@@ -91,12 +91,14 @@ See the [runtime guide](reference/runtime-compatibility.md) for setup paths
 and MCP checks.
 
 The lyrics starter opens `lyric-writer`. Suno preparation opens `suno-engineer`.
-Both load the installed guides and your workspace instructions even with
-hooks disabled. So do `lyric-reviewer`, `pre-generation-check`, `generate`,
-`new-album`, `researcher`, `import-audio` and `mix-engineer`.
+Even with hooks disabled, album and research skills follow the
+[direct-entry guide](reference/runtime-compatibility.md#direct-entry-in-codex)
+to load your workspace instructions. Without a workspace, you can use help
+and setup, check pasted lyrics for plagiarism or pronunciation issues, and
+review standalone prose.
 
-[#548](https://github.com/bitwize-music-studio/claude-ai-music-skills/issues/548)
-tracks Codex support for the plugin.
+See [#548](https://github.com/bitwize-music-studio/claude-ai-music-skills/issues/548)
+for the history of Codex support.
 
 ---
 

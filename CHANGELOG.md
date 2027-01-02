@@ -6,6 +6,9 @@ This project uses [Conventional Commits](https://conventionalcommits.org/) and [
 
 ## [Unreleased]
 
+### Fixed
+- **Codex workspace changes** — Session start and album resume now validate cached settings before using workspace data. Read-only offline reports remain available when MCP is disconnected.
+
 ## [0.109.0] - 2026-12-30
 
 ### Added
