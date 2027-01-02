@@ -469,14 +469,9 @@ async def get_config(require_current: bool = False) -> str:
         raw = read_config()
         if raw is None:
             return _safe_json({"error": "Cannot read or parse ~/.bitwize-music/config.yaml."})
-        for section, key in (
-            ("artist", "name"), ("paths", "content_root"),
-            ("paths", "audio_root"), ("paths", "documents_root"),
-        ):
-            fields = raw.get(section)
-            value = fields.get(key) if isinstance(fields, dict) else None
-            if not isinstance(value, str) or not value.strip():
-                return _safe_json({"error": f"Set {section}.{key} in ~/.bitwize-music/config.yaml."})
+        error = _shared.workspace_config_error(raw)
+        if error:
+            return _safe_json({"error": error})
         expected = build_config_section(raw)
 
     state = _shared.cache.get_state()

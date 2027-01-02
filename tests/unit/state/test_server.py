@@ -8269,6 +8269,43 @@ class TestHealthCheck:
         monkeypatch.setattr(_health_mod._mcp_registrations, "find_servers",
                             lambda host, project=None, *, include_codex=True: [])
 
+    @pytest.fixture(autouse=True)
+    def workspace_config(self, tmp_path, monkeypatch):
+        path = tmp_path / "config.yaml"
+        raw = {"artist": {"name": "test-artist"},
+               "paths": {key: str(tmp_path / key)
+                         for key in ("content_root", "audio_root", "documents_root")}}
+        path.write_text(json.dumps(raw), encoding="utf-8")
+        monkeypatch.setattr(_health_mod.indexer, "CONFIG_FILE", path)
+        monkeypatch.setitem(SAMPLE_STATE, "config", _health_mod.indexer.build_config_section(raw))
+        return path
+
+    @pytest.mark.parametrize("runtime", ["claude", "codex"])
+    @pytest.mark.parametrize("change", ["broken", "missing", "incomplete", "stale"])
+    def test_unverified_workspace_skips_collisions(self, runtime, change, workspace_config):
+        state = _state_with_collision("previous-album")
+        state["config"]["generation"]["suno_mcp_reminder"] = False
+        if change == "broken":
+            workspace_config.write_text("paths: [", encoding="utf-8")
+        elif change == "missing":
+            workspace_config.unlink()
+        elif change == "incomplete":
+            workspace_config.write_text("{}", encoding="utf-8")
+        else:
+            state["config"]["artist_name"] = "previous artist"
+
+        with patch.object(_shared_mod, "cache", MockStateCache(state)), \
+             patch.object(_health_mod, "check_venv_health", return_value='{"status":"ok"}'), \
+             patch.object(_health_mod, "_check_skill_registration", return_value={"status": "ok"}):
+            result = json.loads(_run(_health_mod.health_check(runtime=runtime)))
+
+        assert result["status"] == "warn"
+        assert result["venv"]["status"] == result["skills"]["status"] == "ok"
+        assert result["collisions"]["status"] == "not_checked"
+        assert "previous-album" not in json.dumps(result)
+        assert result["suno"]["status"] == ("missing" if runtime == "claude" else "not_checked")
+        assert result["suno"]["reminder"] is (True if change == "stale" else None)
+
     @pytest.mark.parametrize("venv_status,collisions,expected", [
         ("ok", [], "ok"),
         ("stale", [], "warn"),
@@ -8313,14 +8350,21 @@ class TestHealthCheck:
         assert result["status"] == "fail"
         assert result["skills"]["source_count"] == 0
 
-    def test_codex_suno_check_uses_the_active_profile(self, monkeypatch):
+    @pytest.fixture
+    def reminders_off(self, workspace_config):
+        raw = _health_mod.indexer.read_config()
+        raw["generation"] = {"suno_mcp_reminder": False}
+        workspace_config.write_text(json.dumps(raw), encoding="utf-8")
+        state = _fresh_state()
+        state["config"] = _health_mod.indexer.build_config_section(raw)
+        return MockStateCache(state)
+
+    def test_codex_suno_check_uses_the_active_profile(self, monkeypatch, reminders_off):
         # A registration in Claude's user settings says nothing about this Codex profile.
         monkeypatch.setattr(_health_mod._mcp_registrations, "find_servers", lambda host: [
             {"name": "claude-only", "scope": "user", "url": _health_mod.SUNO_MCP_URL},
         ])
-        state = _fresh_state()
-        state["config"]["generation"] = {"suno_mcp_reminder": False}
-        with patch.object(_shared_mod, "cache", MockStateCache(state)):
+        with patch.object(_shared_mod, "cache", reminders_off):
             result = json.loads(_run(_health_mod.health_check(runtime="codex")))
 
         assert result["suno"]["status"] == "not_checked"
@@ -8515,18 +8559,15 @@ class TestHealthCheck:
         assert "(user)" in check["detail"]
         assert "fix" not in check
 
-    def test_suno_reminder_follows_the_config(self, tmp_path):
+    def test_suno_reminder_follows_the_config(self, tmp_path, reminders_off):
         """generation.suno_mcp_reminder: false turns the reminder flag off; detection still runs."""
         plugin_root = tmp_path / "plugin"
         (plugin_root / "skills").mkdir(parents=True)
         fakehome = tmp_path / "fakehome"
         (fakehome / ".bitwize-music").mkdir(parents=True)
-        state = _fresh_state()
-        state.setdefault("config", {})["generation"] = {"suno_mcp_reminder": False}
-
         with patch.object(_shared_mod, "PLUGIN_ROOT", plugin_root), \
              patch.object(Path, "home", return_value=fakehome), \
-             patch.object(_shared_mod, "cache", MockStateCache(state)):
+             patch.object(_shared_mod, "cache", reminders_off):
             result = json.loads(_run(_health_mod.health_check()))
 
         assert result["suno"]["status"] == "missing"

@@ -100,12 +100,8 @@ SUNO_MCP_FIX: dict[str, str] = {
 }
 
 
-def _check_suno_mcp(runtime: Literal["claude", "codex"]) -> dict[str, Any]:
-    """Report optional Suno registration and the workspace's reminder preference."""
-    state = _shared.cache.get_state() if _shared.cache is not None else {}
-    config = (state or {}).get("config") or indexer.build_config_section(indexer.read_config() or {})
-    generation = config.get("generation", {}) or {}
-    reminder = bool(generation.get("suno_mcp_reminder", True))
+def _check_suno_mcp(runtime: Literal["claude", "codex"], reminder: bool | None) -> dict[str, Any]:
+    """Report optional Suno registration and the current reminder preference."""
     if runtime == "codex":
         # The MCP process cannot see the host's effective profile and workspace settings.
         return {
@@ -415,9 +411,10 @@ async def health_check(runtime: Literal["claude", "codex"] = "claude") -> str:
     Returns:
         JSON with overall status ("ok", "warn", "fail"), per-check
         summaries, raw results for venv and skills, an album slug
-        collision section ("ok" or "collision" with details and fix), and
-        a suno section with the reminder setting. Claude Code gets registration
-        details or setup instructions. Codex checks registration in the active host.
+        collision section ("not_checked" if the workspace cannot be verified),
+        and a suno section with the reminder setting (null when unknown).
+        Claude Code gets registration details or setup instructions.
+        Codex checks registration in the active host.
         The Suno check's "info" status leaves the overall status unchanged.
     """
     checks: list[dict[str, Any]] = []
@@ -471,15 +468,33 @@ async def health_check(runtime: Literal["claude", "codex"] = "claude") -> str:
                         "detail": skills_raw.get("message", skills_status)})
 
     # --- Album slug collision check (#392) ---
-    # .get: pre-1.3.0 states (and an unloadable cache) lack album_collisions.
-    state = _shared.cache.get_state() if _shared.cache is not None else {}
+    raw = indexer.read_config()
+    error = (_shared.workspace_config_error(raw) if raw is not None
+             else "Cannot read or parse ~/.bitwize-music/config.yaml.")
+    current = indexer.build_config_section(raw or {})
+    # Reading the cache can refresh it. Never do that with a partial config.
+    state = _shared.cache.get_state() if not error and _shared.cache is not None else {}
+    reminder = current["generation"]["suno_mcp_reminder"]
+    # Setup supports an explicit preference even before the workspace is complete.
+    generation = (raw or {}).get("generation")
+    if error and _shared.cache is not None and not (
+        isinstance(generation, dict) and "suno_mcp_reminder" in generation
+    ):
+        reminder = None
+    if not error and state.get("config") != current:
+        error = "Cached settings differ from config.yaml. Run rebuild_state first."
+
     album_collisions = state.get("album_collisions", [])
-    if album_collisions:
+    if error:
+        collisions_raw: dict[str, Any] = {"status": "not_checked", "fix": error}
+        checks.append({"name": "collisions", "status": "warn",
+                       "detail": "Album slug collisions not checked", "fix": error})
+    elif album_collisions:
         slugs = ", ".join(c.get("slug", "?") for c in album_collisions)
         rename = "$bitwize-music:rename" if runtime == "codex" else "/bitwize-music:rename"
         fix = (f"Rename one album with {rename} or move its "
                "directory, then run rebuild_state.")
-        collisions_raw: dict[str, Any] = {
+        collisions_raw = {
             "status": "collision",
             "collisions": album_collisions,
             "fix": fix,
@@ -494,7 +509,7 @@ async def health_check(runtime: Literal["claude", "codex"] = "claude") -> str:
                         "detail": "No album slug collisions"})
 
     # --- Suno MCP server (optional, so "info" rather than "warn" when missing) ---
-    suno_raw = _check_suno_mcp(runtime)
+    suno_raw = _check_suno_mcp(runtime, reminder)
     if suno_raw["status"] == "configured":
         first = suno_raw["servers"][0]
         checks.append({"name": "suno", "status": "ok",

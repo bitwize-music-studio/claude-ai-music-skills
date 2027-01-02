@@ -57,6 +57,7 @@ Use the `health_check` MCP tool (checks venv packages + skill registration + alb
 - `status: "no_cache"` → warn that plugin cache not found, continue
 
 **Album slug collision results** (from `result.collisions`):
+- `status: "not_checked"` → show the returned fix. Skip the Suno setup reminder if `suno.reminder` is null.
 - `status: "ok"` → continue silently
 - `status: "collision"` → warn: list each slug with its kept and shadowed genres, show the fix (rename one album with `/bitwize-music:rename` or move its directory, then run `rebuild_state`), continue session
 

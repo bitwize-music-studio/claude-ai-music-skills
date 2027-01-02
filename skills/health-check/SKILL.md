@@ -17,6 +17,9 @@ Run the `health_check` MCP tool and report results to the user.
 
 **IMPORTANT: Do NOT use Bash for any step. Use only the tools listed below.**
 
+If `collisions.status` is `not_checked`, report the returned fix. If
+`suno.reminder` is null, skip the optional setup reminder.
+
 ### Codex
 
 Call the installed bitwize-music MCP tool `health_check(runtime="codex")` directly.

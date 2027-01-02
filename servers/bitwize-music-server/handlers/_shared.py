@@ -403,6 +403,19 @@ def _json_sanitize(value: Any) -> Any:
     return value
 
 
+def workspace_config_error(raw: dict[str, Any]) -> str | None:
+    """Check required workspace fields before the indexer supplies defaults."""
+    for section, key in (
+        ("artist", "name"), ("paths", "content_root"),
+        ("paths", "audio_root"), ("paths", "documents_root"),
+    ):
+        fields = raw.get(section)
+        value = fields.get(key) if isinstance(fields, dict) else None
+        if not isinstance(value, str) or not value.strip():
+            return f"Set {section}.{key} in ~/.bitwize-music/config.yaml."
+    return None
+
+
 def _safe_json(data: Any) -> str:
     """Serialize data to JSON with error fallback.
 

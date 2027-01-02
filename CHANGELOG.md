@@ -6,6 +6,9 @@ This project uses [Conventional Commits](https://conventionalcommits.org/) and [
 
 ## [Unreleased]
 
+### Fixed
+- **Health checks** — If the cached workspace cannot be verified, the plugin reports that album conflicts were not checked and avoids showing the previous workspace’s Suno reminder.
+
 ## [0.109.0] - 2026-12-30
 
 ### Added
