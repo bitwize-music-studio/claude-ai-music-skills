@@ -17,14 +17,13 @@ if (Test-Path -LiteralPath $venvPython -PathType Leaf) {
 } else { "SDK unavailable" }
 ```
 
-If both imports fail, stop and recommend `$bitwize-music:setup mcp`. If
-the config is missing, recommend `$bitwize-music:configure` and wait for
-the workspace paths before continuing.
+If both imports fail, stop and recommend `$bitwize-music:setup mcp`.
 
-**Step 1.5.** When MCP is connected,
-[validate the workspace](../../reference/runtime-compatibility.md#validate-the-workspace)
-before calling `health_check(runtime="codex")`. The check reads cached
-album conflicts and Suno preferences.
+With MCP connected, [validate the workspace](../../reference/runtime-compatibility.md#validate-the-workspace).
+Without MCP, [read the workspace config](../../reference/runtime-compatibility.md#offline-workspace-config).
+
+**Step 1.5.** When MCP is connected, call `health_check(runtime="codex")`
+after validation. The check reads cached album conflicts and Suno preferences.
 
 For an out-of-date venv, use the fix command for the active shell. In
 PowerShell, prefix the quoted executable with `&`. The skills status
@@ -47,10 +46,8 @@ is unavailable.
 [load workspace instructions](../../reference/runtime-compatibility.md#load-workspace-instructions).
 Reuse the checked config in Step 4.
 
-When MCP is unavailable, read the workspace config and use the resolved
-`paths.overrides` directory (default `{content_root}/overrides`) for workflow
-overrides. In both cases, note `pronunciation-guide.md` if present and show
-the path of `CLAUDE.md` if read.
+Offline, use the overrides directory resolved in Step 1. In both cases,
+note `pronunciation-guide.md` if present and show the path of `CLAUDE.md` if read.
 
 **Steps 4–6 when MCP is unavailable.** Read `~/.bitwize-music/cache/state.json`
 for a read-only report if it is readable and its artist and content root match

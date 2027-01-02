@@ -16,9 +16,8 @@ in the report.
 ## When MCP is unavailable
 
 Use this read-only procedure, then go directly to the [report](#report).
-Read `~/.bitwize-music/config.yaml`. If it's missing, recommend
-`$bitwize-music:configure` and stop. Load `CLAUDE.md` only from the resolved
-`paths.overrides` directory (default `{content_root}/overrides`) if it exists.
+[Read the workspace config](../../reference/runtime-compatibility.md#offline-workspace-config).
+Load `CLAUDE.md` only from the resolved overrides directory if present.
 
 1. Look for the named album under `{content_root}/artists/{artist}/albums/`.
    If the user omitted the name, use `session.last_album` from

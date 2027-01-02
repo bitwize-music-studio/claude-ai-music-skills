@@ -33,6 +33,14 @@ before creating or moving files or putting the artist name in a path.
 Call `load_override("CLAUDE.md")`. Stop on error. If found, apply the
 instructions. Continue with the skill's usual checks and approvals.
 
+## Offline workspace config
+
+For read-only session start or resume without MCP, read
+`~/.bitwize-music/config.yaml`. If missing, stop and suggest
+`$bitwize-music:configure`. Stop and report the problem if the file is
+unreadable, invalid, or lacks a nonblank `artist.name` or `paths.content_root`.
+Resolve `paths.overrides` (default `{content_root}/overrides`) from this config.
+
 ## Skill names and inputs
 
 In Claude Code, use `/bitwize-music:<skill>` in chat. In Codex, select the
