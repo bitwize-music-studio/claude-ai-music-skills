@@ -227,8 +227,7 @@ class StateCache:
         # so concurrent update_session() writes are not overwritten.
         with self._lock:
             existing = read_state()
-            if existing and "session" in existing:
-                state["session"] = existing["session"]
+            _indexer.carry_session(state, existing)
             # Don't let a rebuild silently acknowledge migrations — carry the
             # prior last_migrated_version forward (issue #320).
             carry_migration_tracking(state, existing)
@@ -268,13 +267,7 @@ class StateCache:
 
             if kwargs.get("clear"):
                 logger.info("Clearing session data")
-                session = {
-                    "last_album": None,
-                    "last_track": None,
-                    "last_phase": None,
-                    "pending_actions": [],
-                    "updated_at": None,
-                }
+                session = _indexer.empty_session()
             else:
                 if kwargs.get("album") is not None:
                     session["last_album"] = kwargs["album"]
@@ -351,8 +344,7 @@ class StateCache:
         """Load state from disk into memory.
 
         If the on-disk state has a different schema version than the running
-        code, an inline rebuild is performed (preserving session data).  This
-        handles the upgrade path transparently.
+        code, rebuild it inline. Keep the session if the workspace is unchanged.
         """
         self._state = read_state()
         self._update_mtimes()
@@ -368,10 +360,9 @@ class StateCache:
                 config = read_config()
                 if config is not None:
                     try:
-                        session = self._state.get("session", {})
                         old_state = self._state
                         state = build_state(config, plugin_root=PLUGIN_ROOT)
-                        state["session"] = session
+                        _indexer.carry_session(state, old_state)
                         # Preserve migration tracking across the auto-rebuild
                         # so an upgrade is not silently marked current (#320).
                         carry_migration_tracking(state, old_state)
@@ -402,8 +393,9 @@ class StateCache:
         without a refresh every tool keeps answering from the old settings until
         someone runs rebuild_state. ``incremental_update`` re-reads the config
         and rescans only what the change calls for; when it cannot work with the
-        state it has, a full rebuild takes over, keeping the session and the
-        migration tracking. Any failure leaves the loaded state in place.
+        state it has, a full rebuild takes over. Preserve migration tracking
+        and keep the session only for the same workspace. Any failure leaves
+        the loaded state in place.
         """
         state = self._state
         if not _indexer.AUTO_REFRESH_ON_CONFIG_CHANGE or state is None:
@@ -429,7 +421,7 @@ class StateCache:
             refreshed = incremental_update(state, config)
             if refreshed is None:
                 refreshed = build_state(config, plugin_root=PLUGIN_ROOT)
-                refreshed["session"] = state.get("session", {})
+                _indexer.carry_session(refreshed, state)
                 carry_migration_tracking(refreshed, state)
             write_state(refreshed)
         except Exception:

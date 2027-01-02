@@ -163,8 +163,9 @@ class TestCmdRebuild:
     def test_rebuild_preserves_existing_session(
         self, tmp_path, monkeypatch, _stable_config_mtime
     ):
-        # Seed a prior state carrying session context.
-        write_state(_make_minimal_state(session={
+        content_root = tmp_path / "content"
+        config = indexer.build_config_section(_config(content_root))
+        write_state(_make_minimal_state(config=config, session={
             "last_album": "kept-album",
             "last_track": "03-x",
             "last_phase": "Mastering",
@@ -172,7 +173,6 @@ class TestCmdRebuild:
             "updated_at": "2026-01-01T00:00:00+00:00",
         }))
 
-        content_root = tmp_path / "content"
         _make_album_tree(content_root, "testartist", "rock", "fresh-album")
         monkeypatch.setattr(indexer, "read_config", lambda: _config(content_root))
 

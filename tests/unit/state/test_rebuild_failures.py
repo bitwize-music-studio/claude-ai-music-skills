@@ -124,6 +124,54 @@ def _break_config(cfg: Path) -> None:
     cfg.write_text(cfg.read_text(encoding="utf-8") + "\n\tbroken: [\n", encoding="utf-8")
 
 
+@pytest.mark.parametrize("route", ["incremental", "fallback", "schema", "rebuild", "cli"])
+@pytest.mark.parametrize("change", ["content_root", "artist", "preferences"])
+def test_session_follows_workspace_identity(env, monkeypatch, route, change):
+    saved = env.cache.update_session(album="night-shift", track="01-neon-wake",
+                                     phase="Writing", action="Review lyrics")
+    config = indexer.read_config()
+    if change == "artist":
+        config["artist"]["name"] = "another artist"
+    elif change == "content_root":
+        # A matching slug in the new workspace is still a different album.
+        root = env.content.parent / "elsewhere"
+        album = root / env.album_dir.relative_to(env.content)
+        album.mkdir(parents=True)
+        (album / "README.md").write_bytes((env.album_dir / "README.md").read_bytes())
+        config["paths"]["content_root"] = str(root)
+    else:
+        config["generation"] = {"suno_mcp_reminder": False}
+    env.cfg.write_text(yaml.safe_dump(config), encoding="utf-8")
+    old = indexer.read_state()
+    old["config"]["config_mtime"] = 0
+    old["last_migrated_version"] = "0.99.0"
+    if route == "schema":
+        old["version"] = "1.0.0"
+    if route == "fallback":
+        old["ideas"] = []
+    indexer.write_state(old)
+    if route == "cli":
+        assert indexer.cmd_rebuild(types.SimpleNamespace()) == 0
+    elif route == "rebuild":
+        assert "error" not in env.cache.rebuild()
+    else:
+        monkeypatch.setattr(indexer, "AUTO_REFRESH_ON_CONFIG_CHANGE", True)
+        server.StateCache().get_state()
+
+    state = indexer.read_state()
+    assert state["config"] == indexer.build_config_section(config)
+    assert state["last_migrated_version"] == "0.99.0"
+    if change == "content_root":
+        assert "night-shift" in state["albums"]
+    if change == "preferences":
+        assert state["session"] == saved
+    else:
+        assert state["session"] == {
+            "last_album": None, "last_track": None, "last_phase": None,
+            "pending_actions": [], "updated_at": None,
+        }
+
+
 class TestRebuildErrorMessage:
     def test_unparseable_config_is_not_reported_as_missing(self, env):
         _break_config(env.cfg)

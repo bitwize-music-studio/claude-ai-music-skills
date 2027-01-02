@@ -6,6 +6,9 @@ This project uses [Conventional Commits](https://conventionalcommits.org/) and [
 
 ## [Unreleased]
 
+### Fixed
+- **Session context** — Changing the artist or content folder clears the previous workspace’s last album, track, phase and pending actions. Rebuilding the same workspace keeps them.
+
 ## [0.109.0] - 2026-12-30
 
 ### Added

@@ -716,6 +716,29 @@ def scan_skills(plugin_root: Path) -> dict[str, Any]:
     return result
 
 
+def empty_session() -> dict[str, Any]:
+    return {
+        'last_album': None,
+        'last_track': None,
+        'last_phase': None,
+        'pending_actions': [],
+        'updated_at': None,
+    }
+
+
+def _same_workspace(previous: dict[str, Any], current: dict[str, Any]) -> bool:
+    old = previous.get('config')
+    return isinstance(old, dict) and all(
+        old.get(key) == current['config'].get(key) for key in ('content_root', 'artist_name')
+    )
+
+
+def carry_session(state: dict[str, Any], previous: dict[str, Any] | None) -> None:
+    """Album slugs and pending actions belong to the artist and content root."""
+    if previous and 'session' in previous and _same_workspace(previous, state):
+        state['session'] = previous['session']
+
+
 def build_state(config: dict[str, Any],
                 plugin_root: Path | None = None) -> dict[str, Any]:
     """Build complete state from scratch.
@@ -755,13 +778,7 @@ def build_state(config: dict[str, Any],
         'album_collisions': album_collisions,
         'ideas': scan_ideas(config, content_root),
         'skills': scan_skills(plugin_root),
-        'session': {
-            'last_album': None,
-            'last_track': None,
-            'last_phase': None,
-            'pending_actions': [],
-            'updated_at': None,
-        },
+        'session': empty_session(),
     }
 
 
@@ -816,20 +833,16 @@ def incremental_update(
     # Check if config changed — smart rescan based on which fields changed
     old_config = existing_state.get('config', {})
     old_config_mtime = old_config.get('config_mtime', 0)
-    if config_section['config_mtime'] != old_config_mtime:
-        # Determine which config fields changed to decide rescan scope
-        path_fields_changed = (
-            config_section.get('content_root') != old_config.get('content_root') or
-            config_section.get('artist_name') != old_config.get('artist_name')
-        )
+    workspace_changed = not _same_workspace(existing_state, state)
+    if workspace_changed or config_section['config_mtime'] != old_config_mtime:
         ideas_path_changed = (
-            path_fields_changed or
+            workspace_changed or
             _cfg_section(config, 'paths').get('ideas_file') !=
             existing_state.get('_ideas_file_raw')
         )
 
-        if path_fields_changed:
-            # Content root or artist name changed — full album rescan required
+        if workspace_changed:
+            state['session'] = empty_session()
             rescan_collisions: list[dict[str, Any]] = []
             state['albums'] = scan_albums(content_root, artist_name, rescan_collisions)
             state['album_collisions'] = rescan_collisions
@@ -1685,10 +1698,8 @@ def cmd_rebuild(args: argparse.Namespace) -> int:
 
     state = build_state(config)
 
-    # Preserve session data from existing state if present
     existing = read_state()
-    if existing and 'session' in existing:
-        state['session'] = existing['session']
+    carry_session(state, existing)
     # Carry migration tracking so a rebuild never silently acknowledges
     # pending migrations (issue #320).
     carry_migration_tracking(state, existing)
@@ -1800,13 +1811,7 @@ def cmd_session(args: argparse.Namespace) -> int:
     session = state.get('session', {})
 
     if args.clear:
-        session = {
-            'last_album': None,
-            'last_track': None,
-            'last_phase': None,
-            'pending_actions': [],
-            'updated_at': None,
-        }
+        session = empty_session()
     else:
         for field, value in [('album', args.album), ('track', args.track),
                              ('phase', args.phase), ('add_action', args.add_action)]:
