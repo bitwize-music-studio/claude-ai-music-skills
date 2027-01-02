@@ -17,14 +17,13 @@ It includes health checks and pending migrations.
 ### Validate the workspace
 
 Check that `~/.bitwize-music/config.yaml` exists. If missing, stop and suggest
-`$bitwize-music:configure`. Until validation succeeds, this existence check is
-the only shell access outside the plugin. Do not list the workspace or read
-config, cache, override or album files in the shell.
+`$bitwize-music:configure`. Until validation succeeds, allow no other shell
+access outside the plugin.
 
 Call `get_config(require_current=True)`. If it requests `rebuild_state`,
-rebuild and retry once with the same flag. On any other error, failed rebuild
-or failed retry, report the error and stop. A validation error does not
-permit an offline fallback. If MCP is unavailable, suggest `$bitwize-music:setup mcp`.
+rebuild and retry once with the same flag. If the rebuild or retry fails,
+or any other error occurs, report it and stop without switching to offline
+mode. If MCP is unavailable, suggest `$bitwize-music:setup mcp`.
 
 Reuse the checked config for immediate repeat checks. Still read config fresh
 before creating or moving files or putting the artist name in a path.

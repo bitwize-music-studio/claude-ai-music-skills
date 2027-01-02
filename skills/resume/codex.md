@@ -7,10 +7,8 @@ Use the album named in the request.
 ## When MCP is connected
 
 Follow the [direct-entry guide](../../reference/runtime-compatibility.md#direct-entry-in-codex)
-before looking up an album.
-
-Use the album lookup and no-argument procedure in [resume](SKILL.md).
-Follow Steps 1–3.
+first. Then follow Steps 1–3 of [resume](SKILL.md), using its no-argument
+procedure if the user omitted the album name.
 Use `get_album_progress(album_slug).phase` as `detected_phase` for
 `update_session(album=album_slug, phase=detected_phase)` and as the phase
 in the report.
