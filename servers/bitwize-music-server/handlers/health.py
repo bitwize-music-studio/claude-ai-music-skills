@@ -469,18 +469,16 @@ async def health_check(runtime: Literal["claude", "codex"] = "claude") -> str:
 
     # --- Album slug collision check (#392) ---
     raw = indexer.read_config()
-    error = (_shared.workspace_config_error(raw) if raw is not None
-             else "Cannot read or parse ~/.bitwize-music/config.yaml.")
+    error = _shared.workspace_config_error(raw)
     current = indexer.build_config_section(raw or {})
     # Reading the cache can refresh it. Never do that with a partial config.
     state = _shared.cache.get_state() if not error and _shared.cache is not None else {}
     reminder = current["generation"]["suno_mcp_reminder"]
     # Setup supports an explicit preference even before the workspace is complete.
-    generation = (raw or {}).get("generation")
-    if error and _shared.cache is not None and not (
-        isinstance(generation, dict) and "suno_mcp_reminder" in generation
-    ):
-        reminder = None
+    if error and _shared.cache is not None:
+        generation = (raw or {}).get("generation")
+        if not isinstance(generation, dict) or "suno_mcp_reminder" not in generation:
+            reminder = None
     if not error and state.get("config") != current:
         error = "Cached settings differ from config.yaml. Run rebuild_state first."
 

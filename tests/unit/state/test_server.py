@@ -8374,10 +8374,8 @@ class TestHealthCheck:
         assert "codex mcp list" in check["detail"]
         assert "fix" not in check
 
-    def test_suno_reminder_reads_config_before_the_first_rebuild(self, tmp_path, monkeypatch):
-        config = tmp_path / "config.yaml"
-        config.write_text("generation:\n  suno_mcp_reminder: false\n", encoding="utf-8")
-        monkeypatch.setattr(_health_mod.indexer, "CONFIG_FILE", config)
+    def test_suno_reminder_reads_config_before_the_first_rebuild(self, workspace_config):
+        workspace_config.write_text("generation:\n  suno_mcp_reminder: false\n", encoding="utf-8")
         with patch.object(_shared_mod, "cache", MockStateCache({})):
             result = json.loads(_run(_health_mod.health_check(runtime="codex")))
         assert result["suno"]["reminder"] is False
@@ -8561,12 +8559,7 @@ class TestHealthCheck:
 
     def test_suno_reminder_follows_the_config(self, tmp_path, reminders_off):
         """generation.suno_mcp_reminder: false turns the reminder flag off; detection still runs."""
-        plugin_root = tmp_path / "plugin"
-        (plugin_root / "skills").mkdir(parents=True)
-        fakehome = tmp_path / "fakehome"
-        (fakehome / ".bitwize-music").mkdir(parents=True)
-        with patch.object(_shared_mod, "PLUGIN_ROOT", plugin_root), \
-             patch.object(Path, "home", return_value=fakehome), \
+        with patch.object(Path, "home", return_value=tmp_path), \
              patch.object(_shared_mod, "cache", reminders_off):
             result = json.loads(_run(_health_mod.health_check()))
 
@@ -8574,16 +8567,10 @@ class TestHealthCheck:
         assert result["suno"]["reminder"] is False
         assert "fix" in result["suno"]
 
-    def test_suno_without_a_state_cache(self, tmp_path, monkeypatch):
-        """No cache at all: detection still answers, and the reminder defaults to on."""
-        plugin_root = tmp_path / "plugin"
-        (plugin_root / "skills").mkdir(parents=True)
-        fakehome = tmp_path / "fakehome"
-        (fakehome / ".bitwize-music").mkdir(parents=True)
-        monkeypatch.setattr(_health_mod.indexer, "CONFIG_FILE", fakehome / ".bitwize-music" / "config.yaml")
-
-        with patch.object(_shared_mod, "PLUGIN_ROOT", plugin_root), \
-             patch.object(Path, "home", return_value=fakehome), \
+    def test_suno_without_a_state_cache(self, tmp_path, workspace_config):
+        """No cache or config: detection still answers and reminders default to on."""
+        workspace_config.unlink()
+        with patch.object(Path, "home", return_value=tmp_path), \
              patch.object(_shared_mod, "cache", None):
             result = json.loads(_run(_health_mod.health_check()))
 

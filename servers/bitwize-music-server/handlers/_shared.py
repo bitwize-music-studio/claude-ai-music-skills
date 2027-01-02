@@ -403,8 +403,10 @@ def _json_sanitize(value: Any) -> Any:
     return value
 
 
-def workspace_config_error(raw: dict[str, Any]) -> str | None:
+def workspace_config_error(raw: dict[str, Any] | None) -> str | None:
     """Check required workspace fields before the indexer supplies defaults."""
+    if raw is None:
+        return "Cannot read or parse ~/.bitwize-music/config.yaml."
     for section, key in (
         ("artist", "name"), ("paths", "content_root"),
         ("paths", "audio_root"), ("paths", "documents_root"),

@@ -467,12 +467,10 @@ async def get_config(require_current: bool = False) -> str:
     if require_current:
         # StateCache keeps the previous workspace if a config refresh fails.
         raw = read_config()
-        if raw is None:
-            return _safe_json({"error": "Cannot read or parse ~/.bitwize-music/config.yaml."})
         error = _shared.workspace_config_error(raw)
         if error:
             return _safe_json({"error": error})
-        expected = build_config_section(raw)
+        expected = build_config_section(raw or {})
 
     state = _shared.cache.get_state()
     config = state.get("config", {})
