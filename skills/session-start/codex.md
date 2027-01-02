@@ -39,9 +39,17 @@ is registered and reminders are enabled, link to
 Use `generation.suno_mcp_reminder` in the config when the health result
 is unavailable.
 
-**Steps 2–3.** Read the workspace config. Use the resolved `paths.overrides`
-directory (default `{content_root}/overrides`) for workflow overrides, and
-show the path of its `CLAUDE.md` if read.
+**Steps 2–3.** When MCP is connected, follow the
+[direct-entry guide](../../reference/runtime-compatibility.md#direct-entry-in-codex)
+to check the current config and load `CLAUDE.md` before reading other overrides
+or state. If a check fails, stop as the guide says; do not use the offline
+fallback to bypass the error. Reuse the checked config in Step 4. The guide's
+full-report handoff is already in progress here; do not restart session-start.
+
+When MCP is unavailable, read the workspace config and use the resolved
+`paths.overrides` directory (default `{content_root}/overrides`) for workflow
+overrides. In both cases, note `pronunciation-guide.md` if present and show
+the path of `CLAUDE.md` if read.
 
 **Steps 4–6 when MCP is unavailable.** Read `~/.bitwize-music/cache/state.json`
 for a read-only report if it is readable and its artist and content root match

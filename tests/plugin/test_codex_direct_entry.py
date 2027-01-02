@@ -66,6 +66,27 @@ class TestCodexDirectEntry:
         assert override and "rebuild_state" in recovery
         assert "stop" in recovery.lower() and "retry once" in recovery.lower()
 
+    def test_resume_checks_current_workspace_before_online_lookup(self, skills_dir):
+        guide = (skills_dir / "resume/codex.md").read_text(encoding="utf-8")
+        online = guide.split("## When MCP is connected", 1)[1].split(
+            "## When MCP is unavailable", 1
+        )[0]
+        assert GUIDE in online
+        assert online.index(GUIDE) < online.index("album lookup")
+        assert "do not switch to the offline procedure" in online
+
+        offline = guide.split("## When MCP is unavailable", 1)[1]
+        assert "read-only" in offline and "config.yaml" in offline
+        assert "Leave the album files" in offline
+
+    def test_session_start_checks_current_workspace_before_loading_state(self, skills_dir):
+        guide = (skills_dir / "session-start/codex.md").read_text(encoding="utf-8")
+        config = guide.split("**Steps 2\u20133.**", 1)[1].split("**Steps 4\u20136", 1)[0]
+        assert GUIDE in config
+        assert "before reading other overrides" in config
+        assert "do not use the offline" in config
+        assert "When MCP is unavailable" in config
+
     @pytest.mark.parametrize("skill_name", UTILITIES)
     def test_utility_resolves_paths_without_setup(self, skills_dir, skill_name):
         opening = first_instruction(skills_dir / skill_name)

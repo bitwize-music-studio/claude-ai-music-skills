@@ -2,12 +2,14 @@
 
 Read the [runtime guide](../../reference/runtime-compatibility.md) and
 [plugin rules](../../reference/plugin-rules.md) from the installed plugin.
-Read `~/.bitwize-music/config.yaml`. If it's missing, recommend
-`$bitwize-music:configure` and stop. Use the album named in the request.
-Load `CLAUDE.md` only from the resolved `paths.overrides` directory
-(default `{content_root}/overrides`) if it exists.
+Use the album named in the request.
 
 ## When MCP is connected
+
+Follow the [direct-entry guide](../../reference/runtime-compatibility.md#direct-entry-in-codex)
+before looking up an album. It checks that the config and cached state agree
+and loads the workspace instructions. If a check fails, stop as the guide says;
+do not switch to the offline procedure to bypass the error.
 
 Use the album lookup and no-argument procedure in [resume](SKILL.md).
 Follow Steps 1–3.
@@ -18,6 +20,9 @@ in the report.
 ## When MCP is unavailable
 
 Use this read-only procedure, then go directly to the [report](#report).
+Read `~/.bitwize-music/config.yaml`. If it's missing, recommend
+`$bitwize-music:configure` and stop. Load `CLAUDE.md` only from the resolved
+`paths.overrides` directory (default `{content_root}/overrides`) if it exists.
 
 1. Look for the named album under `{content_root}/artists/{artist}/albums/`.
    If the user omitted the name, use `session.last_album` from
