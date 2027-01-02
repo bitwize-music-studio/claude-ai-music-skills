@@ -7,9 +7,7 @@ Use the album named in the request.
 ## When MCP is connected
 
 Follow the [direct-entry guide](../../reference/runtime-compatibility.md#direct-entry-in-codex)
-before looking up an album. It checks that the config and cached state agree
-and loads the workspace instructions. If a check fails, stop as the guide says;
-do not switch to the offline procedure to bypass the error.
+before looking up an album.
 
 Use the album lookup and no-argument procedure in [resume](SKILL.md).
 Follow Steps 1–3.

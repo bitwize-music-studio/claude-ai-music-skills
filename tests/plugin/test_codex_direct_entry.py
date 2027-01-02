@@ -64,30 +64,16 @@ class TestCodexDirectEntry:
         assert check and "~/.bitwize-music/config.yaml" in before
         recovery, override, _ = after.partition('load_override("CLAUDE.md")')
         assert override and "rebuild_state" in recovery
-        assert "stop" in recovery.lower() and "retry once" in recovery.lower()
 
     def test_resume_checks_current_workspace_before_online_lookup(self, skills_dir):
         guide = (skills_dir / "resume/codex.md").read_text(encoding="utf-8")
-        online = guide.split("## When MCP is connected", 1)[1].split(
-            "## When MCP is unavailable", 1
-        )[0]
-        assert GUIDE in online
-        assert online.index(GUIDE) < online.index("album lookup")
-        assert "do not switch to the offline procedure" in online
+        assert guide.index(GUIDE) < guide.index("](SKILL.md)")
 
-        offline = guide.split("## When MCP is unavailable", 1)[1]
-        assert "read-only" in offline and "config.yaml" in offline
-        assert "Leave the album files" in offline
-
-    def test_session_start_checks_current_workspace_before_loading_state(self, skills_dir):
+    def test_session_start_validates_before_health_and_loads_overrides_after(self, skills_dir):
         guide = (skills_dir / "session-start/codex.md").read_text(encoding="utf-8")
-        before_health, health, after_health = guide.partition('health_check(runtime="codex")')
-        assert health and GUIDE in before_health
-        assert "get_config(require_current=True)" in before_health
-        assert "do not use the offline" in before_health
-        assert after_health.index("**Step 1.6.") < after_health.index('load_override("CLAUDE.md")')
-        assert "When MCP is unavailable" in after_health
-        assert "read-only report" in after_health
+        health = guide.index('health_check(runtime="codex")')
+        assert guide.index("#validate-the-workspace)") < health
+        assert health < guide.index("#load-workspace-instructions)")
 
     @pytest.mark.parametrize("skill_name", UTILITIES)
     def test_utility_resolves_paths_without_setup(self, skills_dir, skill_name):

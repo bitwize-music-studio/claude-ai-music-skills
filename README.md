@@ -92,8 +92,9 @@ and MCP checks.
 
 The lyrics starter opens `lyric-writer`. Suno preparation opens `suno-engineer`.
 Album workflows and research helpers load the installed guides and your
-workspace instructions even with hooks disabled. Help, setup and standalone
-reviews of pasted lyrics or prose can also be used before workspace setup.
+workspace instructions even with hooks disabled. Before configuring a workspace,
+you can use help and setup, check pasted lyrics for plagiarism or pronunciation
+issues, and review standalone prose.
 See the [direct-entry guide](reference/runtime-compatibility.md#direct-entry-in-codex)
 for how skills initialize the workspace.
 

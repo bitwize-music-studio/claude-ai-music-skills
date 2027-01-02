@@ -11,26 +11,28 @@ Codex. [Resolve the installed plugin root](#resolve-the-installed-plugin-root)
 and read the [plugin rules](plugin-rules.md) there. Reuse both guides
 if already loaded from this copy.
 
-Run these steps in order. Until step 2 succeeds, the only check outside
-the plugin is whether the config file exists. Do not list the workspace
-or read config, cache, override or album files in the shell.
-
-1. Check that `~/.bitwize-music/config.yaml` exists.
-   If it's missing, stop and suggest `$bitwize-music:configure`.
-2. Call `get_config(require_current=True)` and keep the returned config. If it
-   requests `rebuild_state`, rebuild and retry once with the same flag. On any
-   other error, failed rebuild or failed retry, stop before loading overrides or
-   writing files. Report the error. If MCP is unavailable, suggest
-   `$bitwize-music:setup mcp`.
-3. Call `load_override("CLAUDE.md")`. Stop on error. If found, apply the
-   instructions. Continue with the skill's usual checks and approvals.
-
-If the skill immediately asks to load or check config again, reuse the result
-from step 2. Still read config fresh when the rules require it before creating
-or moving files or putting the artist name in a path.
-
-If the user asks for a full workspace report, run `$bitwize-music:session-start`.
+For a full workspace report, run `$bitwize-music:session-start` instead.
 It includes health checks and pending migrations.
+
+### Validate the workspace
+
+Check that `~/.bitwize-music/config.yaml` exists. If missing, stop and suggest
+`$bitwize-music:configure`. Until validation succeeds, this existence check is
+the only shell access outside the plugin. Do not list the workspace or read
+config, cache, override or album files in the shell.
+
+Call `get_config(require_current=True)`. If it requests `rebuild_state`,
+rebuild and retry once with the same flag. On any other error, failed rebuild
+or failed retry, report the error and stop. A validation error does not
+permit an offline fallback. If MCP is unavailable, suggest `$bitwize-music:setup mcp`.
+
+Reuse the checked config for immediate repeat checks. Still read config fresh
+before creating or moving files or putting the artist name in a path.
+
+### Load workspace instructions
+
+Call `load_override("CLAUDE.md")`. Stop on error. If found, apply the
+instructions. Continue with the skill's usual checks and approvals.
 
 ## Skill names and inputs
 
